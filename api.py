@@ -15,36 +15,22 @@ client = boto3.client(
     aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY']
 )
 
-test = [
-    {
-        'name': 'Joe',
-        'age': 25
-    },
-    {
-        'name': 'John',
-        'age': 21
-    }
-]
 
 @app.route('/api/v1/test', methods=['GET', 'POST'])
 def api_test():
-    # if request.method == 'GET':
-    #     template_path = os.path.join(
-    #         os.path.dirname(os.path.abspath(__file__)), 
-    #         'templates', 'aml_app.html'
-    #     )
-    #     result = 'result'
-    #     form = 'form'
-    #     return render_template('aml_app.html', result=result, form=form)
-    payload = {'name': 'Joe'}
-    result = client.invoke(
-        FunctionName="shopping",
-        InvocationType='RequestResponse',
-        Payload=json.dumps(payload)
-    )
-    api_response = json.loads(
-        result['Payload'].read()
-    )
-    return jsonify(api_response)
+    if request.method == 'GET':
+        return render_template('aml_app.html')
+    if request.method == 'POST':
+        name = request.form['name']
+        payload = {'name': name}
+        result = client.invoke(
+            FunctionName="shopping",
+            InvocationType='RequestResponse',
+            Payload=json.dumps(payload)
+        )
+        api_response = json.loads(
+            result['Payload'].read()
+        )
+        return jsonify(api_response)
 
 app.run()
