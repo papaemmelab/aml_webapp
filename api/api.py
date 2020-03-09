@@ -4,6 +4,7 @@ from random import choice
 from flask import request, jsonify, render_template
 import json
 import os
+import codecs
 
 app = flask.Flask(__name__)
 app.config['DEBUG'] = True
@@ -15,6 +16,9 @@ client = boto3.client(
     aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY']
 )
 
+@app.route('/', methods=['GET'])
+def hello():
+    return "Hello!"
 
 @app.route('/api/v1/test', methods=['GET', 'POST'])
 def api_test():
@@ -22,15 +26,20 @@ def api_test():
         return render_template('aml_app.html')
     if request.method == 'POST':
         name = request.form['name']
-        payload = {'name': name}
+        payload = {"name": name}
         result = client.invoke(
-            FunctionName="shopping",
+            FunctionName="aml_model",
             InvocationType='RequestResponse',
             Payload=json.dumps(payload)
         )
         api_response = json.loads(
             result['Payload'].read()
         )
-        return jsonify(api_response)
+        base64encoding = api_response
 
-app.run()
+        return render_template('decoded.html', encoding=base64encoding, name=name)
+
+
+
+if __name__ == '__main__':
+    app.run()
