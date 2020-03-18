@@ -2,6 +2,7 @@
 
 
 r-runtime-3_6_0 arn:aws:lambda:us-east-1:131329294410:layer:r-runtime-3_6_0:13
+arn:aws:lambda:us-east-1:630379097529:layer:r-recommended-3_6_2:4
 
 how to build a custom layer / add packages:
 1. install the package in juno by install.packages
@@ -13,3 +14,24 @@ how to build a custom layer / add packages:
 7. add ARN to Lambda
 
 
+TODO:
+1. Install all required packages:
+    library(Hmisc)
+    library(gridExtra)
+    library(survminer) 
+    library(dplyr)
+    library(stringr)
+    library(tidyr)
+    library(cmprsk)
+    library(ggrepel)
+    library(DT)
+    library(mstate)
+    library(miceadds)
+
+2. Run all the R code in container locally
+
+3. Test all the R code in Lambda
+
+4. encode images and send back to front
+
+5. Front End design

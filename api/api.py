@@ -26,17 +26,22 @@ def api_test():
         return render_template('aml_app.html')
     if request.method == 'POST':
         name = request.form['name']
-        payload = {"name": name}
+        age = request.form['age']
+
+        payload = {"name": name, "age": age}
+
         result = client.invoke(
-            FunctionName="aml_model",
+            FunctionName="aml_model", # name of the lambda function
             InvocationType='RequestResponse',
             Payload=json.dumps(payload)
         )
         api_response = json.loads(
             result['Payload'].read()
         )
-        base64encoding = api_response
 
+        base64encoding = api_response['image']
+        name =  api_response['name']
+    
         return render_template('decoded.html', encoding=base64encoding, name=name)
 
 

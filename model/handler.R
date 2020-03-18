@@ -1,9 +1,9 @@
-lambda_handler <- function(name) {
-	base64 <- plot_and_serialize(name)
+lambda_handler <- function(name, age) {
+	base64 <- plot_and_serialize(name, age)
 	return(base64)
 }
 
-plot_and_serialize <- function(name) {
+plot_and_serialize <- function(name, age) {
 
 	library(RCurl)
 	library(survival)
@@ -14,11 +14,12 @@ plot_and_serialize <- function(name) {
 	print(km_fit)
 
 	png(tf1 <- tempfile(fileext = ".png"), width=500, height=500, type="cairo")
-	plot(km_fit, xlab="Days", main = 'Test Kaplan Meyer Plot')
+	plot(km_fit, xlab="Days", main = paste(name, age))
 	dev.off()
 
 	txt <- base64Encode(readBin(tf1, "raw", file.info(tf1)[1, "size"]), "txt")[1]
 	base64encoding <- paste("data:image/png;base64,", txt, sep="")
-
-	return(base64encoding)
+		
+	response = list(code = "200", name = name, age = age, image = base64encoding)
+	return(response)
 }
