@@ -1,5 +1,5 @@
 aws lambda invoke --function-name aml_model \
-    --payload '{"name":"Joe"}' response.txt
+    --payload '{"name":"Joe", "age":"25"}' response.txt
 
 if grep "Hello Joe" response.txt
 then echo "test pass"; rm response.txt

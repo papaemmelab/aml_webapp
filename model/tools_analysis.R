@@ -1,8 +1,8 @@
 
 ####################################### Prepare the colors #######################################
-df_final <- read.table("/Users/zhouy1/repos/aml_app/model/aml_prognosis.tsv")
-df_w_correlates <- read.table("/Users/zhouy1/repos/aml_app/model/aml_prognosis.tsv")
-df_final_itd <- read.table("/Users/zhouy1/repos/aml_app/model/aml_prognosis_ITD_stratification.tsv")
+df_final <- read.table("/Users/zhouy1/repos/aml_app/model/data/aml_prognosis.tsv")
+df_w_correlates <- read.table("/Users/zhouy1/repos/aml_app/model/data/aml_prognosis.tsv")
+df_final_itd <- read.table("/Users/zhouy1/repos/aml_app/model/data/aml_prognosis_ITD_stratification.tsv")
 cols_component <- colnames(df_final %>% dplyr:: select(starts_with("full_component_")))
 tmp <- NULL
 for (co in cols_component){

@@ -1,6 +1,17 @@
 lambda_handler <- function(name, age) {
-	base64 <- plot_and_serialize(name, age)
-	return(base64)
+	import_libraries()
+
+	return(paste(name, age))
+}
+
+
+import_libraries <- function() {
+	library(gridExtra)
+	library(stringr)
+	library(mstate)
+	source("./code/tools.R")
+	source("./code/tools_analysis.R")
+	# library("colorspace")
 }
 
 plot_and_serialize <- function(name, age) {
