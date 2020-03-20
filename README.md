@@ -1,8 +1,7 @@
 # AML risk prediction web app
 
 
-r-runtime-3_6_0 arn:aws:lambda:us-east-1:131329294410:layer:r-runtime-3_6_0:13
-arn:aws:lambda:us-east-1:630379097529:layer:r-recommended-3_6_2:4
+required arn are in model/update-handler.sh
 
 build a basic r environment
 go to aws-lambda-r-runtime
