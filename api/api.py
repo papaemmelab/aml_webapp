@@ -1,10 +1,15 @@
 import flask
 import boto3
 from random import choice
-from flask import request, jsonify, render_template
+from flask import request, jsonify, render_template, Response
 import json
 import os
 import codecs
+import matplotlib.pyplot as plt
+import pandas as pd
+import pickle
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+import io
 
 app = flask.Flask(__name__)
 app.config['DEBUG'] = True
@@ -18,7 +23,7 @@ client = boto3.client(
 
 @app.route('/', methods=['GET'])
 def hello():
-    return "Hello!"
+    return "Hello api.py !"
 
 @app.route('/api/v1/test', methods=['GET', 'POST'])
 def api_test():
@@ -30,19 +35,44 @@ def api_test():
 
         payload = {"name": name, "age": age}
 
-        result = client.invoke(
-            FunctionName="aml_model", # name of the lambda function
-            InvocationType='RequestResponse',
-            Payload=json.dumps(payload)
-        )
-        api_response = json.loads(
-            result['Payload'].read()
-        )
+        # result = client.invoke(
+        #     FunctionName="aml_model", # name of the lambda function
+        #     InvocationType='RequestResponse',
+        #     Payload=json.dumps(payload)
+        # )
+        # api_response = json.loads(
+        #     result['Payload'].read()
+        # )
 
-        base64encoding = api_response['image']
-        name =  api_response['name']
-    
-        return render_template('decoded.html', encoding=base64encoding, name=name)
+        return visualize()
+
+        # return render_template('decoded.html', encoding=base64encoding, name=name)
+
+
+def visualize():
+    # ptA = api_response['ptA_serialized']
+    with open("ptA.pickle", 'rb') as f:
+        ptA = pickle.load(f)
+
+    df = pd.read_json(ptA, orient='columns')
+
+    fig = create_plot(df)
+
+    output = io.BytesIO()
+    FigureCanvasAgg(fig).print_png(output)
+
+    return Response(output.getvalue(), mimetype="image/png")
+
+
+def create_plot(df):
+    fig = plt.figure()
+    for i in range(2, 7):
+        v = df[df.columns[1:i]].aggregate(sum, axis=1)
+        plt.plot(df['time'], v)
+    plt.xlim(0,10)
+    plt.ylim(0,1)
+
+    return fig
 
 
 

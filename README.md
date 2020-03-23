@@ -41,3 +41,8 @@ recommended=(boot class cluster codetools foreign KernSmooth lattice MASS Matrix
 4. encode images and send back to front
 
 5. Front End design
+
+
+
+Misc:
+https://stackoverflow.com/questions/31373163/anaconda-runtime-error-python-is-not-installed-as-a-framework/44912322#44912322

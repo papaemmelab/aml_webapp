@@ -1,7 +1,7 @@
 
 ### Function Creating Components input and proposal classification
 #### VIP : Don't forget to add the rules for additions, DNMT3A IDH ,WT1 and splicing 1
-classify_components <- function(user_data,keep=c(demo,clin,comp,"ITD"),proposal=T){
+classify_components <- function(user_data, all_gen, all_cyto, keep=c(demo,clin,comp,"ITD"),proposal=T){
     factors <- c("ZRSR2","U2AF1_p.S34","U2AF1_p.Q157","SRSF2","SF3B1","ASXL1","STAG2","BCOR","RUNX1","EZH2","MLL","PHF6","SF1","NF1","CUX1","SETBP1")
     
     user_data["full_component_t_15_17","value"] <- ifelse(user_data["t_15_17","value"]==1,1,0)

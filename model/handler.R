@@ -1,14 +1,24 @@
 lambda_handler <- function(name, age) {
 	import_libraries()
-	first_step_result <- first_step()
+	# Create Transition Matrix
+	tmat_data <- transMat(x = list(c(2,6), c(3, 4), c(5), c(),c(),c()), names = c("Alive", "Alive in CR", "Alive in Relapse", "Death in CR" ,"Death in Relapse", "Death without CR"))
+
+	first_step_result <- first_step(tmat_data)
 	clin <- with(first_step_result, clin)
 	demo <- with(first_step_result, demo)
 	all_gen <- with(first_step_result, all_gen)
 	all_cyto <- with(first_step_result, all_cyto)
 	covariates_median <- with(first_step_result, covariates_median)
-	user_data = second_step(clin, demo, all_gen, all_cyto, covariates_median)
+	msdata <- with(first_step_result, msdata)
+	cfull_proposal <- with(first_step_result, cfull_proposal)
 
-	return(paste(name, age))
+	user_data <- second_step(clin, demo, all_gen, all_cyto, covariates_median)
+
+	ptA_serialized <- plot_1_A(msdata, user_data, tmat_data, cfull_proposal, demo, clin, comp, all_gen, all_cyto)
+
+	response = list(code = "200", name = name, age = age, ptA_serialized = ptA_serialized)
+
+	return(response)
 }
 
 
@@ -22,7 +32,7 @@ import_libraries <- function() {
 	# library("colorspace")
 }
 
-first_step <- function() {
+first_step <- function(tmat_data) {
 	df_nejm <- read.table("./data/df_nejm_personnalization.tsv")
 	df_nejm$patient_id <- rownames(df_nejm)
 
@@ -66,8 +76,6 @@ first_step <- function() {
 
 	# Combine Dataframes
 	data <- rbind(df_nejm[,cols_to_keep],df_cardiff[,cols_to_keep])
-	# Create Transition Matrix
-	tmat_data <- transMat(x = list(c(2,6), c(3, 4), c(5), c(),c(),c()), names = c("Alive", "Alive in CR", "Alive in Relapse", "Death in CR" ,"Death in Relapse", "Death without CR"))
 
 	msdata <- msprep(data = data, trans = tmat_data, 
 					time = c(NA, "CR", "Relapse","Death_in_CR","Death_in_Relapse","Death_without"), 
@@ -96,7 +104,7 @@ first_step <- function() {
 	### Get Covariates median from msdata
 	covariates_median <- sapply(msdata[,c(clin,demo)], FUN=median,)
 
-	return(list(demo=demo, clin=clin, all_gen=all_gen, all_cyto=all_cyto, covariates_median=covariates_median))
+	return(list(demo=demo, clin=clin, all_gen=all_gen, all_cyto=all_cyto, covariates_median=covariates_median, msdata=msdata, cfull_proposal=cfull_proposal))
 }
 
 second_step <- function(clin, demo, all_gen, all_cyto, covariates_median) {
@@ -117,6 +125,48 @@ second_step <- function(clin, demo, all_gen, all_cyto, covariates_median) {
 	user_data$value <- as.numeric(user_data$value)  ### make sure values are numeric!
 
 	return(user_data)
+}
+
+plot_1_A <- function(msdata, user_data, tmat_data, cfull_proposal, demo, clin, comp, all_gen, all_cyto) {
+	user_data_simplified <- classify_components(user_data,all_gen, all_cyto, proposal=T)
+	covariates <- c(demo,clin,comp,"ITD","NEW_favorable","NEW_intermediate","NEW_adverse")
+	characteristics <- rownames(user_data_simplified[c(comp,"ITD","age"),,F][which(user_data_simplified[c(comp,"ITD","age"),"value"]>0),,F])
+
+	tmp_data <- rbind(msdata,rep( NA, ncol( msdata ) ))
+	tmp_data[nrow(tmp_data),covariates] <- as.numeric(user_data_simplified[covariates,])
+	patA <- tmp_data[rep(nrow(tmp_data),each=5),covariates]
+	patA$trans <- 1:5
+	attr(patA, "trans") <- tmat_data
+
+	patA <- expand.covs(patA, covariates, longnames = FALSE)
+	patA$strata <- patA$trans
+	msfA <- msfit(cfull_proposal, patA, trans = tmat_data)
+
+	ptA <- probtrans(msfA, predt = 0)
+	
+
+	#Plots
+	# set_notebook_plot_size(30,8)
+	# par(mfrow=c(1,2))
+
+
+	# ord <- c(1,2,3,4,5,6)
+
+	# title_str1<- ifelse("age" %in% characteristics,paste("Patient ","-year-old and with",sep=as.character(user_data_simplified["age","value"])),"Patient with")
+	# title_str2 <- toString(str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_"))
+	# title_str <- paste(title_str1 , title_str2)
+
+	# for (i in 1:2){
+	# 	p[i] <- recordPlot()
+	# 	plot(ptA,from=i, ord = c(1,2,3,4,5,6), main = title_str,cex.main=1.7,
+	# 	las = 1, xlab = ifelse(i==1,"Years from Diagnosis","Years from CR"), xlim = c(0, 10),cex.axis=2,cex=2,cex.main=3,cex.lab=2.4,
+	# 	type = "filled",ylab="", col = statecols[ord],lty=c(2,2,2,2,2,2),lwd=c(1,1,1,4,4,4,1,1,1))
+	# }
+
+	library(jsonlite)
+	ptA_serialized <- toJSON(ptA[[1]])
+	return(ptA_serialized)
+
 }
 
 plot_and_serialize <- function(name, age) {
