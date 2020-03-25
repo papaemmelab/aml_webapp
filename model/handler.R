@@ -11,12 +11,23 @@ lambda_handler <- function(name, age) {
 	covariates_median <- with(first_step_result, covariates_median)
 	msdata <- with(first_step_result, msdata)
 	cfull_proposal <- with(first_step_result, cfull_proposal)
+	cfull <- with(first_step_result, cfull)
 
 	user_data <- second_step(clin, demo, all_gen, all_cyto, covariates_median)
 
-	ptA_serialized <- plot_1_A(msdata, user_data, tmat_data, cfull_proposal, demo, clin, comp, all_gen, all_cyto)
+	user_data_simplified <- classify_components(user_data,all_gen, all_cyto, proposal=T)
 
-	response = list(code = "200", name = name, age = age, ptA_serialized = ptA_serialized)
+	ptA_serialized <- plot_1_A(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp)
+
+	coefficients_list_serialized <- plot_2(cfull, user_data_simplified)
+
+	response = list(
+		code = "200",
+		name = name,
+		age = age,
+		ptA_serialized = ptA_serialized,
+		coefficients_list_serialized = coefficients_list_serialized
+	)
 
 	return(response)
 }
@@ -26,6 +37,7 @@ import_libraries <- function() {
 	library(gridExtra)
 	library(stringr)
 	library(mstate)
+	library(jsonlite)
 	source("./code/tools.R")
 	source("./code/tools_analysis.R")
 	source("./code/classify_components.R")
@@ -93,6 +105,18 @@ first_step <- function(tmat_data) {
 	expanded_demo <- colnames(msdata)[165:174]
 	expanded_proposal <- colnames(msdata)[175:189]
 
+	# Prepare Full Model
+	covariates <- c(demo,clin,comp[comp!="overlap"],"ITD","NEW_favorable","NEW_adverse","NEW_intermediate")
+	form <- "Surv(Tstart, Tstop, status) ~ "
+	for (co in c(covariates)){
+		
+		for (sub in c(".1",".2",".3",".4",".5")){
+			form <- paste (form,paste(co,sub,sep=""),sep = " + ")
+		}
+	}
+	form <- paste(form,"+ strata(trans)")
+	cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
+
 	# Prepare Proposal Model
 	form <- "Surv(Tstart, Tstop, status) ~ "
 	for (co in expanded_proposal){
@@ -104,7 +128,16 @@ first_step <- function(tmat_data) {
 	### Get Covariates median from msdata
 	covariates_median <- sapply(msdata[,c(clin,demo)], FUN=median,)
 
-	return(list(demo=demo, clin=clin, all_gen=all_gen, all_cyto=all_cyto, covariates_median=covariates_median, msdata=msdata, cfull_proposal=cfull_proposal))
+	return(list(
+		demo=demo,
+		 clin=clin,
+		 all_gen=all_gen,
+		 all_cyto=all_cyto,
+		 covariates_median=covariates_median,
+		 msdata=msdata,
+		 cfull = cfull,
+		 cfull_proposal=cfull_proposal)
+	)
 }
 
 second_step <- function(clin, demo, all_gen, all_cyto, covariates_median) {
@@ -127,8 +160,7 @@ second_step <- function(clin, demo, all_gen, all_cyto, covariates_median) {
 	return(user_data)
 }
 
-plot_1_A <- function(msdata, user_data, tmat_data, cfull_proposal, demo, clin, comp, all_gen, all_cyto) {
-	user_data_simplified <- classify_components(user_data,all_gen, all_cyto, proposal=T)
+plot_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp) {
 	covariates <- c(demo,clin,comp,"ITD","NEW_favorable","NEW_intermediate","NEW_adverse")
 	characteristics <- rownames(user_data_simplified[c(comp,"ITD","age"),,F][which(user_data_simplified[c(comp,"ITD","age"),"value"]>0),,F])
 
@@ -163,10 +195,29 @@ plot_1_A <- function(msdata, user_data, tmat_data, cfull_proposal, demo, clin, c
 	# 	type = "filled",ylab="", col = statecols[ord],lty=c(2,2,2,2,2,2),lwd=c(1,1,1,4,4,4,1,1,1))
 	# }
 
-	library(jsonlite)
 	ptA_serialized <- toJSON(ptA[[1]])
 	return(ptA_serialized)
+}
 
+plot_2 <- function(cfull_proposal, user_data_simplified) {
+	coef_data <- data.frame(summary(cfull_proposal)$coefficients)
+	coefficients_list <- list()
+	for (trans in c(".1",".2",".3",".4",".5")){
+		l <- coef_data[endsWith(rownames(coef_data),trans),]
+		rownames(l) <- gsub('.{0,2}$', '', rownames(l))
+
+		k <- merge(l,user_data_simplified,by=0)
+		k["BetaZ"] <- k$coef * k$value
+		# k <- k %>%slice(match(covariates, Row.names))
+		k <- k[(k$BetaZ!=0 & !is.na(k$BetaZ)),]
+		k$Row.names <- str_remove(k$Row.names,"full_component_")
+		k <- k[order(k["BetaZ"],decreasing=T),]
+		
+		coefficients_list[[trans]] <- k
+	}
+
+	coefficients_list_serialized <- toJSON(coefficients_list)
+	return(coefficients_list_serialized)
 }
 
 plot_and_serialize <- function(name, age) {

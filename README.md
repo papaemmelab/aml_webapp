@@ -46,3 +46,8 @@ recommended=(boot class cluster codetools foreign KernSmooth lattice MASS Matrix
 
 Misc:
 https://stackoverflow.com/questions/31373163/anaconda-runtime-error-python-is-not-installed-as-a-framework/44912322#44912322
+
+python -m http.server 9000
+http://0.0.0.0:9000/
+
+https://bl.ocks.org/larsenmtl/e3b8b7c2ca4787f77d78f58d41c3da91

@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <div>
     <p>{{name}}</p>
-        <img src="{{encoding}}" alt="decoded image" />
+        {% block content %}
+            {% include 'km_curve.html' %}
+        {% endblock %}
 </div>

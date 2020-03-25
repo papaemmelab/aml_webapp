@@ -44,9 +44,10 @@ def api_test():
         #     result['Payload'].read()
         # )
 
-        return visualize()
+        # return visualize()
+        # return api_response
 
-        # return render_template('decoded.html', encoding=base64encoding, name=name)
+        return render_template('decoded.html', name=name)
 
 
 def visualize():
