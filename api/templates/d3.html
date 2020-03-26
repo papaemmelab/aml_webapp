@@ -30,7 +30,7 @@
 </style>
 
 <body>
-    <script src="https://d3js.org/d3.v2.js"></script>
+    <script src="https://d3js.org/d3.v4.js"></script>
 
 
     <div class="chart">
@@ -38,18 +38,23 @@
 
     <script>
 
-        chart("test_data.csv", "orange");
+        chart("test_data.csv");
 
         var datearray = [];
         var colorrange = [];
 
 
-        function chart(csvpath, color) {
+        function chart(csvpath) {
 
+            colorrange = [
+                "#dae5af",
+                "#FDD49E",
+                "#FDBB84",
+                "#FC8D59",
+                "#E34A33",
+                "#B30000"
+            ];
 
-            if (color == "orange") {
-                colorrange = ["#dae5af", "#FDD49E", "#FDBB84", "#FC8D59", "#E34A33", "#B30000"];
-            }
             strokecolor = colorrange[0];
 
             // var format = d3.time.format("%m/%d/%y");
@@ -67,37 +72,37 @@
                 .style("top", "30px")
                 .style("left", "55px");
 
-            var x = d3.scale.linear()
+            var x = d3.scaleLinear()
                 .range([0, width]);
 
-            var y = d3.scale.linear()
+            var y = d3.scaleLinear()
                 .range([height - 10, 0]);
 
-            var z = d3.scale.ordinal()
+            var z = d3.scaleOrdinal()
                 .range(colorrange);
 
-            var xAxis = d3.svg.axis()
+            var xAxis = d3.axisBottom()
                 .scale(x)
-                .orient("bottom")
             // .ticks(d3.time.weeks);
 
-            var yAxis = d3.svg.axis()
+            var yAxis = d3.axisLeft()
                 .scale(y);
 
-            var yAxisr = d3.svg.axis()
+            var yAxisr = d3.axisRight()
                 .scale(y);
 
-            var stack = d3.layout.stack()
+            var stack = d3.stack()
                 // .offset("silhouette")
-                .values(function (d) { return d.values; })
-                .x(function (d) { return d.date; })
-                .y(function (d) { return d.value; });
+                // .values(function (d) { return d.values; })
+                // .x(function (d) { return d.date; })
+                // .y(function (d) { return d.value; });
+                .keys(["date", "value"])
 
             var nest = d3.nest()
                 .key(function (d) { return d.key; });
 
-            var area = d3.svg.area()
-                .interpolate("cardinal")
+            var area = d3.area()
+                // .interpolate("cardinal")
                 .x(function (d) { return x(d.date); })
                 .y0(function (d) { return y(d.y0); })
                 .y1(function (d) { return y(d.y0 + d.y); });
@@ -194,7 +199,7 @@
                             .attr("opacity", "1");
                         d3.select(this)
                             .classed("hover", false)
-                            .attr("stroke-width", "0px"), tooltip.html("<p>" + d.key + "<br>"  + "</p>").style("visibility", "hidden");
+                            .attr("stroke-width", "0px"), tooltip.html("<p>" + d.key + "<br>" + "</p>").style("visibility", "hidden");
                     })
 
                 var vertical = d3.select(".chart")
@@ -208,10 +213,11 @@
                     .style("bottom", "30px")
                     .style("left", "0px")
                     .style("background", "#fff");
-                
+
                 // var mouseG = svg.append("g")
                 //     .attr("class", "mouse-over-effects");
-                
+
+
                 // mouseG.append("path") // this is the black vertical line to follow mouse
                 //     .attr("class", "mouse-line")
                 //     .style("stroke", "black")
