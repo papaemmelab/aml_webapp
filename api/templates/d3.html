@@ -102,6 +102,11 @@
                 .y0(function (d) { return y(d.y0); })
                 .y1(function (d) { return y(d.y0 + d.y); });
 
+            // var line = d3.svg.line()
+            //     .interpolate("b")
+            //     .x(function(d) { return x(d.date); })
+            //     .y(function(d) { return y(d.value); });
+
             var svg = d3.select(".chart").append("svg")
                 .attr("width", width + margin.left + margin.right)
                 .attr("height", height + margin.top + margin.bottom)
@@ -121,11 +126,21 @@
 
                 svg.selectAll(".layer")
                     .data(layers)
-                    .enter().append("path")
+                    .enter().append("g")
                     .attr("class", "layer")
+                    .append("path")
                     .attr("d", function (d) { return area(d.values); })
                     .style("fill", function (d, i) { return z(i); });
 
+                // svg.selectAll(".city")
+                //     .data(layers)
+                //     .enter().append("g")
+                //     .attr("class", "city")
+                //     .append("path")
+                //     .attr("class", "city")
+                //     .attr("d", function(d) { return line(d.values); })
+                //     .style("stroke", "blue")
+                //     .attr("stroke-width", 1);
 
                 svg.append("g")
                     .attr("class", "x axis")
@@ -162,14 +177,14 @@
                             // datearray[k] = datearray[k].getMonth() + datearray[k].getDate();
                         }
 
-                        mousedate = datearray.indexOf(invertedx);
-                        pro = d.values[mousedate].value;
+                        // mousedate = datearray.indexOf(invertedx);
+                        // pro = d.values[mousedate].value;
 
                         d3.select(this)
                             .classed("hover", true)
                             .attr("stroke", strokecolor)
                             .attr("stroke-width", "0.5px"),
-                            tooltip.html("<p>" + d.key + "<br>" + pro + "</p>").style("visibility", "visible");
+                            tooltip.html("<p>" + d.key + "<br>" + "</p>").style("visibility", "visible");
 
                     })
                     .on("mouseout", function (d, i) {
@@ -179,7 +194,7 @@
                             .attr("opacity", "1");
                         d3.select(this)
                             .classed("hover", false)
-                            .attr("stroke-width", "0px"), tooltip.html("<p>" + d.key + "<br>" + pro + "</p>").style("visibility", "hidden");
+                            .attr("stroke-width", "0px"), tooltip.html("<p>" + d.key + "<br>"  + "</p>").style("visibility", "hidden");
                     })
 
                 var vertical = d3.select(".chart")
@@ -193,6 +208,15 @@
                     .style("bottom", "30px")
                     .style("left", "0px")
                     .style("background", "#fff");
+                
+                // var mouseG = svg.append("g")
+                //     .attr("class", "mouse-over-effects");
+                
+                // mouseG.append("path") // this is the black vertical line to follow mouse
+                //     .attr("class", "mouse-line")
+                //     .style("stroke", "black")
+                //     .style("stroke-width", "1px")
+                //     .style("opacity", "0");
 
                 d3.select(".chart")
                     .on("mousemove", function () {
