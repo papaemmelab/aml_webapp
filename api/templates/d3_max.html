@@ -1,53 +1,88 @@
 <!DOCTYPE html>
-<meta charset="utf-8">
 
-<!-- Load d3.js -->
-<script src="https://d3js.org/d3.v4.js"></script>
+<header>
+  <meta charset="utf-8">
 
-<!-- Create a div where the graph will take place -->
-<div id="chart"></div>
+  <!-- Load d3.js -->
+  <script src="https://d3js.org/d3.v4.js"></script>
+  <style>
+    body {
+      margin: 0;
+    }
+  </style>
+</header>
+
+<body>
+  <!-- Create a div where the graph will take place -->
+  <div id="chart"></div>
+</body>
 
 <script>
 
   // set the dimensions and margins of the graph
-  var margin = { top: 20, right: 30, bottom: 30, left: 60 },
-    width = 600 - margin.left - margin.right,
-    height = 400 - margin.top - margin.bottom;
+  const margin = { top: 20, right: 30, bottom: 60, left: 60 }
+  const width = 600 - margin.left - margin.right
+  const height = 500 - margin.top - margin.bottom
 
   // append the svg object to the body of the page
-  var svg = d3.select("#chart")
+  const curvesSvg = d3.select("#chart")
     .append("svg")
     .attr("width", width + margin.left + margin.right)
     .attr("height", height + margin.top + margin.bottom)
     .append("g")
-    .attr("transform",
-      "translate(" + margin.left + "," + margin.top + ")");
+    .attr("transform", `translate(${margin.left}, ${margin.top})`)
+
+  const barsSvg = d3.select("#chart")
+    .append("svg")
+    .attr("width", width + margin.left + margin.right)
+    .attr("height", height + margin.top + margin.bottom)
+    .append("g")
+    .attr("transform", `translate(${margin.left}, ${margin.top})`)
 
   // Set up dispatch
-  var dispatch = d3.dispatch("timechanged");
+  const dispatch = d3.dispatch("timechanged")
 
   // Parse the Data
-  d3.tsv("ptA_test.tsv", function (data) {
+  d3.tsv("ptA_test.tsv", data => {
 
     // List of groups = header of the csv files
-    var keys = ["pstate1", "pstate2", "pstate3", "pstate4", "pstate5", "pstate6"]
+    const keys = ["pstate1", "pstate2", "pstate3", "pstate4", "pstate5", "pstate6"]
+
     // Add X axis
-    var x = d3.scaleLinear()
-      .domain(d3.extent(data, function (d) { return d.time; }))
-      .range([0, width]);
-    svg.append("g")
-      .attr("transform", "translate(0," + height + ")")
-      .call(d3.axisBottom(x).ticks(5));
+    const curvesX = d3.scaleLinear()
+      .domain(d3.extent(data, d => d.time))
+      .range([0, width])
+
+    curvesSvg.append("g")
+      .attr("transform", `translate(0, ${height})`)
+      .call(d3.axisBottom(curvesX).ticks(5))
 
     // Add Y axis
-    var y = d3.scaleLinear()
+    const curvesY = d3.scaleLinear()
       .domain([0, 1])
-      .range([height, 0]);
-    svg.append("g")
-      .call(d3.axisLeft(y));
+      .range([height, 0])
+
+    curvesSvg.append("g")
+      .call(d3.axisLeft(curvesY))
+
+    // text label for the x axis
+    curvesSvg.append("text")
+      .attr("transform", `translate(${width / 2},${height + margin.top + 20})`)
+      .style("text-anchor", "middle")
+      .text("Time (in years)");
+
+    // text label for the y axis
+    curvesSvg.append("text")
+      .attr("transform", "rotate(-90)")
+      .attr("y", - margin.left)
+      .attr("x", - height / 2)
+      .attr("dy", "1em")
+      .style("text-anchor", "middle")
+      .text("Probability")
+      .attr("font-family", "sans-serif");
 
     // color palette
-    var color = d3.scaleOrdinal()
+    const color = d3.scaleOrdinal()
       .domain(keys)
       .range([
         "#dae5af",
@@ -58,55 +93,190 @@
         "#B30000"
       ])
 
-    //stack the data?
-    var stackedData = d3.stack()
+    // Stack the data
+    const stackedData = d3.stack()
       // .offset(d3.stackOffsetWiggle)
       .keys(keys)
       (data)
 
     // Show the areas
-    area = d3.area()
-      .x(function (d) { return x(d.data.time); })
-      .y0(function (d) { return y(d[0]); })
-      .y1(function (d) { return y(d[1]); })
+    const area = d3.area()
+      .x(d => curvesX(d.data.time))
+      .y0(d => curvesY(d[0]))
+      .y1(d => curvesY(d[1]))
 
-    // // show curves
-    // var line = d3.line()
-    //   .x(function (d) { return x(d.data.time); })
-    //   .y(function (d) { return y(d[0]); })
-
-    svg
+    curvesSvg
       .selectAll(".layer")
       .data(stackedData)
       .enter()
       .append("g")
       .attr("class", "layer")
       .append("path")
-      .style("fill", function (d) { return color(d.key); })
+      .attr("class", "area")
+      .style("fill", d => color(d.key))
       .attr("d", area)
+
+    const barsX = d3.scaleBand()
+      .range([0, width])
+      .padding(100)
+
+    const barsY = d3.scaleLinear()
+      .range([height, 0])
+
+    barsX.domain(keys)
+    barsY.domain([0, 100])
+
+
+    const colorMap = {
+      "pstate1": "#dae5af",
+      "pstate2": "#FDD49E",
+      "pstate3": "#FDBB84",
+      "pstate4": "#FC8D59",
+      "pstate5": "#E34A33",
+      "pstate6": "#B30000"
+    }
+
+    // Util to get values in time index
+    function getArrFromIndex(index) {
+      // given the index of the current timepoint in the `data`,
+      // returns a list (length=6) of dictionaries {key: "pstate1", value: "0.1"}
+      if (!index) {
+        index = data.filter(row => row.time >= 1).map((_, i) => i)[0]
+      }
+      const currentRow = data[index]
+      return keys.map(key => ({ key, value: Math.round(currentRow[key] * 100) }))
+    }
+
+
+    function createBarPlot() {
+
+      const arr = getArrFromIndex() // about 1 year
+
+      const bar = barsSvg
+        .selectAll(".bar")
+        .data(arr)
+        .enter()
+        .append("g")
+        .attr("class", "bar")
+        .append("rect")
+        .style("fill", d => colorMap[d.key])
+        .attr("x", d => barsX(d.key) - 30)
+        .attr("width", 60)
+        .attr("y", d => barsY(0))
+        .attr("height", d => height - barsY(0))
+
+      const barLabels = barsSvg
+        .selectAll("barLabels")
+        .data(arr)
+        .enter()
+        .append("g")
+        .attr("class", "barLabels")
+        .append("text")
+        .attr("x", d => barsX(d.key))
+        .attr("y", d => barsY(0)) // set to 0 so we have animation when first loading the page
+        .attr("text-anchor", "middle")
+        .attr("font-size", "15px")
+        .attr("font-family", "sans-serif")
+
+      return { bar, barLabels }
+    }
+
+    const updateBarPlot = d => {
+      // d is a time point; given the time point,
+      // search for the corresponding index
+      // console.log(d)
+      for (i = 0; i < data.length; i++) {
+        if (data[i].time > d) {
+          var index = i
+          break;
+        }
+      }
+
+      const arr = getArrFromIndex(index)
+      bar
+        .data(arr)
+        .transition()
+        .attr("x", d => barsX(d.key) - 30)
+        .attr("y", d => barsY(d.value))
+        .attr("height", d => height - barsY(d.value))
+
+      barLabels
+        .data(arr)
+        .transition()
+        .attr("y", d => barsY(d.value) - 10)
+        .text(d => `${d.value}% `)
+
+    }
+
+    // Initialize bar plots in 1 year  
+    const { bar, barLabels } = createBarPlot()
+    updateBarPlot(1)
+
+    barsSvg.append("g")
+      .attr("transform", `translate(0, ${height})`)
+      .call(d3.axisBottom(barsX))
+
+    barsSvg.append("g")
+      .call(d3.axisLeft(barsY))
+
+    // Text label for the x axis
+    barsSvg.append("text")
+      .attr("transform",
+        "translate(" + (width / 2) + " ," +
+        (height + margin.top + 20) + ")")
+      .style("text-anchor", "middle")
+      .text("Class")
+      .attr("font-family", "sans-serif");
+
+    // text label for the y axis
+    barsSvg.append("text")
+      .attr("transform", "rotate(-90)")
+      .attr("y", - margin.left)
+      .attr("x", - height / 2)
+      .attr("dy", "1em")
+      .style("text-anchor", "middle")
+      .text("Probability (in %)")
+      .attr("font-family", "sans-serif");
+
+    // Show curves
+    // var line = d3.line()
+    //   .x(function (d) { return curvx(d.data.time); })
+    //   .y(function (d) { return y(d[0]); })
 
     // svg
     //   .selectAll(".layer")
+    //   .data(stackedData)
+    //   .enter()
+    //   .append("g")
+    //   .selectAll(".layer")
     //   .append("path")
+    //   .attr("class", "line")
     //   .attr("d", line)
     //   .style("stroke", "black")
+    //   .style("stroke-width", "10")
 
-    svg
+    // Show the labels
+    curvesSvg
       .selectAll("labels")
       .data(keys)
       .enter()
       .append("text")
-      .attr("text-anchor", "middle")
-      .attr("y", function (d, i) { return y((stackedData[i][stackedData[i].length - 1][0] + stackedData[i][stackedData[i].length - 1][1]) / 2) })
-      .attr("x", function (d) { return width; })
-      .text(function (d) { return d; })
+      .attr("text-anchor", "end")
+      .attr("font-family", "sans-serif")
+      .attr("y", (d, i) => {
+        const lastStateTimePoint = stackedData[i][stackedData[i].length - 2]
+        return curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) + 5
+      })
+      .attr("x", d => width - 5)
+      .text(d => d)
 
     // Dispatch
-    svg.on("click", function () { var mouse = d3.mouse(this); dispatch.call('timechanged', this, x.invert(mouse[0])) });
+    curvesSvg.on("click", function () {
+      var mouse = d3.mouse(this);
+      dispatch.call('timechanged', this, curvesX.invert(mouse[0]))
+    })
 
-    dispatch.on("timechanged.bar", function (d) {
-      console.log(d)
-    });
+    dispatch.on("timechanged.bar", updateBarPlot)
 
     // Hover tooltip
     var tooltip = d3.select("body")
@@ -116,21 +286,19 @@
       .style("z-index", "20")
       .style("visibility", "hidden")
       .style("left", "55px");
-    // .style("top", "30px")
-
 
     // Vertical Bar on Hover
     var vertical = d3.select("#chart")
       .append("div")
-      .attr("class", "remove")
+      .attr("class", "remove vertical")
       .style("position", "absolute")
       .style("z-index", "19")
       .style("width", "1px")
-      .style("height", "380px")
-      .style("top", "10px")
-      .style("bottom", "30px")
+      .style("height", `${height}px`)
+      .style("top", `${margin.top}px`)
+      .style("bottom", `${margin.bottom}px`)
       .style("left", "0px")
-      .style("background", "#fff");
+      .style("background", "#000")
 
     d3.select("#chart")
       .on("mousemove", function () {
@@ -142,44 +310,39 @@
         mousex = d3.mouse(this);
         mousex = mousex[0] + 5;
         vertical.style("left", mousex + "px")
-      });
-
-    // Area Opacity on hover
-    svg.selectAll(".layer")
-      .attr("opacity", 1)
-      .on("mouseover", function (d, i) {
-        svg.selectAll(".layer").transition()
-          .duration(250)
-          .attr("opacity", function (d, j) {
-            return j != i ? 0.6 : 1;
-          })
       })
 
-      .on("mousemove", function (d, i) {
+    // Area Opacity on hover
+    curvesSvg.selectAll(".layer")
+      .attr("opacity", 1)
+      .on("mouseover", function (d, i) {
+        curvesSvg.selectAll(".layer").transition()
+          .duration(250)
+          .attr("opacity", (d, j) => j != i ? 0.6 : 1)
+      })
+
+      .on("mousemove", function (d) {
         mousex = d3.mouse(this);
         mousex = mousex[0];
-        var invertedx = x.invert(mousex);
-        //   invertedx = invertedx.getMonth() + invertedx.getDate();
+        var invertedX = curvesX.invert(mousex);
+        //   invertedX = invertedX.getMonth() + invertedX.getDate();
         var selected = (d.values);
         for (var k = 0; k < selected.length; k++) {
           datearray[k] = selected[k].time
           // datearray[k] = datearray[k].getMonth() + datearray[k].getDate();
         }
 
-        // mousedate = datearray.indexOf(invertedx);
-        // pro = d.values[mousedate].value;
-
         d3.select(this)
           .classed("hover", true)
           .attr("stroke", "black")
-          .attr("stroke-width", "px")
+          .attr("stroke-width", "1px")
 
-        tooltip.html(`<p>${d.key}<br></p>`)
+        tooltip.html(`<p> ${d.key}: ${d3.format(".2f")(invertedX)} y <br></p> `)
           .style("visibility", "visible");
 
       })
       .on("mouseout", function (d, i) {
-        svg.selectAll(".layer")
+        curvesSvg.selectAll(".layer")
           .transition()
           .duration(250)
           .attr("opacity", "1");
@@ -187,9 +350,9 @@
           .classed("hover", false)
           .attr("stroke-width", "0px")
 
-        console.log(d)
-        tooltip.html(`<p>${d.key}%<br></p>`)
+        tooltip.html(`< p > ${d.key} < br ></p >`)
           .style("visibility", "hidden");
+
       })
 
   })

@@ -1,299 +1,196 @@
 <!DOCTYPE html>
-<html>
+<meta charset="utf-8">
 
-<head>
-  <script data-require="d3@3.5.3" data-semver="3.5.3" src="//cdnjs.cloudflare.com/ajax/libs/d3/3.5.3/d3.js"></script>
-  <style>
-    body {
-      font: 10px sans-serif;
-    }
-    
-    .axis path,
-    .axis line {
-      fill: none;
-      stroke: #000;
-      shape-rendering: crispEdges;
-    }
-    
-    .x.axis path {
-      display: none;
-    }
-    
-    .line {
-      fill: none;
-      stroke: steelblue;
-      stroke-width: 1.5px;
-    }
-  </style>
-</head>
+<!-- Load d3.js -->
+<script src="https://d3js.org/d3.v4.js"></script>
 
-<body>
-  <script>
-    var myData = "date	New York	San Francisco	Austin\n\
-20111001	63.4	62.7	72.2\n\
-20111002	58.0	59.9	67.7\n\
-20111003	53.3	59.1	69.4\n\
-20111004	55.7	58.8	68.0\n\
-20111005	64.2	58.7	72.4\n\
-20111006	58.8	57.0	77.0\n\
-20111007	57.9	56.7	82.3\n\
-20111008	61.8	56.8	78.9\n\
-20111009	69.3	56.7	68.8\n\
-20111010	71.2	60.1	68.7\n\
-20111011	68.7	61.1	70.3\n\
-20111012	61.8	61.5	75.3\n\
-20111013	63.0	64.3	76.6\n\
-20111014	66.9	67.1	66.6\n\
-20111015	61.7	64.6	68.0\n\
-20111016	61.8	61.6	70.6\n\
-20111017	62.8	61.1	71.1\n\
-20111018	60.8	59.2	70.0\n\
-20111019	62.1	58.9	61.6\n\
-20111020	65.1	57.2	57.4\n\
-20111021	55.6	56.4	64.3\n\
-20111022	54.4	60.7	72.4\n";
+<!-- Create a div where the graph will take place -->
+<div id="chart"></div>
 
-    var margin = {
-        top: 20,
-        right: 80,
-        bottom: 30,
-        left: 50
-      },
-      width = 900 - margin.left - margin.right,
-      height = 500 - margin.top - margin.bottom;
+<script>
 
-    var parseDate = d3.time.format("%Y%m%d").parse;
+  // set the dimensions and margins of the graph
+  var margin = { top: 20, right: 30, bottom: 30, left: 60 },
+    width = 600 - margin.left - margin.right,
+    height = 400 - margin.top - margin.bottom;
 
-    var x = d3.time.scale()
+  // append the svg object to the body of the page
+  var svg = d3.select("#chart")
+    .append("svg")
+    .attr("width", width + margin.left + margin.right)
+    .attr("height", height + margin.top + margin.bottom)
+    .append("g")
+    .attr("transform",
+      "translate(" + margin.left + "," + margin.top + ")");
+
+  // Set up dispatch
+  var dispatch = d3.dispatch("timechanged");
+
+  // Parse the Data
+  d3.tsv("ptA_test.tsv", function (data) {
+
+    // List of groups = header of the csv files
+    var keys = ["pstate1", "pstate2", "pstate3", "pstate4", "pstate5", "pstate6"]
+    // Add X axis
+    var x = d3.scaleLinear()
+      .domain(d3.extent(data, function (d) { return d.time; }))
       .range([0, width]);
-
-    var y = d3.scale.linear()
-      .range([height, 0]);
-
-    var color = d3.scale.category10();
-
-    var xAxis = d3.svg.axis()
-      .scale(x)
-      .orient("bottom");
-
-    var yAxis = d3.svg.axis()
-      .scale(y)
-      .orient("left");
-
-    var line = d3.svg.line()
-      .interpolate("basis")
-      .x(function(d) {
-        return x(d.date);
-      })
-      .y(function(d) {
-        return y(d.temperature);
-      });
-
-    var svg = d3.select("body").append("svg")
-      .attr("width", width + margin.left + margin.right)
-      .attr("height", height + margin.top + margin.bottom)
-      .append("g")
-      .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
-    var data = d3.tsv.parse(myData);
-
-    color.domain(d3.keys(data[0]).filter(function(key) {
-      return key !== "date";
-    }));
-
-    data.forEach(function(d) {
-      d.date = parseDate(d.date);
-    });
-
-    var cities = color.domain().map(function(name) {
-      return {
-        name: name,
-        values: data.map(function(d) {
-          return {
-            date: d.date,
-            temperature: +d[name]
-          };
-        })
-      };
-    });
-
-    x.domain(d3.extent(data, function(d) {
-      return d.date;
-    }));
-
-    y.domain([
-      d3.min(cities, function(c) {
-        return d3.min(c.values, function(v) {
-          return v.temperature;
-        });
-      }),
-      d3.max(cities, function(c) {
-        return d3.max(c.values, function(v) {
-          return v.temperature;
-        });
-      })
-    ]);
-
-    var legend = svg.selectAll('g')
-      .data(cities)
-      .enter()
-      .append('g')
-      .attr('class', 'legend');
-
-    legend.append('rect')
-      .attr('x', width - 20)
-      .attr('y', function(d, i) {
-        return i * 20;
-      })
-      .attr('width', 10)
-      .attr('height', 10)
-      .style('fill', function(d) {
-        return color(d.name);
-      });
-
-    legend.append('text')
-      .attr('x', width - 8)
-      .attr('y', function(d, i) {
-        return (i * 20) + 9;
-      })
-      .text(function(d) {
-        return d.name;
-      });
-
     svg.append("g")
-      .attr("class", "x axis")
       .attr("transform", "translate(0," + height + ")")
-      .call(xAxis);
+      .call(d3.axisBottom(x).ticks(5));
 
+    // Add Y axis
+    var y = d3.scaleLinear()
+      .domain([0, 1])
+      .range([height, 0]);
     svg.append("g")
-      .attr("class", "y axis")
-      .call(yAxis)
-      .append("text")
-      .attr("transform", "rotate(-90)")
-      .attr("y", 6)
-      .attr("dy", ".71em")
-      .style("text-anchor", "end")
-      .text("Temperature (ºF)");
+      .call(d3.axisLeft(y));
 
-    var city = svg.selectAll(".city")
-      .data(cities)
-      .enter().append("g")
-      .attr("class", "city");
+    // color palette
+    var color = d3.scaleOrdinal()
+      .domain(keys)
+      .range([
+        "#dae5af",
+        "#FDD49E",
+        "#FDBB84",
+        "#FC8D59",
+        "#E34A33",
+        "#B30000"
+      ])
 
-    city.append("path")
-      .attr("class", "line")
-      .attr("d", function(d) {
-        return line(d.values);
-      })
-      .style("stroke", function(d) {
-        return color(d.name);
-      });
+    //stack the data?
+    var stackedData = d3.stack()
+      // .offset(d3.stackOffsetWiggle)
+      .keys(keys)
+      (data)
 
-    city.append("text")
-      .datum(function(d) {
-        return {
-          name: d.name,
-          value: d.values[d.values.length - 1]
-        };
-      })
-      .attr("transform", function(d) {
-        return "translate(" + x(d.value.date) + "," + y(d.value.temperature) + ")";
-      })
-      .attr("x", 3)
-      .attr("dy", ".35em")
-      .text(function(d) {
-        return d.name;
-      });
+    // Show the areas
+    area = d3.area()
+      .x(function (d) { return x(d.data.time); })
+      .y0(function (d) { return y(d[0]); })
+      .y1(function (d) { return y(d[1]); })
 
-    var mouseG = svg.append("g")
-      .attr("class", "mouse-over-effects");
+    // // show curves
+    // var line = d3.line()
+    //   .x(function (d) { return x(d.data.time); })
+    //   .y(function (d) { return y(d[0]); })
 
-    mouseG.append("path") // this is the black vertical line to follow mouse
-      .attr("class", "mouse-line")
-      .style("stroke", "black")
-      .style("stroke-width", "1px")
-      .style("opacity", "0");
-      
-    var lines = document.getElementsByClassName('line');
-
-    var mousePerLine = mouseG.selectAll('.mouse-per-line')
-      .data(cities)
+    svg
+      .selectAll(".layer")
+      .data(stackedData)
       .enter()
       .append("g")
-      .attr("class", "mouse-per-line");
+      .attr("class", "layer")
+      .append("path")
+      .style("fill", function (d) { return color(d.key); })
+      .attr("d", area)
 
-    mousePerLine.append("circle")
-      .attr("r", 7)
-      .style("stroke", function(d) {
-        return color(d.name);
+    // svg
+    //   .selectAll(".layer")
+    //   .append("path")
+    //   .attr("d", line)
+    //   .style("stroke", "black")
+
+    svg
+      .selectAll("labels")
+      .data(keys)
+      .enter()
+      .append("text")
+      .attr("text-anchor", "middle")
+      .attr("y", function (d, i) { return y((stackedData[i][stackedData[i].length - 1][0] + stackedData[i][stackedData[i].length - 1][1]) / 2) })
+      .attr("x", function (d) { return width; })
+      .text(function (d) { return d; })
+
+    // Dispatch
+    svg.on("click", function () { var mouse = d3.mouse(this); dispatch.call('timechanged', this, x.invert(mouse[0])) });
+
+    dispatch.on("timechanged.bar", function (d) {
+      console.log(d)
+    });
+
+    // Hover tooltip
+    var tooltip = d3.select("body")
+      .append("div")
+      .attr("class", "remove")
+      .style("position", "absolute")
+      .style("z-index", "20")
+      .style("visibility", "hidden")
+      .style("left", "55px");
+    // .style("top", "30px")
+
+
+    // Vertical Bar on Hover
+    var vertical = d3.select("#chart")
+      .append("div")
+      .attr("class", "remove")
+      .style("position", "absolute")
+      .style("z-index", "19")
+      .style("width", "1px")
+      .style("height", "380px")
+      .style("top", "10px")
+      .style("bottom", "30px")
+      .style("left", "0px")
+      .style("background", "#fff");
+
+    d3.select("#chart")
+      .on("mousemove", function () {
+        mousex = d3.mouse(this);
+        mousex = mousex[0] + 5;
+        vertical.style("left", mousex + "px")
       })
-      .style("fill", "none")
-      .style("stroke-width", "1px")
-      .style("opacity", "0");
-
-    mousePerLine.append("text")
-      .attr("transform", "translate(10,3)");
-
-    mouseG.append('svg:rect') // append a rect to catch mouse movements on canvas
-      .attr('width', width) // can't catch mouse events on a g element
-      .attr('height', height)
-      .attr('fill', 'none')
-      .attr('pointer-events', 'all')
-      .on('mouseout', function() { // on mouse out hide line, circles and text
-        d3.select(".mouse-line")
-          .style("opacity", "0");
-        d3.selectAll(".mouse-per-line circle")
-          .style("opacity", "0");
-        d3.selectAll(".mouse-per-line text")
-          .style("opacity", "0");
-      })
-      .on('mouseover', function() { // on mouse in show line, circles and text
-        d3.select(".mouse-line")
-          .style("opacity", "1");
-        d3.selectAll(".mouse-per-line circle")
-          .style("opacity", "1");
-        d3.selectAll(".mouse-per-line text")
-          .style("opacity", "1");
-      })
-      .on('mousemove', function() { // mouse moving over canvas
-        var mouse = d3.mouse(this);
-        d3.select(".mouse-line")
-          .attr("d", function() {
-            var d = "M" + mouse[0] + "," + height;
-            d += " " + mouse[0] + "," + 0;
-            return d;
-          });
-
-        d3.selectAll(".mouse-per-line")
-          .attr("transform", function(d, i) {
-            console.log(width/mouse[0])
-            var xDate = x.invert(mouse[0]),
-                bisect = d3.bisector(function(d) { return d.date; }).right;
-                idx = bisect(d.values, xDate);
-            
-            var beginning = 0,
-                end = lines[i].getTotalLength(),
-                target = null;
-
-            while (true){
-              target = Math.floor((beginning + end) / 2);
-              pos = lines[i].getPointAtLength(target);
-              if ((target === end || target === beginning) && pos.x !== mouse[0]) {
-                  break;
-              }
-              if (pos.x > mouse[0])      end = target;
-              else if (pos.x < mouse[0]) beginning = target;
-              else break; //position found
-            }
-            
-            d3.select(this).select('text')
-              .text(y.invert(pos.y).toFixed(2));
-              
-            return "translate(" + mouse[0] + "," + pos.y +")";
-          });
+      .on("mouseover", function () {
+        mousex = d3.mouse(this);
+        mousex = mousex[0] + 5;
+        vertical.style("left", mousex + "px")
       });
-      
-  </script>
-</body>
 
-</html>
+    // Area Opacity on hover
+    svg.selectAll(".layer")
+      .attr("opacity", 1)
+      .on("mouseover", function (d, i) {
+        svg.selectAll(".layer").transition()
+          .duration(250)
+          .attr("opacity", function (d, j) {
+            return j != i ? 0.6 : 1;
+          })
+      })
+
+      .on("mousemove", function (d, i) {
+        mousex = d3.mouse(this);
+        mousex = mousex[0];
+        var invertedx = x.invert(mousex);
+        //   invertedx = invertedx.getMonth() + invertedx.getDate();
+        var selected = (d.values);
+        for (var k = 0; k < selected.length; k++) {
+          datearray[k] = selected[k].time
+          // datearray[k] = datearray[k].getMonth() + datearray[k].getDate();
+        }
+
+        // mousedate = datearray.indexOf(invertedx);
+        // pro = d.values[mousedate].value;
+
+        d3.select(this)
+          .classed("hover", true)
+          .attr("stroke", "black")
+          .attr("stroke-width", "px")
+
+        tooltip.html(`<p>${d.key}<br></p>`)
+          .style("visibility", "visible");
+
+      })
+      .on("mouseout", function (d, i) {
+        svg.selectAll(".layer")
+          .transition()
+          .duration(250)
+          .attr("opacity", "1");
+        d3.select(this)
+          .classed("hover", false)
+          .attr("stroke-width", "0px")
+
+        console.log(d)
+        tooltip.html(`<p>${d.key}%<br></p>`)
+          .style("visibility", "hidden");
+      })
+
+  })
+</script>
