@@ -9,6 +9,10 @@
     body {
       margin: 0;
     }
+
+    .curves-plot {
+      cursor: crosshair;
+    }
   </style>
 </header>
 
@@ -30,6 +34,7 @@
     .attr("width", width + margin.left + margin.right)
     .attr("height", height + margin.top + margin.bottom)
     .append("g")
+    .attr("class", "curves-plot")
     .attr("transform", `translate(${margin.left}, ${margin.top})`)
 
   const barsSvg = d3.select("#chart")
@@ -46,7 +51,14 @@
   d3.tsv("ptA_test.tsv", data => {
 
     // List of groups = header of the csv files
-    const keys = ["pstate1", "pstate2", "pstate3", "pstate4", "pstate5", "pstate6"]
+    const keys = [
+      "pstate1",
+      "pstate2",
+      "pstate3",
+      "pstate4",
+      "pstate5",
+      "pstate6"
+    ]
 
     // Add X axis
     const curvesX = d3.scaleLinear()
@@ -126,7 +138,6 @@
     barsX.domain(keys)
     barsY.domain([0, 100])
 
-
     const colorMap = {
       "pstate1": "#dae5af",
       "pstate2": "#FDD49E",
@@ -137,7 +148,7 @@
     }
 
     // Util to get values in time index
-    function getArrFromIndex(index) {
+    function getTimeStatesFromIndex(index) {
       // given the index of the current timepoint in the `data`,
       // returns a list (length=6) of dictionaries {key: "pstate1", value: "0.1"}
       if (!index) {
@@ -150,11 +161,11 @@
 
     function createBarPlot() {
 
-      const arr = getArrFromIndex() // about 1 year
+      const timeStates = getTimeStatesFromIndex()
 
       const bar = barsSvg
         .selectAll(".bar")
-        .data(arr)
+        .data(timeStates)
         .enter()
         .append("g")
         .attr("class", "bar")
@@ -167,13 +178,13 @@
 
       const barLabels = barsSvg
         .selectAll("barLabels")
-        .data(arr)
+        .data(timeStates)
         .enter()
         .append("g")
         .attr("class", "barLabels")
         .append("text")
         .attr("x", d => barsX(d.key))
-        .attr("y", d => barsY(0)) // set to 0 so we have animation when first loading the page
+        .attr("y", d => barsY(0)) // Set to 0 to have animation on first load
         .attr("text-anchor", "middle")
         .attr("font-size", "15px")
         .attr("font-family", "sans-serif")
@@ -183,29 +194,26 @@
 
     const updateBarPlot = d => {
       // d is a time point; given the time point,
-      // search for the corresponding index
-      // console.log(d)
       for (i = 0; i < data.length; i++) {
         if (data[i].time > d) {
           var index = i
           break;
         }
       }
-
-      const arr = getArrFromIndex(index)
+      // const index = data.filter(row => row.time >= d).map((_, i) => i)[0]
+      const timeStates = getTimeStatesFromIndex(index)
       bar
-        .data(arr)
+        .data(timeStates)
         .transition()
         .attr("x", d => barsX(d.key) - 30)
         .attr("y", d => barsY(d.value))
         .attr("height", d => height - barsY(d.value))
 
       barLabels
-        .data(arr)
+        .data(timeStates)
         .transition()
         .attr("y", d => barsY(d.value) - 10)
         .text(d => `${d.value}% `)
-
     }
 
     // Initialize bar plots in 1 year  
@@ -221,11 +229,9 @@
 
     // Text label for the x axis
     barsSvg.append("text")
-      .attr("transform",
-        "translate(" + (width / 2) + " ," +
-        (height + margin.top + 20) + ")")
+      .attr("transform", `translate(${(width / 2)}, ${height + margin.top + 20})`)
       .style("text-anchor", "middle")
-      .text("Class")
+      .text("State")
       .attr("font-family", "sans-serif");
 
     // text label for the y axis
@@ -238,23 +244,6 @@
       .text("Probability (in %)")
       .attr("font-family", "sans-serif");
 
-    // Show curves
-    // var line = d3.line()
-    //   .x(function (d) { return curvx(d.data.time); })
-    //   .y(function (d) { return y(d[0]); })
-
-    // svg
-    //   .selectAll(".layer")
-    //   .data(stackedData)
-    //   .enter()
-    //   .append("g")
-    //   .selectAll(".layer")
-    //   .append("path")
-    //   .attr("class", "line")
-    //   .attr("d", line)
-    //   .style("stroke", "black")
-    //   .style("stroke-width", "10")
-
     // Show the labels
     curvesSvg
       .selectAll("labels")
@@ -265,21 +254,21 @@
       .attr("font-family", "sans-serif")
       .attr("y", (d, i) => {
         const lastStateTimePoint = stackedData[i][stackedData[i].length - 2]
-        return curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) + 5
+        return curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
       })
-      .attr("x", d => width - 5)
+      .attr("x", d => width - 20)
       .text(d => d)
 
     // Dispatch
     curvesSvg.on("click", function () {
-      var mouse = d3.mouse(this);
+      const mouse = d3.mouse(this);
       dispatch.call('timechanged', this, curvesX.invert(mouse[0]))
     })
 
     dispatch.on("timechanged.bar", updateBarPlot)
 
     // Hover tooltip
-    var tooltip = d3.select("body")
+    const tooltip = d3.select("body")
       .append("div")
       .attr("class", "remove")
       .style("position", "absolute")
@@ -287,73 +276,63 @@
       .style("visibility", "hidden")
       .style("left", "55px");
 
-    // Vertical Bar on Hover
-    var vertical = d3.select("#chart")
-      .append("div")
-      .attr("class", "remove vertical")
-      .style("position", "absolute")
-      .style("z-index", "19")
-      .style("width", "1px")
-      .style("height", `${height}px`)
-      .style("top", `${margin.top}px`)
-      .style("bottom", `${margin.bottom}px`)
-      .style("left", "0px")
-      .style("background", "#000")
-
-    d3.select("#chart")
-      .on("mousemove", function () {
-        mousex = d3.mouse(this);
-        mousex = mousex[0] + 5;
-        vertical.style("left", mousex + "px")
-      })
-      .on("mouseover", function () {
-        mousex = d3.mouse(this);
-        mousex = mousex[0] + 5;
-        vertical.style("left", mousex + "px")
-      })
+    // Create the black vertical line to follow mouse
+    d3.select(".curves-plot")
+      .append("path")
+      .attr("class", "vertical-line")
+      .style("stroke", "black")
+      .style("stroke-width", "0.5px")
+      .style("opacity", "1");
 
     // Area Opacity on hover
     curvesSvg.selectAll(".layer")
-      .attr("opacity", 1)
-      .on("mouseover", function (d, i) {
-        curvesSvg.selectAll(".layer").transition()
-          .duration(250)
-          .attr("opacity", (d, j) => j != i ? 0.6 : 1)
-      })
+      .on("mouseenter", function (d, i) {
 
-      .on("mousemove", function (d) {
-        mousex = d3.mouse(this);
-        mousex = mousex[0];
-        var invertedX = curvesX.invert(mousex);
-        //   invertedX = invertedX.getMonth() + invertedX.getDate();
-        var selected = (d.values);
-        for (var k = 0; k < selected.length; k++) {
-          datearray[k] = selected[k].time
-          // datearray[k] = datearray[k].getMonth() + datearray[k].getDate();
-        }
+        // Show Areas Opacity
+        curvesSvg.selectAll(".layer")
+          .transition()
+          .duration(150)
+          .attr("opacity", (d, j) => j != i ? 0.4 : 1)
 
+        // Show areas borders
         d3.select(this)
           .classed("hover", true)
           .attr("stroke", "black")
           .attr("stroke-width", "1px")
 
-        tooltip.html(`<p> ${d.key}: ${d3.format(".2f")(invertedX)} y <br></p> `)
-          .style("visibility", "visible");
+        // Show vertical lines
+        d3.select(".vertical-line")
+          .style("opacity", "1")
+      })
+      .on("mousemove", function (d) {
+        const mouseX = d3.mouse(this)[0]
+        const invertedX = curvesX.invert(mouseX);
+
+        // Show Tooltip
+        tooltip.html(`<p>${d.key}: ${d3.format(".1f")(invertedX)} years <br></p>`)
+          .style("visibility", "visible")
+
+        // Show Vertical Line
+        const offset = 2 // Used so the line doesn't interfere with the layer on hover
+        d3.select(".vertical-line")
+          .attr("d", `M${mouseX + offset},${height} ${mouseX + offset},0`)
 
       })
       .on("mouseout", function (d, i) {
+
+        // Show Areas Normal Opacity
         curvesSvg.selectAll(".layer")
           .transition()
-          .duration(250)
-          .attr("opacity", "1");
+          .duration(150)
+          .attr("opacity", "1")
+
         d3.select(this)
           .classed("hover", false)
           .attr("stroke-width", "0px")
 
-        tooltip.html(`< p > ${d.key} < br ></p >`)
-          .style("visibility", "hidden");
-
+        // Hide Tooltip
+        // tooltip.html(`<p> ${d.key}: ${d3.format(".2f")(invertedX)} years <br></p> `)
+        //   .style("visibility", "hidden")
       })
-
   })
 </script>
