@@ -35,19 +35,44 @@ def api_test():
 
         payload = {"name": name, "age": age}
 
-        # result = client.invoke(
-        #     FunctionName="aml_model", # name of the lambda function
-        #     InvocationType='RequestResponse',
-        #     Payload=json.dumps(payload)
-        # )
-        # api_response = json.loads(
-        #     result['Payload'].read()
-        # )
+        result = client.invoke(
+            FunctionName="aml_model", # name of the lambda function
+            InvocationType='RequestResponse',
+            Payload=json.dumps(payload)
+        )
+        api_response = json.loads(
+            result['Payload'].read()
+        )
 
-        # return visualize()
-        # return api_response
+        ptA_serialized = api_response["ptA_serialized"]
+        ptA_df = pd.read_json(ptA_serialized, orient='columns')
+        ptA_df = ptA_df.to_json(orient='records')
+        # ptA_df = pd.read_csv("./templates/ptA_average_favorable.csv")
 
-        return render_template('decoded.html', name=name)
+        betaZ = json.loads(api_response["coefficients_list_serialized"])
+
+        # betaZ plots
+        for key, value in betaZ.items():
+            print(key)
+            df = pd.DataFrame(value)
+            df = df[["Row.names", "BetaZ"]]
+            df = df.rename(columns={"Row.names": "comp"})
+            # df = df.read_csv(f"betaZ{key}.tsv", sep='\t')
+            betaZ[key] = df.to_json(orient='records')
+        #     df.to_csv(f"betaZ{key}.tsv", sep='\t', index=False)
+
+        betaZ_1 = betaZ['.1']
+        betaZ_2 = betaZ['.2']
+        betaZ_3 = betaZ['.3']
+        betaZ_4 = betaZ['.4']
+        betaZ_5 = betaZ['.5']
+
+        return render_template(
+            'index.html',
+            data=ptA_df,
+            betaZ_1=betaZ_1, betaZ_2=betaZ_2, betaZ_3=betaZ_3, betaZ_4=betaZ_4, betaZ_5=betaZ_5,
+            page3='/Users/zhouy1/repos/aml_app/model/Output_patient/Page3.pdf'
+        )
 
 
 def visualize():

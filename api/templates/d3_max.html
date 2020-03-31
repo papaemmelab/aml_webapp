@@ -48,7 +48,10 @@
   const dispatch = d3.dispatch("timechanged")
 
   // Parse the Data
-  d3.tsv("ptA_test.tsv", data => {
+  // d3.tsv("https://raw.githubusercontent.com/zhouyangyu/aml_app/master/api/templates/ptA_test.tsv", data => { console.log(typeof(data)) })
+  
+    var df = '{{ data|safe }}'
+    var data = JSON.parse(df)
 
     // List of groups = header of the csv files
     const keys = [
@@ -62,7 +65,7 @@
 
     // Add X axis
     const curvesX = d3.scaleLinear()
-      .domain(d3.extent(data, d => d.time))
+      .domain([0, 3])
       .range([0, width])
 
     curvesSvg.append("g")
@@ -155,7 +158,9 @@
         index = data.filter(row => row.time >= 1).map((_, i) => i)[0]
       }
       const currentRow = data[index]
-      return keys.map(key => ({ key, value: Math.round(currentRow[key] * 100) }))
+      return keys.map(
+        key => ({ key, value: Math.round(currentRow[key] * 100) })
+      )
     }
 
 
@@ -194,9 +199,10 @@
 
     const updateBarPlot = d => {
       // d is a time point; given the time point,
+      var index;
       for (i = 0; i < data.length; i++) {
         if (data[i].time > d) {
-          var index = i
+          index = i
           break;
         }
       }
@@ -334,5 +340,5 @@
         // tooltip.html(`<p> ${d.key}: ${d3.format(".2f")(invertedX)} years <br></p> `)
         //   .style("visibility", "hidden")
       })
-  })
+  // })
 </script>

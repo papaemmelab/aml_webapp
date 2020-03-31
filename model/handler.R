@@ -199,8 +199,8 @@ plot_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, de
 	return(ptA_serialized)
 }
 
-plot_2 <- function(cfull_proposal, user_data_simplified) {
-	coef_data <- data.frame(summary(cfull_proposal)$coefficients)
+plot_2 <- function(cfull, user_data_simplified) {
+	coef_data <- data.frame(summary(cfull)$coefficients)
 	coefficients_list <- list()
 	for (trans in c(".1",".2",".3",".4",".5")){
 		l <- coef_data[endsWith(rownames(coef_data),trans),]
