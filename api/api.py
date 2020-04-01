@@ -35,28 +35,34 @@ def api_test():
 
         payload = {"name": name, "age": age}
 
-        # result = client.invoke(
-        #     FunctionName="aml_model", # name of the lambda function
-        #     InvocationType='RequestResponse',
-        #     Payload=json.dumps(payload)
-        # )
-        # api_response = json.loads(
-        #     result['Payload'].read()
-        # )
+        result = client.invoke(
+            FunctionName="aml_model", # name of the lambda function
+            InvocationType='RequestResponse',
+            Payload=json.dumps(payload)
+        )
+        api_response = json.loads(
+            result['Payload'].read()
+        )
 
         # fake api response so i dont have to call lambda for testing
-        api_response = {}
-        api_response["patient_risk_classification"] = 'favorable'
-        api_response["ptA_serialized"] = pd.read_csv("./templates/ptA_average_intermediate.csv").to_json(orient='columns')
-        api_response["coefficients_list_serialized"] = json.dumps(
-            {
-            '.1': pd.read_csv("./templates/betaZ.1.tsv",sep='\t').to_dict(),
-            '.2': pd.read_csv("./templates/betaZ.2.tsv",sep='\t').to_dict(),
-            '.3': pd.read_csv("./templates/betaZ.3.tsv",sep='\t').to_dict(),
-            '.4': pd.read_csv("./templates/betaZ.4.tsv",sep='\t').to_dict(),
-            '.5': pd.read_csv("./templates/betaZ.5.tsv",sep='\t').to_dict()
-            }
-        )
+        # api_response = {}
+        # api_response['statusCode'] = "200"
+        # api_response["patient_risk_classification"] = 'favorable'
+        # api_response["ptA_serialized"] = pd.read_csv("./templates/ptA_average_intermediate.csv").to_json(orient='columns')
+        # api_response["coefficients_list_serialized"] = json.dumps(
+        #     {
+        #     '.1': pd.read_csv("./templates/betaZ.1.tsv",sep='\t').to_dict(),
+        #     '.2': pd.read_csv("./templates/betaZ.2.tsv",sep='\t').to_dict(),
+        #     '.3': pd.read_csv("./templates/betaZ.3.tsv",sep='\t').to_dict(),
+        #     '.4': pd.read_csv("./templates/betaZ.4.tsv",sep='\t').to_dict(),
+        #     '.5': pd.read_csv("./templates/betaZ.5.tsv",sep='\t').to_dict()
+        #     }
+        # )
+
+        if api_response['statusCode'] != "200":
+            print("error!!!!")
+
+        print(api_response['time'])
 
         # part1 this patient
         ptA_serialized = api_response["ptA_serialized"]
@@ -77,6 +83,7 @@ def api_test():
         betaZ = json.loads(api_response["coefficients_list_serialized"])
         for key, value in betaZ.items():
             df = pd.DataFrame(value)
+            print(df)
             df = df[["Row.names", "BetaZ"]]
             df = df.rename(columns={"Row.names": "comp"})
             betaZ[key] = df.to_json(orient='records')

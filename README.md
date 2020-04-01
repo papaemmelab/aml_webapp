@@ -51,3 +51,14 @@ python -m http.server 9000
 http://0.0.0.0:9000/
 
 https://bl.ocks.org/larsenmtl/e3b8b7c2ca4787f77d78f58d41c3da91
+
+
+cfull is cached in model/data/cfull.csv by:
+
+```
+write.csv(
+    data.frame(summary(cfull)$coefficients),
+    "./data/cfull.csv",
+    row.names=TRUE
+)
+```

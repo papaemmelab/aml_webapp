@@ -1,9 +1,17 @@
 lambda_handler <- function(name, age) {
+	start.time <- Sys.time()
 	import_libraries()
+	end.time <- Sys.time()
+	time_1 <- end.time - start.time
+
 	# Create Transition Matrix
 	tmat_data <- transMat(x = list(c(2,6), c(3, 4), c(5), c(),c(),c()), names = c("Alive", "Alive in CR", "Alive in Relapse", "Death in CR" ,"Death in Relapse", "Death without CR"))
 
+	start.time <- Sys.time()
 	first_step_result <- first_step(tmat_data)
+	end.time <- Sys.time()
+	time_2 <- end.time - start.time
+
 	clin <- with(first_step_result, clin)
 	demo <- with(first_step_result, demo)
 	all_gen <- with(first_step_result, all_gen)
@@ -11,11 +19,16 @@ lambda_handler <- function(name, age) {
 	covariates_median <- with(first_step_result, covariates_median)
 	msdata <- with(first_step_result, msdata)
 	cfull_proposal <- with(first_step_result, cfull_proposal)
-	cfull <- with(first_step_result, cfull)
 
+	start.time <- Sys.time()
 	user_data <- second_step(clin, demo, all_gen, all_cyto, covariates_median)
+	end.time <- Sys.time()
+	time_3 <- end.time - start.time
 
+	start.time <- Sys.time()
 	user_data_simplified <- classify_components(user_data,all_gen, all_cyto, proposal=T)
+	end.time <- Sys.time()
+	time_4 <- end.time - start.time
 
 	if(user_data_simplified["NEW_favorable",]==1){
 		patient_risk_classification = "favorable"
@@ -25,17 +38,31 @@ lambda_handler <- function(name, age) {
 		patient_risk_classification = "adverse"
 	}
 
-	ptA_serialized <- plot_1_A(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp)
+	start.time <- Sys.time()
+	ptA_serialized <- calculate_1_A(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp)
+	end.time <- Sys.time()
+	time_5 <- end.time - start.time
 
-	coefficients_list_serialized <- plot_2(cfull, user_data_simplified)
+	start.time <- Sys.time()
+	coefficients_list_serialized <- calculate_2(user_data_simplified)
+	end.time <- Sys.time()
+	time_6 <- end.time - start.time
 
 	response = list(
-		code = "200",
+		statusCode = "200",
 		name = name,
 		age = age,
 		ptA_serialized = ptA_serialized,
 		coefficients_list_serialized = coefficients_list_serialized,
-		patient_risk_classification = patient_risk_classification
+		patient_risk_classification = patient_risk_classification,
+		time=list(
+			"1"=as.numeric(time_1, units= "secs"),
+			"2"=as.numeric(time_2, units= "secs"),
+			"3"=as.numeric(time_3, units= "secs"),
+			"4"=as.numeric(time_4, units= "secs"),
+			"5"=as.numeric(time_5, units= "secs"),
+			"6"=as.numeric(time_6, units= "secs")
+		)
 	)
 
 	return(response)
@@ -114,17 +141,18 @@ first_step <- function(tmat_data) {
 	expanded_demo <- colnames(msdata)[165:174]
 	expanded_proposal <- colnames(msdata)[175:189]
 
-	# Prepare Full Model
-	covariates <- c(demo,clin,comp[comp!="overlap"],"ITD","NEW_favorable","NEW_adverse","NEW_intermediate")
-	form <- "Surv(Tstart, Tstop, status) ~ "
-	for (co in c(covariates)){
+	# Prepare Full Model 
+	# cache cfull
+	# covariates <- c(demo,clin,comp[comp!="overlap"],"ITD","NEW_favorable","NEW_adverse","NEW_intermediate")
+	# form <- "Surv(Tstart, Tstop, status) ~ "
+	# for (co in c(covariates)){
 		
-		for (sub in c(".1",".2",".3",".4",".5")){
-			form <- paste (form,paste(co,sub,sep=""),sep = " + ")
-		}
-	}
-	form <- paste(form,"+ strata(trans)")
-	cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
+	# 	for (sub in c(".1",".2",".3",".4",".5")){
+	# 		form <- paste (form,paste(co,sub,sep=""),sep = " + ")
+	# 	}
+	# }
+	# form <- paste(form,"+ strata(trans)")
+	# cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
 
 	# Prepare Proposal Model
 	form <- "Surv(Tstart, Tstop, status) ~ "
@@ -144,7 +172,7 @@ first_step <- function(tmat_data) {
 		 all_cyto=all_cyto,
 		 covariates_median=covariates_median,
 		 msdata=msdata,
-		 cfull = cfull,
+		#  cfull = cfull,
 		 cfull_proposal=cfull_proposal)
 	)
 }
@@ -169,7 +197,7 @@ second_step <- function(clin, demo, all_gen, all_cyto, covariates_median) {
 	return(user_data)
 }
 
-plot_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp) {
+calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp) {
 	covariates <- c(demo,clin,comp,"ITD","NEW_favorable","NEW_intermediate","NEW_adverse")
 	characteristics <- rownames(user_data_simplified[c(comp,"ITD","age"),,F][which(user_data_simplified[c(comp,"ITD","age"),"value"]>0),,F])
 
@@ -184,38 +212,21 @@ plot_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, de
 	msfA <- msfit(cfull_proposal, patA, trans = tmat_data)
 
 	ptA <- probtrans(msfA, predt = 0)
-	
-
-	#Plots
-	# set_notebook_plot_size(30,8)
-	# par(mfrow=c(1,2))
-
-
-	# ord <- c(1,2,3,4,5,6)
-
-	# title_str1<- ifelse("age" %in% characteristics,paste("Patient ","-year-old and with",sep=as.character(user_data_simplified["age","value"])),"Patient with")
-	# title_str2 <- toString(str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_"))
-	# title_str <- paste(title_str1 , title_str2)
-
-	# for (i in 1:2){
-	# 	p[i] <- recordPlot()
-	# 	plot(ptA,from=i, ord = c(1,2,3,4,5,6), main = title_str,cex.main=1.7,
-	# 	las = 1, xlab = ifelse(i==1,"Years from Diagnosis","Years from CR"), xlim = c(0, 10),cex.axis=2,cex=2,cex.main=3,cex.lab=2.4,
-	# 	type = "filled",ylab="", col = statecols[ord],lty=c(2,2,2,2,2,2),lwd=c(1,1,1,4,4,4,1,1,1))
-	# }
 
 	ptA_serialized <- toJSON(ptA[[1]])
 	return(ptA_serialized)
 }
 
-plot_2 <- function(cfull, user_data_simplified) {
-	coef_data <- data.frame(summary(cfull)$coefficients)
+calculate_2 <- function(user_data_simplified) {
+	# coef_data <- data.frame(summary(cfull)$coefficients) # cache cfull
+	coef_data <- read.csv("./data/cfull.csv", row.names=1)
+
 	coefficients_list <- list()
 	for (trans in c(".1",".2",".3",".4",".5")){
 		l <- coef_data[endsWith(rownames(coef_data),trans),]
 		rownames(l) <- gsub('.{0,2}$', '', rownames(l))
 
-		k <- merge(l,user_data_simplified,by=0)
+		k <- merge(l, user_data_simplified, by=0)
 		k["BetaZ"] <- k$coef * k$value
 		# k <- k %>%slice(match(covariates, Row.names))
 		k <- k[(k$BetaZ!=0 & !is.na(k$BetaZ)),]
