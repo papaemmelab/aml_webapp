@@ -35,31 +35,51 @@ def api_test():
 
         payload = {"name": name, "age": age}
 
-        result = client.invoke(
-            FunctionName="aml_model", # name of the lambda function
-            InvocationType='RequestResponse',
-            Payload=json.dumps(payload)
-        )
-        api_response = json.loads(
-            result['Payload'].read()
+        # result = client.invoke(
+        #     FunctionName="aml_model", # name of the lambda function
+        #     InvocationType='RequestResponse',
+        #     Payload=json.dumps(payload)
+        # )
+        # api_response = json.loads(
+        #     result['Payload'].read()
+        # )
+
+        # fake api response so i dont have to call lambda for testing
+        api_response = {}
+        api_response["patient_risk_classification"] = 'favorable'
+        api_response["ptA_serialized"] = pd.read_csv("./templates/ptA_average_intermediate.csv").to_json(orient='columns')
+        api_response["coefficients_list_serialized"] = json.dumps(
+            {
+            '.1': pd.read_csv("./templates/betaZ.1.tsv",sep='\t').to_dict(),
+            '.2': pd.read_csv("./templates/betaZ.2.tsv",sep='\t').to_dict(),
+            '.3': pd.read_csv("./templates/betaZ.3.tsv",sep='\t').to_dict(),
+            '.4': pd.read_csv("./templates/betaZ.4.tsv",sep='\t').to_dict(),
+            '.5': pd.read_csv("./templates/betaZ.5.tsv",sep='\t').to_dict()
+            }
         )
 
+        # part1 this patient
         ptA_serialized = api_response["ptA_serialized"]
         ptA_df = pd.read_json(ptA_serialized, orient='columns')
         ptA_df = ptA_df.to_json(orient='records')
-        # ptA_df = pd.read_csv("./templates/ptA_average_favorable.csv")
 
-        betaZ = json.loads(api_response["coefficients_list_serialized"])
+        # part1 average patient
+        patient_risk_classification = api_response["patient_risk_classification"]
+        if patient_risk_classification == 'favorable':
+            patient_proposal_prob_trans = pd.read_csv("./templates/ptA_average_favorable.csv")
+        elif patient_risk_classification == 'intermediate':
+            patient_proposal_prob_trans = pd.read_csv("./templates/ptA_average_intermediate.csv")
+        elif patient_risk_classification == 'adverse':
+            patient_proposal_prob_trans = pd.read_csv("./templates/ptA_average_adverse.csv")
+        patient_proposal_prob_trans = patient_proposal_prob_trans.to_json(orient='records')
 
         # betaZ plots
+        betaZ = json.loads(api_response["coefficients_list_serialized"])
         for key, value in betaZ.items():
-            print(key)
             df = pd.DataFrame(value)
             df = df[["Row.names", "BetaZ"]]
             df = df.rename(columns={"Row.names": "comp"})
-            # df = df.read_csv(f"betaZ{key}.tsv", sep='\t')
             betaZ[key] = df.to_json(orient='records')
-        #     df.to_csv(f"betaZ{key}.tsv", sep='\t', index=False)
 
         betaZ_1 = betaZ['.1']
         betaZ_2 = betaZ['.2']
@@ -69,9 +89,11 @@ def api_test():
 
         return render_template(
             'index.html',
+            patient_risk_classification=patient_risk_classification,
+            patient_proposal_prob_trans=patient_proposal_prob_trans,
             data=ptA_df,
             betaZ_1=betaZ_1, betaZ_2=betaZ_2, betaZ_3=betaZ_3, betaZ_4=betaZ_4, betaZ_5=betaZ_5,
-            page3='/Users/zhouy1/repos/aml_app/model/Output_patient/Page3.pdf'
+            page3="Page3_favorable.pdf"
         )
 
 

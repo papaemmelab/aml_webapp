@@ -49,16 +49,19 @@
 <body>
 
 <div class="tab">
-    <button class="tablinks" onclick="openTab(event, 'page1')">page1</button>
+    <button class="tablinks" onclick="openTab(event, 'page1')">page1_1</button>
     <button class="tablinks" onclick="openTab(event, 'page2')">page2</button>
     <button class="tablinks" onclick="openTab(event, 'page3')">page3</button>
 </div>
 
 
+<div id="risk_classfication">
+    <p> patient risk classification: {{ patient_risk_classification }}</p>
+</div>
 
 <div id="page1" class="tabcontent">
     {% block page1 %}
-    {% include 'd3_max.html' %}
+    {% include 'd3_part1.html' %}
     {% endblock %}
 </div>
 <div id="page2" class="tabcontent">
@@ -74,7 +77,7 @@
 
 
 <script>
-    function openTab(evt, cityName) {
+    function openTab(evt, tabName) {
       var i, tabcontent, tablinks;
       tabcontent = document.getElementsByClassName("tabcontent");
       for (i = 0; i < tabcontent.length; i++) {
@@ -84,7 +87,7 @@
       for (i = 0; i < tablinks.length; i++) {
         tablinks[i].className = tablinks[i].className.replace(" active", "");
       }
-      document.getElementById(cityName).style.display = "block";
+      document.getElementById(tabName).style.display = "block";
       evt.currentTarget.className += " active";
     }
 </script>

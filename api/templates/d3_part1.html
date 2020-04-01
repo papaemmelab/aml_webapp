@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 
+<!--
+  Author:
+      Yangyu (Joe) Zhou zhouy1@mskcc.org,
+      Juan Esteban Arango Ossa arangooj@mskcc.org,
+      Max Levine levinem1@mskcc.org
+-->
+
 <header>
   <meta charset="utf-8">
 
@@ -21,8 +28,30 @@
   <div id="chart"></div>
 </body>
 
+
 <script>
 
+function annotate_patient_type(text) {
+  var theDiv = document.getElementById("chart");
+  var div = document.createElement('p');
+  div.innerHTML += text;
+  div.style.textAlign = "center";
+  div.style.fontSize = "large";
+  theDiv.appendChild( div );
+}
+
+const df1 = '{{ data|safe }}'
+const data1 = JSON.parse(df1)
+annotate_patient_type("this patient")
+make_plots(data1)
+
+const df2 = '{{ patient_proposal_prob_trans|safe }}'
+const data2 = JSON.parse(df2)
+annotate_patient_type("average patient in " + '{{ patient_risk_classification }}')
+make_plots(data2)
+
+
+function make_plots(data) {
   // set the dimensions and margins of the graph
   const margin = { top: 20, right: 30, bottom: 60, left: 60 }
   const width = 600 - margin.left - margin.right
@@ -50,8 +79,8 @@
   // Parse the Data
   // d3.tsv("https://raw.githubusercontent.com/zhouyangyu/aml_app/master/api/templates/ptA_test.tsv", data => { console.log(typeof(data)) })
   
-    var df = '{{ data|safe }}'
-    var data = JSON.parse(df)
+    // const df = '{{ data|safe }}'
+    // const data = JSON.parse(df)
 
     // List of groups = header of the csv files
     const keys = [
@@ -341,4 +370,6 @@
         //   .style("visibility", "hidden")
       })
   // })
+    }
+
 </script>

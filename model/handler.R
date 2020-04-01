@@ -17,6 +17,14 @@ lambda_handler <- function(name, age) {
 
 	user_data_simplified <- classify_components(user_data,all_gen, all_cyto, proposal=T)
 
+	if(user_data_simplified["NEW_favorable",]==1){
+		patient_risk_classification = "favorable"
+	} else if(user_data_simplified["NEW_intermediate",]==1){
+		patient_risk_classification = "intermediate"
+	} else if(user_data_simplified["NEW_adverse",]==1){
+		patient_risk_classification = "adverse"
+	}
+
 	ptA_serialized <- plot_1_A(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp)
 
 	coefficients_list_serialized <- plot_2(cfull, user_data_simplified)
@@ -26,7 +34,8 @@ lambda_handler <- function(name, age) {
 		name = name,
 		age = age,
 		ptA_serialized = ptA_serialized,
-		coefficients_list_serialized = coefficients_list_serialized
+		coefficients_list_serialized = coefficients_list_serialized,
+		patient_risk_classification = patient_risk_classification
 	)
 
 	return(response)
