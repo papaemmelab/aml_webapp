@@ -30,6 +30,8 @@ def api_test():
     if request.method == 'GET':
         return render_template('aml_app.html')
     if request.method == 'POST':
+        print(request)
+        return
         name = request.form['name']
         age = request.form['age']
 
