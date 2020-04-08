@@ -133,31 +133,5 @@ def api():
     )
 
 
-def visualize():
-    # ptA = api_response['ptA_serialized']
-    with open("ptA.pickle", "rb") as f:
-        ptA = pickle.load(f)
-
-    df = pd.read_json(ptA, orient="columns")
-
-    fig = create_plot(df)
-
-    output = io.BytesIO()
-    FigureCanvasAgg(fig).print_png(output)
-
-    return Response(output.getvalue(), mimetype="image/png")
-
-
-def create_plot(df):
-    fig = plt.figure()
-    for i in range(2, 7):
-        v = df[df.columns[1:i]].aggregate(sum, axis=1)
-        plt.plot(df["time"], v)
-    plt.xlim(0, 10)
-    plt.ylim(0, 1)
-
-    return fig
-
-
 if __name__ == "__main__":
     APP.run()
