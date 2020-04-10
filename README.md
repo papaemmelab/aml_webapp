@@ -1,6 +1,12 @@
-# AML risk prediction web app
+# AML Risk Prediction Web App
 
-required arn are in model/update-handler.sh
+## Run API in development
+
+    ./run_api
+
+## Lambda Config
+
+Required arn are in model/update-handler.sh
 
 build a basic r environment
 go to aws-lambda-r-runtime

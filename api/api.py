@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from api.utils import MUTATION_LIST  # pylint: disable=no-name-in-module, import-error
+from api.utils import MUTATION_DICT  # pylint: disable=no-name-in-module, import-error
 
 load_dotenv()
 
@@ -28,7 +28,6 @@ CLIENT = boto3.client(
     aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
     aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
 )
-
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
 ROOT_DIR = dirname(abspath(__file__))
 TEMPLATES_DIR = join(ROOT_DIR, "templates")
@@ -125,7 +124,7 @@ def api():
         betaZ_4=betaZ_4,
         betaZ_5=betaZ_5,
         page3="Page3_favorable.pdf",
-        mutations=MUTATION_LIST,
+        mutations=MUTATION_DICT,
     )
 
 
