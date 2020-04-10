@@ -171,6 +171,61 @@
           </div>
 
           <div class="field">
+            <label>AML Type:</label>
+            <div class="inline fields">
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="1"
+                    tabindex="0"
+                    class="hidden"
+                  />
+                  <label>Primary</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="2"
+                    tabindex="0"
+                    class="hidden"
+                  />
+                  <label>Secondary</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="3"
+                    tabindex="0"
+                    class="hidden"
+                  />
+                  <label>Other</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="0"
+                    checked=""
+                    tabindex="0"
+                    class="hidden"
+                  />
+                  <label>N/A</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
             <label>Antecedent of Hematological Disorder: (MDS)</label>
             <div class="inline fields">
               <div class="field">
@@ -204,7 +259,7 @@
             <label>White Cell Count:</label>
             <div class="inline fields">
               <div class="eight wide field">
-                <input type="number" name="adh" placeholder="Enter Value" />
+                <input type="number" name="wbc" step="0.1" placeholder="Enter Value" />
               </div>
               <div class="eight wide field">
                 <span><i>1e-9/l</i> [0.2-532.7]</span>
@@ -216,7 +271,7 @@
             <label>Platelet Count:</label>
             <div class="inline fields">
               <div class="eight wide field">
-                <input type="number" name="plt" placeholder="Enter Value" />
+                <input type="number" name="plt" step="0.1" placeholder="Enter Value" />
               </div>
               <div class="eight wide field">
                 <span><i>1e-9/l</i> [2-2000]</span>
@@ -231,6 +286,7 @@
                 <input
                   type="number"
                   name="bm_blasts"
+                  step="0.1"
                   placeholder="Enter Value"
                 />
               </div>
@@ -244,7 +300,7 @@
             <label>Hemoglobin</label>
             <div class="inline fields">
               <div class="eight wide field">
-                <input type="number" name="hb" placeholder="Enter Value" />
+                <input type="number" name="hb" step="0.1" placeholder="Enter Value" />
               </div>
               <div class="eight wide field">
                 <span><i>g/dl</i> [2.5-17.6]</span>
@@ -336,83 +392,28 @@
               <div class="default text">Select Genes</div>
               <div class="menu">
                 {% for mutation_type, mutation_list in mutations.items() %}
-                  <div class="header"><i class="dna icon"></i>{{ mutation_type }}</div>
-                  {# <div class="divider"></div> #}
-                  {% for mutation in mutation_list %}
-                    <div
-                      class="item"
-                      data-value="{{ mutation.name }}"
-                      data-text="{{ mutation.name }}"
-                    >
-                      {{ mutation.label or mutation.name }}
-                    </div>
-                  {% endfor %}
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-
-          <!-- <div class="field">
-            <label>Known Non-Mutated Genes:</label>
-            <div
-              class="ui fluid multiple search selection dropdown non-mutated"
-            >
-              <input type="hidden" name="known_non_mutations" />
-              <i class="dropdown icon"></i>
-              <div class="default text">Select Genes</div>
-              <div class="menu">
-                <div class="header"><i class="dna icon"></i>Genetic</div>
-                {% for mutation in mutations %}
+                <div class="header">
+                  <i class="dna icon"></i>{{ mutation_type }}
+                </div>
+                {#
+                <div class="divider"></div>
+                #} {% for mutation in mutation_list %}
                 <div
                   class="item"
                   data-value="{{ mutation.name }}"
                   data-text="{{ mutation.name }}"
                 >
-                  {{ mutation.name }}
+                  {{ mutation.label or mutation.name }}
                 </div>
-                {% endfor %}
-              </div>
-            </div>
-          </div> -->
-
-          <!-- <h4 class="ui dividing header">Cytochemical Information</h4>
-
-          <div class="field">
-            <label>Bone Marrow Blasts:</label>
-            <div class="inline fields">
-              <div class="eight wide field">
-                <input
-                  type="number"
-                  name="bm_blasts"
-                  placeholder="Enter Value"
-                />
-              </div>
-              <div class="eight wide field">
-                <span>% [0 to 100]</span>
+                {% endfor %} {% endfor %}
               </div>
             </div>
           </div>
-
-          <div class="field">
-            <label>Bone Marrow Blasts:</label>
-            <div class="inline fields">
-              <div class="ui right labeled input">
-                <input
-                  type="number"
-                  name="bm_blasts"
-                  placeholder="Enter Value"
-                />
-                <div class="ui basic label">
-                  % [0 to 100]
-                </div>
-              </div>
-            </div>
-          </div>
-           -->
 
           <button class="ui button" type="submit">
             Calculate Patient Outcome
           </button>
+          <div class="ui error message"></div>
         </form>
       </div>
 
@@ -437,9 +438,6 @@
     </div>
   </body>
 
-  {# Clinical Information gender age ahd perf_status bm_blasts secondary wbc hb
-  plt #}
-
   <script>
     // UI elements initialization
     $('.ui.radio.checkbox').checkbox()
@@ -451,29 +449,33 @@
     $(document).ready(() => $('.tabular.menu .item').tab())
 
     // Form Validation
-    $('.ui.form').form({
-      fields: {
-        gender: {
-          identifier: 'gender',
-          rules: [
-            {
-              type: 'empty',
-              prompt: 'Please select a gender',
-            },
-          ],
-        },
-        age: {
-          identifier: 'age',
-          rules: [
-            {
-              type: 'integer[0..120]',
-              prompt: 'Please select an age between 0 and 120 years.',
-            },
-          ],
-        },
-      },
-    })
+    const fields = [
+      { "identifier": "age", "min": 0, "max": 120, "units": "years", "label": "Age"},
+      { "identifier": "wbc", "min": 0.2, "max": 532.7, "units": "1e-9/l", "label": "White Cell Count"},
+      { "identifier": "plt", "min": 2, "max": 2000, "units": "1e-9/l", "label": "Platelet Count"},
+      { "identifier": "bm_blasts", "min": 0, "max": 100, "units": "%", "label": "Bone Marrow Blasts"},
+      { "identifier": "hb", "min": 2.5, "max": 17.6, "units": "g/dl", "label": "Hemoglobin"},
+    ]
 
+    const validationFields = fields.reduce((dict, { identifier, age, min, max, units, label }) => {
+      dict[identifier] = {
+        identifier,
+        optional: true,
+        rules: [{
+          type: `range[${min},${max}]`,
+          prompt: `Please select a value between ${min} and ${max} (${units}) for ${label}.`
+        }]
+      }
+      return dict
+    }, {})
+
+    $.fn.form.settings.rules.range = (value, args) => {
+      const [min, max] = args.split(",")
+      return value >= Number(min) && value <= Number(max)
+    }
+    $('.ui.form').form({ fields: validationFields })
+
+    // Tabs
     function openTab(evt, tabName) {
       var i, tabcontent, tablinks
       tabcontent = document.getElementsByClassName('tabcontent')
