@@ -126,6 +126,7 @@
                   <input
                     type="radio"
                     name="gender"
+                    value="male"
                     tabindex="0"
                     class="hidden"
                   />
@@ -137,6 +138,7 @@
                   <input
                     type="radio"
                     name="gender"
+                    value="female"
                     tabindex="0"
                     class="hidden"
                   />
@@ -148,6 +150,7 @@
                   <input
                     type="radio"
                     name="gender"
+                    value="NA"
                     checked=""
                     tabindex="0"
                     class="hidden"
@@ -230,13 +233,13 @@
             <div class="inline fields">
               <div class="field">
                 <div class="ui radio checkbox">
-                  <input type="radio" name="ahd" tabindex="0" class="hidden" />
+                  <input type="radio" name="ahd" value="1" tabindex="0" class="hidden" />
                   <label>Yes</label>
                 </div>
               </div>
               <div class="field">
                 <div class="ui radio checkbox">
-                  <input type="radio" name="ahd" tabindex="0" class="hidden" />
+                  <input type="radio" name="ahd" value="0" tabindex="0" class="hidden" />
                   <label>No</label>
                 </div>
               </div>
@@ -245,6 +248,7 @@
                   <input
                     type="radio"
                     name="ahd"
+                    value="NA"
                     checked=""
                     tabindex="0"
                     class="hidden"
@@ -316,6 +320,7 @@
                   <input
                     type="radio"
                     name="perf_status"
+                    value="0"
                     tabindex="0"
                     class="hidden"
                   />
@@ -327,6 +332,7 @@
                   <input
                     type="radio"
                     name="perf_status"
+                    value="1"
                     tabindex="0"
                     class="hidden"
                   />
@@ -338,6 +344,7 @@
                   <input
                     type="radio"
                     name="perf_status"
+                    value="2"
                     tabindex="0"
                     class="hidden"
                   />
@@ -350,6 +357,7 @@
                   <input
                     type="radio"
                     name="perf_status"
+                    value="3"
                     tabindex="0"
                     class="hidden"
                   />
@@ -361,6 +369,7 @@
                   <input
                     type="radio"
                     name="perf_status"
+                    value="4"
                     tabindex="0"
                     class="hidden"
                   />
@@ -372,6 +381,7 @@
                   <input
                     type="radio"
                     name="perf_status"
+                    value="NA"ran
                     checked=""
                     tabindex="0"
                     class="hidden"
@@ -387,32 +397,31 @@
           <div class="field">
             <label>Known Mutated Genes:</label>
             <div class="ui fluid multiple search selection dropdown mutated">
-              <input type="hidden" name="known_mutations" />
+              <input type="hidden" name="mutations" />
               <i class="dropdown icon"></i>
               <div class="default text">Select Genes</div>
               <div class="menu">
                 {% for mutation_type, mutation_list in mutations.items() %}
-                <div class="header">
-                  <i class="dna icon"></i>{{ mutation_type }}
-                </div>
-                {#
-                <div class="divider"></div>
-                #} {% for mutation in mutation_list %}
-                <div
-                  class="item"
-                  data-value="{{ mutation.name }}"
-                  data-text="{{ mutation.name }}"
-                >
-                  {{ mutation.label or mutation.name }}
-                </div>
-                {% endfor %} {% endfor %}
+                  <div class="header">
+                    <i class="dna icon"></i>{{ mutation_type }}
+                  </div>
+                  {% for mutation in mutation_list %}
+                  <div
+                    class="item"
+                    data-value="{{ mutation.name }}"
+                    data-text="{{ mutation.name }}"
+                  >
+                    {{ mutation.label or mutation.name }}
+                  </div>
+                  {% endfor %}
+                {% endfor %}
               </div>
             </div>
           </div>
 
-          <button class="ui button" type="submit">
+          <div class="ui button calculate">
             Calculate Patient Outcome
-          </button>
+          </div>
           <div class="ui error message"></div>
         </form>
       </div>
@@ -446,8 +455,6 @@
       clearable: true,
     })
 
-    $(document).ready(() => $('.tabular.menu .item').tab())
-
     // Form Validation
     const fields = [
       { "identifier": "age", "min": 0, "max": 120, "units": "years", "label": "Age"},
@@ -473,7 +480,38 @@
       const [min, max] = args.split(",")
       return value >= Number(min) && value <= Number(max)
     }
+
     $('.ui.form').form({ fields: validationFields })
+
+    // Query API
+    const computeOutcome = () => {
+
+      if(!$('.ui.form').form('is valid')) return
+
+      let data = $('.ui.form').form('get values')
+      let mutations = data.mutations.split(",").reduce((muts, mut) => {
+        muts[mut] = 1
+        return muts
+      }, {})
+      data = {...data, ...mutations}
+      delete data.mutations
+
+      fetch('/api/v1/predict', {
+        method: 'post',
+        body: JSON.stringify(data)
+      }).then(response => {
+        {# console.log("SUCCEEDED", response.json()) #}
+        return response.json();
+      }).then(data => {
+        console.log(data)
+      })
+
+    }
+
+    $(document).ready(() => {
+      $(".ui.button.calculate").on("click", computeOutcome)
+    })
+
 
     // Tabs
     function openTab(evt, tabName) {

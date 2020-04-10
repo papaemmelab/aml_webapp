@@ -33,18 +33,16 @@ ROOT_DIR = dirname(abspath(__file__))
 TEMPLATES_DIR = join(ROOT_DIR, "templates")
 
 
-@APP.route("/", methods=["GET"])
-def api():
-    """Serve the main html."""
+def predict_outcome(data=None):
+    """Run model in lamdba."""
     if not MOCK_RESPONSE:
         # Run lambda function
         result = CLIENT.invoke(
             FunctionName="aml_model",
             InvocationType="RequestResponse",
-            Payload=json.dumps({}),
+            Payload=json.dumps(data),
         )
         api_response = json.loads(result["Payload"].read())
-
         print(api_response["time"])
     else:
         # Fake Api Response
@@ -73,6 +71,21 @@ def api():
                 ).to_dict(),
             }
         )
+    return api_response
+
+
+@APP.route("/api/v1/predict", methods=["POST"])
+def predict():
+    """Run computation on patient data submission."""
+    data = json.loads(request.data)
+    api_response = predict_outcome(data)
+    return jsonify(api_response)
+
+
+@APP.route("/", methods=["GET"])
+def index():
+    """Serve the main html."""
+    api_response = predict_outcome()
 
     if api_response["statusCode"] != "200":
         print("error!!!!")
