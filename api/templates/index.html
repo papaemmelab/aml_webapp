@@ -58,6 +58,27 @@
         border: 1px solid #ccc;
         border-top: none;
       }
+
+      .mutated .ui.label {
+        font-weight: 200;
+        color: white;
+        background: #db2828;
+        {# background: #db282822; #}
+        {# color: #db2828; #}
+      }
+
+      .non-mutated .ui.label {
+        font-weight: 200;
+        color: white;
+        background: #21ba45;
+        {# background: #21ba4522; #}
+        {# color: #21ba45; #}
+      }
+
+      .ui.radio.checkbox label {
+        padding-left: 1.5em;
+      }
+
     </style>
   </head>
 
@@ -89,7 +110,7 @@
           </a>
         </div>
 
-        <form class="ui form">
+        <form class="ui form segment">
 
           <h4 class="ui dividing header">Clinical Information</h4>
 
@@ -98,20 +119,20 @@
             <div class="inline fields">
               <div class="field">
                 <div class="ui radio checkbox">
-                  <input type="radio" name="Male" checked="" tabindex="0" class="hidden">
-                  <label>Male</label>
+                  <input type="radio" name="gender" tabindex="0" class="hidden">
+                  <label><i class="mars icon"></i>Male</label>
                 </div>
               </div>
               <div class="field">
                 <div class="ui radio checkbox">
-                  <input type="radio" name="Female" tabindex="0" class="hidden">
-                  <label>Female</label>
+                  <input type="radio" name="gender" tabindex="0" class="hidden">
+                  <label><i class="venus icon"></i>Female</label>
                 </div>
               </div>
               <div class="field">
                 <div class="ui radio checkbox">
-                  <input type="radio" name="Unkown" tabindex="0" class="hidden">
-                  <label>Unknown</label>
+                  <input type="radio" name="gender" checked="" tabindex="0" class="hidden">
+                  <label><i class="genderless icon"></i>Unknown</label>
                 </div>
               </div>
             </div>
@@ -124,89 +145,206 @@
                 <input type="number" name="age" placeholder="Enter Age">
               </div>
               <div class="eight wide field">
-                <span>years [0 to 100]</span>
+                <span><i>years</i> [0-120]</span>
               </div>
             </div>
           </div>
 
-          <h4 class="ui dividing header">Genomic Information</h4>
+          <div class="field">
+            <label>Lactic Acid Dehydrogenase:</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input type="number" name="adh" placeholder="Enter Value">
+              </div>
+              <div class="eight wide field">
+                <span><i>units/l</i> [83-7627]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>White Cell Count:</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input type="number" name="adh" placeholder="Enter Value">
+              </div>
+              <div class="eight wide field">
+                <span><i>1e-9/l</i> [0.2-532.7]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Platelet Count:</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input type="number" name="plt" placeholder="Enter Value">
+              </div>
+              <div class="eight wide field">
+                <span><i>1e-9/l</i> [2-916]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Peripheral Blood Blasts</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input type="number" name="secondary" placeholder="Enter Value">
+              </div>
+              <div class="eight wide field">
+                <span><i>%</i> [0-100]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Bone Marrow Blasts</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input type="number" name="bm_blasts" placeholder="Enter Value">
+              </div>
+              <div class="eight wide field">
+                <span><i>%</i> [0-100]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Hemoglobin</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input type="number" name="hb" placeholder="Enter Value">
+              </div>
+              <div class="eight wide field">
+                <span><i>g/dl</i> [2.5-17.6]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Performance (ECOG):</label>
+            <div class="inline fields">
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input type="radio" name="perf_status" tabindex="0" class="hidden">
+                  <label>0</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input type="radio" name="perf_status" tabindex="0" class="hidden">
+                  <label>1</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input type="radio" name="perf_status" tabindex="0" class="hidden">
+                  <label>2</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input type="radio" name="perf_status" tabindex="0" class="hidden">
+                  <label>3</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input type="radio" name="perf_status" tabindex="0" class="hidden">
+                  <label>4</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input type="radio" name="perf_status" checked="" tabindex="0" class="hidden">
+                  <label>N/A</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="ui dividing header">Driver Mutations</h4>
 
           <div class="field">
             <label>Known Mutated Genes:</label>
-            <div class="ui fluid multiple search selection dropdown">
-              <input type="hidden" name="mutations">
+            <div class="ui fluid multiple search selection dropdown mutated">
+              <input type="hidden" name="known_mutations">
               <i class="dropdown icon"></i>
-              <div class="default text">Add Genes</div>
+              <div class="default text">Select Genes</div>
               <div class="menu">
-                <div class="item" data-value="jenny" data-text="Jenny">
-                  ASXL1
+                <div class="header">
+                  <i class="dna icon"></i>Genetic
                 </div>
-                <div class="item" data-value="elliot" data-text="Elliot">
-                  ASXL2
-                </div>
-                <div class="item" data-value="stevie" data-text="Stevie">
-                  ASXL3
-                </div>
-                <div class="item" data-value="christian" data-text="Christian">
-                  ATRX
-                </div>
-                <div class="item" data-value="matt" data-text="Matt">
-                  BAGE3
-                </div>
-                <div class="item" data-value="justen" data-text="Justen">
-                  BCOR
-                </div>
+                {% for mutation in mutations %}
+                  <div
+                    class="item"
+                    data-value="{{ mutation.name }}"
+                    data-text="{{ mutation.name }}"
+                  >
+                    {{ mutation.name }}
+                  </div>
+                {% endfor %}
               </div>
             </div>
           </div>
 
           <div class="field">
             <label>Known Non-Mutated Genes:</label>
-            <div class="ui fluid multiple search selection dropdown">
-              <input type="hidden" name="receipt">
+            <div class="ui fluid multiple search selection dropdown non-mutated">
+              <input type="hidden" name="known_non_mutations">
               <i class="dropdown icon"></i>
-              <div class="default text">Add Genes</div>
+              <div class="default text">Select Genes</div>
               <div class="menu">
-                <div class="item" data-value="jenny" data-text="Jenny">
-                  ASXL1
-                </div>
-                <div class="item" data-value="elliot" data-text="Elliot">
-                  ASXL2
-                </div>
-                <div class="item" data-value="stevie" data-text="Stevie">
-                  ASXL3
-                </div>
-                <div class="item" data-value="christian" data-text="Christian">
-                  ATRX
-                </div>
-                <div class="item" data-value="matt" data-text="Matt">
-                  BAGE3
-                </div>
-                <div class="item" data-value="justen" data-text="Justen">
-                  BCOR
-                </div>
+                {% for mutation in mutations %}
+                  <div
+                    class="item"
+                    data-value="{{ mutation.name }}"
+                    data-text="{{ mutation.name }}"
+                  >
+                    {{ mutation.name }}
+                  </div>
+                {% endfor %}
               </div>
             </div>
           </div>
 
-          <h4 class="ui dividing header">Cytochemical Information</h4>
+          {# <h4 class="ui dividing header">Cytochemical Information</h4>
 
           <div class="field">
             <label>Bone Marrow Blasts:</label>
             <div class="inline fields">
               <div class="eight wide field">
-                <input type="number" name="age" placeholder="Enter Age">
+                <input type="number" name="bm_blasts" placeholder="Enter Value">
               </div>
               <div class="eight wide field">
                 <span>% [0 to 100]</span>
               </div>
             </div>
           </div>
+
+          <div class="field">
+            <label>Bone Marrow Blasts:</label>
+            <div class="inline fields">
+              <div class="ui right labeled input">
+                <input type="number" name="bm_blasts" placeholder="Enter Value">
+                <div class="ui basic label">
+                  % [0 to 100]
+                </div>
+              </div>
+            </div>
+          </div> #}
+
+          <button class="ui button" type="submit">
+            Calculate
+          </button>
+
         </form>
 
       </div>
 
-      <div class="eleven wide column">
+      <div class="ten wide column">
 
         <h3 id="risk_classfication">
           <span class="grey--text">Patient Risk Classification: </span>
@@ -232,13 +370,57 @@
     </div>
   </body>
 
-  <script>
-    $('.ui.radio.checkbox').checkbox()
-    $('select.dropdown').dropdown()
+  {# Clinical Information
+  gender
+  age
+  ahd
+  perf_status
+  bm_blasts
+  secondary
+  wbc
+  hb
+  plt
+  #}
 
-    $(document).ready(function () {
-      $('.tabular.menu .item').tab()
-    })
+  <script>
+
+    // UI elements initialization
+    $('.ui.radio.checkbox')
+      .checkbox()
+
+    $('.ui.selection.dropdown')
+      .dropdown({
+        clearable: true
+      })
+
+    $(document).ready(() => $('.tabular.menu .item').tab())
+
+    // Form Validation
+    $('.ui.form')
+      .form({
+        fields: {
+          gender: {
+            identifier: 'gender',
+            rules: [
+              {
+                type   : 'empty',
+                prompt : 'Please select a gender'
+              }
+            ]
+          },
+          age: {
+            identifier: 'age',
+            rules: [
+              {
+                type   : 'empty',
+                prompt : 'Please select an age between 0 and 100 years.'
+              }
+            ]
+          },
+        }
+      })
+
+
     function openTab(evt, tabName) {
       var i, tabcontent, tablinks
       tabcontent = document.getElementsByClassName('tabcontent')

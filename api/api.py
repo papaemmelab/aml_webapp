@@ -15,6 +15,8 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
+from api.utils import MUTATION_LIST  # pylint: disable=no-name-in-module, import-error
+
 load_dotenv()
 
 APP = flask.Flask(__name__)
@@ -28,15 +30,8 @@ CLIENT = boto3.client(
 )
 
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
-
 ROOT_DIR = dirname(abspath(__file__))
 TEMPLATES_DIR = join(ROOT_DIR, "templates")
-
-
-@APP.route("/test", methods=["GET"])
-def test():
-    """Test Flask app is on."""
-    return "Hello api.py !"
 
 
 @APP.route("/", methods=["GET"])
@@ -130,6 +125,7 @@ def api():
         betaZ_4=betaZ_4,
         betaZ_5=betaZ_5,
         page3="Page3_favorable.pdf",
+        mutations=MUTATION_LIST,
     )
 
 
