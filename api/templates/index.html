@@ -426,18 +426,22 @@
         </form>
       </div>
 
-      <div class="ten wide column">
+      <div class="eleven wide column">
         <h3 id="risk_classfication">
           <span class="grey--text">Patient Risk Classification: </span>
-          <b class="ui orange label"
+          <b id ="patient_risk_classification" class="ui orange label"
             >{{ patient_risk_classification | upper }}</b
           >
         </h3>
-
+        <div class="tab">
+            <button class="tablinks" onclick="openTab(event, 'page1')">page1_1</button>
+            <button class="tablinks" onclick="openTab(event, 'page2')">page2</button>
+            <button class="tablinks" onclick="openTab(event, 'page3')">page3</button>
+        </div>
         <div id="page1" class="tabcontent">
           {% block page1 %} {% include 'd3_part1.html' %} {% endblock %}
         </div>
-        <div id="page2" class="tabcontent active">
+        <div id="page2" class="tabcontent">
           {% block page2 %} {% include 'betaZ.html' %} {% endblock %}
         </div>
         <div id="page3" class="tabcontent">
@@ -504,13 +508,46 @@
         return response.json();
       }).then(data => {
         console.log(data)
-      })
 
+        // plot1_this_patient
+        var df1 = data['data']
+        var data1 = JSON.parse(df1)
+        annotate_patient_type("this patient")
+        make_plots(data1)
+
+        // plot1_average_patient
+        var df2 = data['patient_proposal_prob_trans']
+        var data2 = JSON.parse(df2)
+        annotate_patient_type("average patient in " + data['patient_risk_classification'])
+        make_plots(data2)
+
+        // plot2_betaZ
+        var betaZ_1_serialized = data['betaZ_1']
+        var betaZ_2_serialized = data['betaZ_2']
+        var betaZ_3_serialized = data['betaZ_3']
+        var betaZ_4_serialized = data['betaZ_4']
+        var betaZ_5_serialized = data['betaZ_5']
+
+        var betaZ_1 = JSON.parse(betaZ_1_serialized)
+        var betaZ_2 = JSON.parse(betaZ_2_serialized)
+        var betaZ_3 = JSON.parse(betaZ_3_serialized)
+        var betaZ_4 = JSON.parse(betaZ_4_serialized)
+        var betaZ_5 = JSON.parse(betaZ_5_serialized)
+
+        make_bar_plot(betaZ_1);
+        make_bar_plot(betaZ_2);
+        make_bar_plot(betaZ_3);
+        make_bar_plot(betaZ_4);
+        make_bar_plot(betaZ_5);
+
+        document.getElementById("patient_risk_classification").innerHTML = data['patient_risk_classification']
+      })
     }
 
     $(document).ready(() => {
       $(".ui.button.calculate").on("click", computeOutcome)
     })
+
 
 
     // Tabs

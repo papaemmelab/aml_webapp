@@ -32,10 +32,28 @@ MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
 ROOT_DIR = dirname(abspath(__file__))
 TEMPLATES_DIR = join(ROOT_DIR, "templates")
 
+MOCK_DATA = {
+    'data': {
+        'gender': 'male',
+        'age': '100',
+        'secondary': '1',
+        'ahd': '1',
+        'wbc': '3',
+        'plt': '3',
+        'bm_blasts': '3',
+        'hb': '3',
+        'perf_status': '0',
+        'ATRX': 1,
+        'del_3': 1,
+        'del_7': 1
+    }
+}
 
 def predict_outcome(data=None):
     """Run model in lamdba."""
+    # MOCK_RESPONSE=False
     if not MOCK_RESPONSE:
+        print(f"json.dumps(data)={json.dumps(data)}")
         # Run lambda function
         result = CLIENT.invoke(
             FunctionName="aml_model",
@@ -43,7 +61,6 @@ def predict_outcome(data=None):
             Payload=json.dumps(data),
         )
         api_response = json.loads(result["Payload"].read())
-        print(api_response["time"])
     else:
         # Fake Api Response
         api_response = {}
@@ -71,24 +88,6 @@ def predict_outcome(data=None):
                 ).to_dict(),
             }
         )
-    return api_response
-
-
-@APP.route("/api/v1/predict", methods=["POST"])
-def predict():
-    """Run computation on patient data submission."""
-    data = json.loads(request.data)
-    api_response = predict_outcome(data)
-    return jsonify(api_response)
-
-
-@APP.route("/", methods=["GET"])
-def index():
-    """Serve the main html."""
-    api_response = predict_outcome()
-
-    if api_response["statusCode"] != "200":
-        print("error!!!!")
 
     # part1 this patient
     ptA_serialized = api_response["ptA_serialized"]
@@ -115,7 +114,6 @@ def index():
     betaZ = json.loads(api_response["coefficients_list_serialized"])
     for key, value in betaZ.items():
         df = pd.DataFrame(value)
-        print(df)
         df = df[["Row.names", "BetaZ"]]
         df = df.rename(columns={"Row.names": "comp"})
         betaZ[key] = df.to_json(orient="records")
@@ -126,19 +124,34 @@ def index():
     betaZ_4 = betaZ[".4"]
     betaZ_5 = betaZ[".5"]
 
-    return render_template(
-        "index.html",
-        patient_risk_classification=patient_risk_classification,
-        patient_proposal_prob_trans=patient_proposal_prob_trans,
-        data=ptA_df,
-        betaZ_1=betaZ_1,
-        betaZ_2=betaZ_2,
-        betaZ_3=betaZ_3,
-        betaZ_4=betaZ_4,
-        betaZ_5=betaZ_5,
-        page3="Page3_favorable.pdf",
-        mutations=MUTATION_DICT,
-    )
+    return \
+    {
+        "patient_risk_classification":patient_risk_classification,
+        "patient_proposal_prob_trans":patient_proposal_prob_trans,
+        "data":ptA_df,
+        "betaZ_1":betaZ_1,
+        "betaZ_2":betaZ_2,
+        "betaZ_3":betaZ_3,
+        "betaZ_4":betaZ_4,
+        "betaZ_5":betaZ_5,
+    }
+
+
+@APP.route("/api/v1/predict", methods=["POST"])
+def predict():
+    """Run computation on patient data submission."""
+    data = json.loads(request.data)
+    
+    api_response = predict_outcome(data=MOCK_DATA)
+    return json.dumps(api_response)
+
+
+@APP.route("/", methods=["GET"])
+def index():
+    """Serve the main html."""
+    return render_template("index.html", mutations=MUTATION_DICT)
+    # api_response = predict_outcome(MOCK_DATA)
+
 
 
 if __name__ == "__main__":

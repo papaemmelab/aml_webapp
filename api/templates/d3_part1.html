@@ -40,8 +40,8 @@ function annotate_patient_type(text) {
   theDiv.appendChild( div );
 }
 
-const df1 = '{{ data|safe }}'
-const data1 = JSON.parse(df1)
+var df1 = '{{ data1|safe }}'
+var data1 = JSON.parse(df1)
 annotate_patient_type("this patient")
 make_plots(data1)
 
@@ -54,8 +54,8 @@ make_plots(data2)
 function make_plots(data) {
   // set the dimensions and margins of the graph
   const margin = { top: 20, right: 30, bottom: 60, left: 60 }
-  const width = 600 - margin.left - margin.right
-  const height = 500 - margin.top - margin.bottom
+  const width = 400 - margin.left - margin.right
+  const height = 300 - margin.top - margin.bottom
 
   // append the svg object to the body of the page
   const curvesSvg = d3.select("#chart")

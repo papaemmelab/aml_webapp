@@ -1,4 +1,4 @@
-lambda_handler <- function(name, age) {
+lambda_handler <- function(data) {
 	start.time <- Sys.time()
 	import_libraries()
 	end.time <- Sys.time()
@@ -21,7 +21,7 @@ lambda_handler <- function(name, age) {
 	cfull_proposal <- with(first_step_result, cfull_proposal)
 
 	start.time <- Sys.time()
-	user_data <- second_step(clin, demo, all_gen, all_cyto, covariates_median)
+	user_data <- second_step(data, clin, demo, all_gen, all_cyto, covariates_median)
 	end.time <- Sys.time()
 	time_3 <- end.time - start.time
 
@@ -50,8 +50,6 @@ lambda_handler <- function(name, age) {
 
 	response = list(
 		statusCode = "200",
-		name = name,
-		age = age,
 		ptA_serialized = ptA_serialized,
 		coefficients_list_serialized = coefficients_list_serialized,
 		patient_risk_classification = patient_risk_classification,
@@ -68,6 +66,9 @@ lambda_handler <- function(name, age) {
 	return(response)
 }
 
+parse_inputs <- function(data) {
+
+}
 
 import_libraries <- function() {
 	library(gridExtra)
@@ -177,7 +178,7 @@ first_step <- function(tmat_data) {
 	)
 }
 
-second_step <- function(clin, demo, all_gen, all_cyto, covariates_median) {
+second_step <- function(data, clin, demo, all_gen, all_cyto, covariates_median) {
 	# Empty Dataframe with Covariates : Gen, Cyto , Clin , Demo
 	user_data <- data.frame(covariates = c(demo,clin,all_gen,all_cyto))
 	user_data$value <- "Not specified"
@@ -185,7 +186,8 @@ second_step <- function(clin, demo, all_gen, all_cyto, covariates_median) {
 	user_data$covariates <- NULL
 
 	# User specifies the Covariates
-	change_covariates <- list(age=80,NPM1=1,ITD=1)
+	# change_covariates <- list(age=80,NPM1=1,ITD=1)
+	change_covariates <- data
 	user_data[names(change_covariates),"value"] <- as.vector(unlist(change_covariates))
 
 	# Handle Not Specified Values 
