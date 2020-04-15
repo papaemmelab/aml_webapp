@@ -3,6 +3,12 @@
 <html>
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Authors:
+          Yangyu (Joe) Zhou zhouy1@mskcc.org,
+          Juan Esteban Arango Ossa arangooj@mskcc.org,
+          Max Levine levinem1@mskcc.org
+    -->
 
     <!-- Include Semantic UI -->
     <link
@@ -15,6 +21,10 @@
       crossorigin="anonymous"
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
+
+    <!-- Load d3.js -->
+    <script src="https://d3js.org/d3.v4.js"></script>
+
 
     <style>
       body {
@@ -85,29 +95,46 @@
         margin: 0px;
         background: #ddd;
       }
+
+      .sidebar {
+        min-width: 360px;
+      }
+
+      .ui.reset.button, .ui.reset.button:hover {
+        border: 0;
+        box-shadow: none;
+      }
+
+      .curves-plot {
+        cursor: crosshair;
+      }
+
+      #risk-classification {
+        display: none;
+      }
     </style>
   </head>
 
   <body>
     <div class="ui grid container">
-      <div class="five wide column">
+      <div class="five wide column sidebar">
         <h1 class="ui header">AML Risk Calculator</h1>
 
         <div class="ui hidden divider"></div>
         <div class="ui ordered vertical steps">
           <a class="step">
             <div class="content">
-              <div class="title">Enter Clinical Variables</div>
+              <div class="title">Enter Clinical constiables</div>
               <div class="description">Description</div>
             </div>
           </a>
-          <a class="active step">
+          <a class="step">
             <div class="content">
               <div class="title">Enter Genomic Mutations</div>
               <div class="description">Description</div>
             </div>
           </a>
-          <a class="disabled step">
+          <a class="active step">
             <div class="content">
               <div class="title">Compute Predicted Outcome</div>
               <div class="description">Description</div>
@@ -419,78 +446,90 @@
             </div>
           </div>
 
+          <div class="ui error message"></div>
           <div class="ui button calculate">
             Calculate Patient Outcome
           </div>
-          <div class="ui error message"></div>
+          <div class="ui button basic reset">Reset</div>
+
         </form>
       </div>
 
       <div class="eleven wide column">
-        <h3 id="risk_classfication">
+        <h3 id="risk-classification">
           <span class="grey--text">Patient Risk Classification: </span>
-          <b id ="patient_risk_classification" class="ui orange label"
+          <b id ="risk-classification-label" class="ui orange label"
             >{{ patient_risk_classification | upper }}</b
           >
         </h3>
         <div class="tab">
-            <button class="tablinks" onclick="openTab(event, 'page1')">page1_1</button>
-            <button class="tablinks" onclick="openTab(event, 'page2')">page2</button>
-            <button class="tablinks" onclick="openTab(event, 'page3')">page3</button>
+            <button class="tablinks active" onclick="openTab(event, 'tab1')">Tab 1</button>
+            <button class="tablinks" onclick="openTab(event, 'tab2')">Tab 2</button>
+            <button class="tablinks" onclick="openTab(event, 'tab3')">Tab 3</button>
         </div>
-        <div id="page1" class="tabcontent">
-          {% block page1 %} {% include 'd3_part1.html' %} {% endblock %}
+        <div id="tab1" class="tabcontent" style="display: block">
+          <div id="chart"></div>
         </div>
-        <div id="page2" class="tabcontent">
-          {% block page2 %} {% include 'betaZ.html' %} {% endblock %}
+        <div id="tab2" class="tabcontent">
+          <div id="betaZ"></div>
         </div>
-        <div id="page3" class="tabcontent">
-          {% block page3 %} {% include 'page3.html' %} {% endblock %}
+        <div id="tab3" class="tabcontent">
+          {# {% block page3 %} {% include 'page3.html' %} {% endblock %} #}
         </div>
       </div>
     </div>
   </body>
 
   <script>
-    // UI elements initialization
-    $('.ui.radio.checkbox').checkbox()
+    $(document).ready(() => {
+      // UI elements initialization
+      $('.ui.radio.checkbox').checkbox()
+      $('.ui.selection.dropdown').dropdown({ clearable: true })
 
-    $('.ui.selection.dropdown').dropdown({
-      clearable: true,
+      // Attach button events
+      $(".ui.button.calculate").on("click", computeOutcome)
+      $(".ui.button.reset").on("click", resetForm)
+
+      // Form Validation
+      const fields = [
+        { "identifier": "age", "min": 0, "max": 120, "units": "years", "label": "Age"},
+        { "identifier": "wbc", "min": 0.2, "max": 532.7, "units": "1e-9/l", "label": "White Cell Count"},
+        { "identifier": "plt", "min": 2, "max": 2000, "units": "1e-9/l", "label": "Platelet Count"},
+        { "identifier": "bm_blasts", "min": 0, "max": 100, "units": "%", "label": "Bone Marrow Blasts"},
+        { "identifier": "hb", "min": 2.5, "max": 17.6, "units": "g/dl", "label": "Hemoglobin"},
+      ]
+
+      const validationFields = fields.reduce((dict, { identifier, age, min, max, units, label }) => {
+        dict[identifier] = {
+          identifier,
+          optional: true,
+          rules: [{
+            type: `range[${min},${max}]`,
+            prompt: `Please select a value between ${min} and ${max} (${units}) for ${label}.`
+          }]
+        }
+        return dict
+      }, {})
+
+      $.fn.form.settings.rules.range = (value, args) => {
+        const [min, max] = args.split(",")
+        return value >= Number(min) && value <= Number(max)
+      }
+      $('.ui.form').form({ fields: validationFields })
+
     })
 
-    // Form Validation
-    const fields = [
-      { "identifier": "age", "min": 0, "max": 120, "units": "years", "label": "Age"},
-      { "identifier": "wbc", "min": 0.2, "max": 532.7, "units": "1e-9/l", "label": "White Cell Count"},
-      { "identifier": "plt", "min": 2, "max": 2000, "units": "1e-9/l", "label": "Platelet Count"},
-      { "identifier": "bm_blasts", "min": 0, "max": 100, "units": "%", "label": "Bone Marrow Blasts"},
-      { "identifier": "hb", "min": 2.5, "max": 17.6, "units": "g/dl", "label": "Hemoglobin"},
-    ]
-
-    const validationFields = fields.reduce((dict, { identifier, age, min, max, units, label }) => {
-      dict[identifier] = {
-        identifier,
-        optional: true,
-        rules: [{
-          type: `range[${min},${max}]`,
-          prompt: `Please select a value between ${min} and ${max} (${units}) for ${label}.`
-        }]
-      }
-      return dict
-    }, {})
-
-    $.fn.form.settings.rules.range = (value, args) => {
-      const [min, max] = args.split(",")
-      return value >= Number(min) && value <= Number(max)
+    const resetForm = () => {
+      $('.ui.form').form('reset')
+      $('.ui.form').form('validate form')
     }
-
-    $('.ui.form').form({ fields: validationFields })
 
     // Query API
     const computeOutcome = () => {
 
-      if(!$('.ui.form').form('is valid')) return
+      // Run validation
+      $('.ui.form').form('validate form')
+      if (!$('.ui.form').form('is valid')) return
 
       let data = $('.ui.form').form('get values')
       let mutations = data.mutations.split(",").reduce((muts, mut) => {
@@ -503,66 +542,46 @@
       fetch('/api/v1/predict', {
         method: 'post',
         body: JSON.stringify(data)
-      }).then(response => {
-        {# console.log("SUCCEEDED", response.json()) #}
-        return response.json();
-      }).then(data => {
-        console.log(data)
+      }).then(
+        response => response.json()
+      ).then(data => {
+        // Patient Plots
+        annotatePatientType("This patient")
+        renderCurvePlots(JSON.parse(data['data']))
 
-        // plot1_this_patient
-        var df1 = data['data']
-        var data1 = JSON.parse(df1)
-        annotate_patient_type("this patient")
-        make_plots(data1)
+        // Average Patient Plots
+        annotatePatientType(`Average patient in ${data['patient_risk_classification']}`)
+        renderCurvePlots(JSON.parse(data['patient_proposal_prob_trans']))
 
-        // plot1_average_patient
-        var df2 = data['patient_proposal_prob_trans']
-        var data2 = JSON.parse(df2)
-        annotate_patient_type("average patient in " + data['patient_risk_classification'])
-        make_plots(data2)
+        // Beta Plots
+        renderBarPlot(JSON.parse(data['betaZ_1']))
+        renderBarPlot(JSON.parse(data['betaZ_2']))
+        renderBarPlot(JSON.parse(data['betaZ_3']))
+        renderBarPlot(JSON.parse(data['betaZ_4']))
+        renderBarPlot(JSON.parse(data['betaZ_5']))
 
-        // plot2_betaZ
-        var betaZ_1_serialized = data['betaZ_1']
-        var betaZ_2_serialized = data['betaZ_2']
-        var betaZ_3_serialized = data['betaZ_3']
-        var betaZ_4_serialized = data['betaZ_4']
-        var betaZ_5_serialized = data['betaZ_5']
-
-        var betaZ_1 = JSON.parse(betaZ_1_serialized)
-        var betaZ_2 = JSON.parse(betaZ_2_serialized)
-        var betaZ_3 = JSON.parse(betaZ_3_serialized)
-        var betaZ_4 = JSON.parse(betaZ_4_serialized)
-        var betaZ_5 = JSON.parse(betaZ_5_serialized)
-
-        make_bar_plot(betaZ_1);
-        make_bar_plot(betaZ_2);
-        make_bar_plot(betaZ_3);
-        make_bar_plot(betaZ_4);
-        make_bar_plot(betaZ_5);
-
-        document.getElementById("patient_risk_classification").innerHTML = data['patient_risk_classification']
+        // Display Classification
+        document.getElementById("risk-classification").style.display = 'block'
+        document.getElementById("risk-classification-label").innerHTML = data['patient_risk_classification']
       })
     }
 
-    $(document).ready(() => {
-      $(".ui.button.calculate").on("click", computeOutcome)
-    })
-
-
-
     // Tabs
-    function openTab(evt, tabName) {
-      var i, tabcontent, tablinks
-      tabcontent = document.getElementsByClassName('tabcontent')
-      for (i = 0; i < tabcontent.length; i++) {
-        tabcontent[i].style.display = 'none'
-      }
-      tablinks = document.getElementsByClassName('tablinks')
-      for (i = 0; i < tablinks.length; i++) {
-        tablinks[i].className = tablinks[i].className.replace(' active', '')
-      }
-      document.getElementById(tabName).style.display = 'block'
-      evt.currentTarget.className += ' active'
+    const openTab = (evt, tabId) => {
+      document
+        .querySelectorAll('.tabcontent')
+        .forEach(el => (el.style.display = 'none'))
+      document
+        .querySelectorAll('.tablinks')
+        .forEach(el => (el.classList.remove('active')))
+      document.getElementById(tabId).style.display = 'block'
+      evt.currentTarget.classList.add('active')
     }
+
+    // Main Curve Charts
+    {% include 'curveCharts.js' %}
+
+    // betaZ Charts
+    {% include 'betaZCharts.js' %}
   </script>
 </html>

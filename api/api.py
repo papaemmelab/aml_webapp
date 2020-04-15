@@ -33,21 +33,22 @@ ROOT_DIR = dirname(abspath(__file__))
 TEMPLATES_DIR = join(ROOT_DIR, "templates")
 
 MOCK_DATA = {
-    'data': {
-        'gender': 'male',
-        'age': '100',
-        'secondary': '1',
-        'ahd': '1',
-        'wbc': '3',
-        'plt': '3',
-        'bm_blasts': '3',
-        'hb': '3',
-        'perf_status': '0',
-        'ATRX': 1,
-        'del_3': 1,
-        'del_7': 1
+    "data": {
+        "gender": "male",
+        "age": "100",
+        "secondary": "1",
+        "ahd": "1",
+        "wbc": "3",
+        "plt": "3",
+        "bm_blasts": "3",
+        "hb": "3",
+        "perf_status": "0",
+        "ATRX": 1,
+        "del_3": 1,
+        "del_7": 1,
     }
 }
+
 
 def predict_outcome(data=None):
     """Run model in lamdba."""
@@ -118,22 +119,15 @@ def predict_outcome(data=None):
         df = df.rename(columns={"Row.names": "comp"})
         betaZ[key] = df.to_json(orient="records")
 
-    betaZ_1 = betaZ[".1"]
-    betaZ_2 = betaZ[".2"]
-    betaZ_3 = betaZ[".3"]
-    betaZ_4 = betaZ[".4"]
-    betaZ_5 = betaZ[".5"]
-
-    return \
-    {
-        "patient_risk_classification":patient_risk_classification,
-        "patient_proposal_prob_trans":patient_proposal_prob_trans,
-        "data":ptA_df,
-        "betaZ_1":betaZ_1,
-        "betaZ_2":betaZ_2,
-        "betaZ_3":betaZ_3,
-        "betaZ_4":betaZ_4,
-        "betaZ_5":betaZ_5,
+    return {
+        "patient_risk_classification": patient_risk_classification,
+        "patient_proposal_prob_trans": patient_proposal_prob_trans,
+        "data": ptA_df,
+        "betaZ_1": betaZ[".1"],
+        "betaZ_2": betaZ[".2"],
+        "betaZ_3": betaZ[".3"],
+        "betaZ_4": betaZ[".4"],
+        "betaZ_5": betaZ[".5"],
     }
 
 
@@ -141,9 +135,8 @@ def predict_outcome(data=None):
 def predict():
     """Run computation on patient data submission."""
     data = json.loads(request.data)
-    
     api_response = predict_outcome(data=MOCK_DATA)
-    return json.dumps(api_response)
+    return jsonify(api_response)
 
 
 @APP.route("/", methods=["GET"])
@@ -151,7 +144,6 @@ def index():
     """Serve the main html."""
     return render_template("index.html", mutations=MUTATION_DICT)
     # api_response = predict_outcome(MOCK_DATA)
-
 
 
 if __name__ == "__main__":
