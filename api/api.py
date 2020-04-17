@@ -30,7 +30,7 @@ CLIENT = boto3.client(
 )
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
 ROOT_DIR = dirname(abspath(__file__))
-TEMPLATES_DIR = join(ROOT_DIR, "templates")
+DATA_DIR = join(ROOT_DIR, "data")
 
 MOCK_DATA = {
     "data": {
@@ -68,27 +68,18 @@ def predict_outcome(data=None):
         api_response["statusCode"] = "200"
         api_response["patient_risk_classification"] = "intermediate"
         api_response["ptA_serialized"] = pd.read_csv(
-            join(TEMPLATES_DIR, "ptA_average_intermediate.csv")
+            join(DATA_DIR, "ptA_average_intermediate.csv")
         ).to_json(orient="columns")
         api_response["coefficients_list_serialized"] = json.dumps(
             {
-                ".1": pd.read_csv(
-                    join(TEMPLATES_DIR, "betaZ.1.tsv"), sep="\t"
-                ).to_dict(),
-                ".2": pd.read_csv(
-                    join(TEMPLATES_DIR, "betaZ.2.tsv"), sep="\t"
-                ).to_dict(),
-                ".3": pd.read_csv(
-                    join(TEMPLATES_DIR, "betaZ.3.tsv"), sep="\t"
-                ).to_dict(),
-                ".4": pd.read_csv(
-                    join(TEMPLATES_DIR, "betaZ.4.tsv"), sep="\t"
-                ).to_dict(),
-                ".5": pd.read_csv(
-                    join(TEMPLATES_DIR, "betaZ.5.tsv"), sep="\t"
-                ).to_dict(),
+                ".1": pd.read_csv(join(DATA_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
+                ".2": pd.read_csv(join(DATA_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
+                ".3": pd.read_csv(join(DATA_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
+                ".4": pd.read_csv(join(DATA_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
+                ".5": pd.read_csv(join(DATA_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
             }
         )
+        print(api_response.keys())
 
     # part1 this patient
     ptA_serialized = api_response["ptA_serialized"]
@@ -99,15 +90,15 @@ def predict_outcome(data=None):
     patient_risk_classification = api_response["patient_risk_classification"]
     if patient_risk_classification == "favorable":
         patient_proposal_prob_trans = pd.read_csv(
-            join(TEMPLATES_DIR, "ptA_average_favorable.csv")
+            join(DATA_DIR, "ptA_average_favorable.csv")
         )
     elif patient_risk_classification == "intermediate":
         patient_proposal_prob_trans = pd.read_csv(
-            join(TEMPLATES_DIR, "ptA_average_intermediate.csv")
+            join(DATA_DIR, "ptA_average_intermediate.csv")
         )
     elif patient_risk_classification == "adverse":
         patient_proposal_prob_trans = pd.read_csv(
-            join(TEMPLATES_DIR, "ptA_average_adverse.csv")
+            join(DATA_DIR, "ptA_average_adverse.csv")
         )
     patient_proposal_prob_trans = patient_proposal_prob_trans.to_json(orient="records")
 
@@ -134,16 +125,15 @@ def predict_outcome(data=None):
 @APP.route("/api/v1/predict", methods=["POST"])
 def predict():
     """Run computation on patient data submission."""
-    data = json.loads(request.data)
-    api_response = predict_outcome(data=MOCK_DATA)
+    data = MOCK_DATA  # json.loads(request.data)
+    api_response = predict_outcome(data=data)
     return jsonify(api_response)
 
 
 @APP.route("/", methods=["GET"])
 def index():
     """Serve the main html."""
-    return render_template("index.html", mutations=MUTATION_DICT)
-    # api_response = predict_outcome(MOCK_DATA)
+    return render_template("html/index.html", mutations=MUTATION_DICT)
 
 
 if __name__ == "__main__":
