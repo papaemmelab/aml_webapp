@@ -9,19 +9,16 @@
           Juan Esteban Arango Ossa arangooj@mskcc.org,
           Max Levine levinem1@mskcc.org
     -->
-
     <!-- Include Semantic UI -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css"
-    />
+      />
     <script
       src="https://code.jquery.com/jquery-3.1.1.min.js"
-      integrity="sha256-hVVnYaiADRTO2PzUGmuLJr8BLUSjGIZsDYGmIJLv2b8="
-      crossorigin="anonymous"
-    ></script>
-    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
-
+      integrity="sha256-hVVnYaiADRTO2PzUGmuLJr8BLUSjGIZsDYGmIJLv2b8="crossorigin="anonymous"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
     <!-- Load d3.js -->
     <script src="https://d3js.org/d3.v4.js"></script>
 
@@ -29,6 +26,11 @@
       body {
         font-family: Arial;
         padding-top: 50px;
+      }
+
+      /* title */
+      h2.title {
+        text-align: center;
       }
 
       /* Style the tab */
@@ -115,8 +117,8 @@
   </head>
 
   <body>
-    <div class="ui grid container">
-      <div class="five wide column sidebar">
+    <div class="ui grid centered">
+      <div class="three wide column sidebar">
         <h1 class="ui header">AML Risk Calculator</h1>
 
         <div class="ui hidden divider"></div>
@@ -155,7 +157,7 @@
                     value="male"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label><i class="mars icon"></i>Male</label>
                 </div>
               </div>
@@ -167,7 +169,7 @@
                     value="female"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label><i class="venus icon"></i>Female</label>
                 </div>
               </div>
@@ -180,7 +182,7 @@
                     checked=""
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label><i class="genderless icon"></i>Unknown</label>
                 </div>
               </div>
@@ -210,7 +212,7 @@
                     value="1"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>Primary</label>
                 </div>
               </div>
@@ -222,7 +224,7 @@
                     value="2"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>Secondary</label>
                 </div>
               </div>
@@ -234,7 +236,7 @@
                     value="3"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>Other</label>
                 </div>
               </div>
@@ -247,7 +249,7 @@
                     checked=""
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>N/A</label>
                 </div>
               </div>
@@ -255,7 +257,7 @@
           </div>
 
           <div class="field">
-            <label>Antecedent of Hematological Disorder: (MDS)</label>
+            <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
             <div class="inline fields">
               <div class="field">
                 <div class="ui radio checkbox">
@@ -265,7 +267,7 @@
                     value="1"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>Yes</label>
                 </div>
               </div>
@@ -277,7 +279,7 @@
                     value="0"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>No</label>
                 </div>
               </div>
@@ -290,7 +292,7 @@
                     checked=""
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>Unknown</label>
                 </div>
               </div>
@@ -306,7 +308,7 @@
                   name="wbc"
                   step="0.1"
                   placeholder="Enter Value"
-                />
+                  />
               </div>
               <div class="eight wide field">
                 <span><i>1e-9/l</i> [0.2-532.7]</span>
@@ -323,7 +325,7 @@
                   name="plt"
                   step="0.1"
                   placeholder="Enter Value"
-                />
+                  />
               </div>
               <div class="eight wide field">
                 <span><i>1e-9/l</i> [2-2000]</span>
@@ -340,7 +342,7 @@
                   name="bm_blasts"
                   step="0.1"
                   placeholder="Enter Value"
-                />
+                  />
               </div>
               <div class="eight wide field">
                 <span><i>%</i> [0-100]</span>
@@ -357,7 +359,7 @@
                   name="hb"
                   step="0.1"
                   placeholder="Enter Value"
-                />
+                  />
               </div>
               <div class="eight wide field">
                 <span><i>g/dl</i> [2.5-17.6]</span>
@@ -376,7 +378,7 @@
                     value="0"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>0</label>
                 </div>
               </div>
@@ -388,7 +390,7 @@
                     value="1"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>1</label>
                 </div>
               </div>
@@ -400,7 +402,7 @@
                     value="2"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>2</label>
                 </div>
               </div>
@@ -413,7 +415,7 @@
                     value="3"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>3</label>
                 </div>
               </div>
@@ -425,7 +427,7 @@
                     value="4"
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>4</label>
                 </div>
               </div>
@@ -439,7 +441,7 @@
                     checked=""
                     tabindex="0"
                     class="hidden"
-                  />
+                    />
                   <label>N/A</label>
                 </div>
               </div>
@@ -463,8 +465,7 @@
                 <div
                   class="item"
                   data-value="{{ mutation.name }}"
-                  data-text="{{ mutation.name }}"
-                >
+                  data-text="{{ mutation.name }}">
                   {{ mutation.label or mutation.name }}
                 </div>
                 {% endfor %} {% endfor %}
@@ -483,9 +484,8 @@
       <div class="eleven wide column">
         <h3 id="risk-classification">
           <span class="grey--text">Patient Risk Classification: </span>
-          <b id="risk-classification-label" class="ui orange label"
-            >{{ patient_risk_classification | upper }}</b
-          >
+          <b id="risk-classification-label" class="ui orange label">{{
+            patient_risk_classification | upper }}</b>
         </h3>
         <div class="tab">
           <button class="tablinks active" onclick="openTab(event, 'tab1')">
@@ -499,7 +499,12 @@
           </button>
         </div>
         <div id="tab1" class="tabcontent" style="display: block;">
-          <div id="chart"></div>
+          <div id="patient-chart">
+            <h2 class="title"></h2>
+          </div>
+          <div id="average-chart">
+            <h2 class="title"></h2>
+          </div>
         </div>
         <div id="tab2" class="tabcontent">
           <div id="betaZ"></div>
@@ -604,14 +609,20 @@
         .then((response) => response.json())
         .then((data) => {
           // Patient Plots
-          annotatePatientType('This patient')
-          renderCurvePlots(JSON.parse(data['data']))
+          const plots = [
+            {
+              data: JSON.parse(data['data']),
+              title: "This Patient",
+              selector: "#patient-chart"
+            },
+            {
+              data: JSON.parse(data['patient_proposal_prob_trans']),
+              title: `Average patient in ${data['patient_risk_classification']}`,
+              selector: "#average-chart"
+            }
+          ]
 
-          // Average Patient Plots
-          annotatePatientType(
-            `Average patient in ${data['patient_risk_classification']}`
-          )
-          renderCurvePlots(JSON.parse(data['patient_proposal_prob_trans']))
+          renderCurvePlots(plots)
 
           // Beta Plots
           renderBarPlot(JSON.parse(data['betaZ_1']))

@@ -3,16 +3,11 @@
 // - Juan Esteban Arango Ossa arangooj@mskcc.org
 // - Max Levine levinem1@mskcc.org
 
-const annotatePatientType = (text) => {
-  const theDiv = document.getElementById('chart')
-  const el = document.createElement('p')
-  el.innerHTML += text
-  el.style.textAlign = 'center'
-  el.style.fontSize = 'large'
-  theDiv.appendChild(el)
+const renderCurvePlots = (plots) => {
+  plots.forEach(plot => renderCurvePlot(plot, plots))
 }
 
-const renderCurvePlots = (data) => {
+const renderCurvePlot = ({ data, title, selector }, plots) => {
   // Validate data is not empty
   if (!data || !Object.keys(data).length) return
 
@@ -22,8 +17,11 @@ const renderCurvePlots = (data) => {
   const height = 300 - margin.top - margin.bottom
 
   // append the svg object to the body of the page
-  const curvesSvg = d3
-    .select('#chart')
+
+  const chartDiv = d3.select(selector)
+  chartDiv.selectAll('svg').remove()
+
+  const curvesSvg = chartDiv
     .append('svg')
     .attr('width', width + margin.left + margin.right)
     .attr('height', height + margin.top + margin.bottom)
@@ -31,9 +29,9 @@ const renderCurvePlots = (data) => {
     .attr('class', 'curves-plot')
     .attr('transform', `translate(${margin.left}, ${margin.top})`)
 
-  const barsSvg = d3
-    .select('#chart')
+  const barsSvg = chartDiv
     .append('svg')
+    .attr("class", "bars-svg")
     .attr('width', width + margin.left + margin.right)
     .attr('height', height + margin.top + margin.bottom)
     .append('g')
@@ -49,7 +47,7 @@ const renderCurvePlots = (data) => {
   // const data = JSON.parse(df)
 
   // List of groups = header of the csv files
-  const keys = [
+  const states = [
     "Alive",
     "Alive in CR",
     "Alive in Relapse",
@@ -59,7 +57,7 @@ const renderCurvePlots = (data) => {
   ]
 
   // Add X axis
-  const curvesX = d3.scaleLinear().domain([0, 3]).range([0, width])
+  const curvesX = d3.scaleLinear().domain([0, 5]).range([0, width])
 
   curvesSvg
     .append('g')
@@ -92,14 +90,14 @@ const renderCurvePlots = (data) => {
   // color palette
   const color = d3
     .scaleOrdinal()
-    .domain(keys)
+    .domain(states)
     .range(['#dae5af', '#FDD49E', '#FDBB84', '#FC8D59', '#E34A33', '#B30000'])
 
   // Stack the data
   const stackedData = d3
     .stack()
     // .offset(d3.stackOffsetWiggle)
-    .keys(keys)(data)
+    .keys(states)(data)
 
   // Show the areas
   const area = d3
@@ -123,7 +121,7 @@ const renderCurvePlots = (data) => {
 
   const barsY = d3.scaleLinear().range([height, 0])
 
-  barsX.domain(keys)
+  barsX.domain(states)
   barsY.domain([0, 100])
 
   const colorMap = {
@@ -135,80 +133,67 @@ const renderCurvePlots = (data) => {
     "Death without CR": "#B30000"
   }
 
-  // Util to get values in time index
-  function getTimeStatesFromIndex(index) {
-    // given the index of the current timepoint in the `data`,
-    // returns a list (length=6) of dictionaries {key: "pstate1", value: "0.1"}
-    if (!index) {
-      index = data.filter((row) => row.time >= 1).map((_, i) => i)[0]
-    }
-    const currentRow = data[index]
-    return keys.map((key) => ({
-      key,
-      value: Math.round(currentRow[key] * 100),
-    }))
-  }
-
   const createBarPlot = () => {
-    const timeStates = getTimeStatesFromIndex()
-
-    const bar = barsSvg
+    barsSvg
       .selectAll('.bar')
-      .data(timeStates)
+      .data(states)
       .enter()
       .append('g')
       .attr('class', 'bar')
       .append('rect')
-      .style('fill', (d) => colorMap[d.key])
-      .attr('x', (d) => barsX(d.key) - 30)
+      .style('fill', (d) => colorMap[d])
+      .attr('x', (d) => barsX(d) - 30)
       .attr('width', 60)
       .attr('y', (d) => barsY(0))
       .attr('height', (d) => height - barsY(0))
 
-    const barLabels = barsSvg
-      .selectAll('barLabels')
-      .data(timeStates)
+    barsSvg
+      .selectAll('.bar-labels')
+      .data(states)
       .enter()
       .append('g')
-      .attr('class', 'barLabels')
+      .attr('class', 'bar-labels')
       .append('text')
-      .attr('x', (d) => barsX(d.key))
-      .attr('y', (d) => barsY(0)) // Set to 0 to have animation on first load
+      .attr('x', d => barsX(d))
+      .attr('y', () => barsY(0)) // Set to 0 to have animation on first load
       .attr('text-anchor', 'middle')
       .attr('font-size', '15px')
       .attr('font-family', 'sans-serif')
-
-    return { bar, barLabels }
+    
+    // Initialize in 1st timepoint 
+    updateBarPlots(1)
   }
 
-  const updateBarPlot = (d) => {
-    // d is a time point; given the time point,
-    let index
-    for (i = 0; i < data.length; i++) {
-      if (data[i].time > d) {
-        index = i
-        break
-      }
-    }
-    // const index = data.filter(row => row.time >= d).map((_, i) => i)[0]
-    const timeStates = getTimeStatesFromIndex(index)
-    bar
-      .data(timeStates)
-      .transition()
-      .attr('x', (d) => barsX(d.key) - 30)
-      .attr('y', (d) => barsY(d.value))
-      .attr('height', (d) => height - barsY(d.value))
+  const updateBarPlots = d => {
+    plots.forEach(plot => {
+      // d is a time point; given the time point,   
+      const stateValues = plot.data.filter(row => row.time >= d)[0]
+      const timeStates = states.map(state => ({
+        state,
+        value: Math.round(stateValues[state] * 100),
+      }))
+      const barWidth = 40
+      chartDiv
+        .selectAll(`${plot.selector} .bar rect`)
+        .data(timeStates)
+        .transition()
+        .attr('x', (d) => barsX(d.state) - barWidth / 2)
+        .attr('y', (d) => barsY(d.value))
+        .attr('height', (d) => height - barsY(d.value))
+        .attr('width', barWidth)
+    
+      chartDiv
+        .selectAll(`${plot.selector} .bar-labels text`)
+        .data(timeStates)
+        .transition()
+        .attr('y', (d) => barsY(d.value) - 10)
+        .text((d) => `${d.value}% `)
+    })
 
-    barLabels
-      .data(timeStates)
-      .transition()
-      .attr('y', (d) => barsY(d.value) - 10)
-      .text((d) => `${d.value}% `)
   }
 
   // Initialize bar plots in 1 year
-  const { bar, barLabels } = createBarPlot()
-  updateBarPlot(1)
+  createBarPlot()
 
   barsSvg
     .append('g')
@@ -243,7 +228,7 @@ const renderCurvePlots = (data) => {
   // Show the labels
   curvesSvg
     .selectAll('labels')
-    .data(keys)
+    .data(states)
     .enter()
     .append('text')
     .attr('text-anchor', 'end')
@@ -261,7 +246,7 @@ const renderCurvePlots = (data) => {
     dispatch.call('timechanged', this, curvesX.invert(mouse[0]))
   })
 
-  dispatch.on('timechanged.bar', updateBarPlot)
+  dispatch.on('timechanged.bar', updateBarPlots)
 
   // Hover tooltip
   const tooltip = d3
@@ -274,7 +259,7 @@ const renderCurvePlots = (data) => {
     .style('left', '55px')
 
   // Create the black vertical line to follow mouse
-  d3.select('.curves-plot')
+  d3.selectAll('.curves-plot')
     .append('path')
     .attr('class', 'vertical-line')
     .style('stroke', 'black')
@@ -299,7 +284,7 @@ const renderCurvePlots = (data) => {
         .attr('stroke-width', '1px')
 
       // Show vertical lines
-      d3.select('.vertical-line').style('opacity', '1')
+      d3.selectAll('.vertical-line').style('opacity', '1')
     })
     .on('mousemove', function (d) {
       const mouseX = d3.mouse(this)[0]
@@ -307,12 +292,13 @@ const renderCurvePlots = (data) => {
 
       // Show Tooltip
       tooltip
-        .html(`<p>${d.key}: ${d3.format('.1f')(invertedX)} years <br></p>`)
+        .html(`<p>${d.state}: ${d3.format('.1f')(invertedX)} years <br></p>`)
         .style('visibility', 'visible')
 
       // Show Vertical Line
       const offset = 2 // Used so the line doesn't interfere with the layer on hover
-      d3.select('.vertical-line').attr(
+      d3.selectAll('.vertical-line')
+      .attr(
         'd',
         `M${mouseX + offset},${height} ${mouseX + offset},0`
       )
@@ -327,4 +313,7 @@ const renderCurvePlots = (data) => {
 
       d3.select(this).classed('hover', false).attr('stroke-width', '0px')
     })
+
+  // Set title Text
+  document.querySelector(`${selector} .title`).innerHTML = title
 }
