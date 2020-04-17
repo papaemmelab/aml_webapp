@@ -84,6 +84,17 @@ def predict_outcome(data=None):
     # part1 this patient
     ptA_serialized = api_response["ptA_serialized"]
     ptA_df = pd.read_json(ptA_serialized, orient="columns")
+    # ptA_df = ptA_df.rename(
+    #     {
+    #         "pstate1": "Alive",
+    #         "pstate2": "Alive in CR",
+    #         "pstate3": "Alive in Relapse",
+    #         "pstate4": "Death in CR",
+    #         "pstate5": "Death in Relapse",
+    #         "pstate6": "Death without CR",
+    #     },
+    #     axis='columns'
+    # )
     ptA_df = ptA_df.to_json(orient="records")
 
     # part1 average patient

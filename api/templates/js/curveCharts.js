@@ -50,12 +50,12 @@ const renderCurvePlots = (data) => {
 
   // List of groups = header of the csv files
   const keys = [
-    'pstate1',
-    'pstate2',
-    'pstate3',
-    'pstate4',
-    'pstate5',
-    'pstate6',
+    "Alive",
+    "Alive in CR",
+    "Alive in Relapse",
+    "Death in CR",
+    "Death in Relapse",
+    "Death without CR"
   ]
 
   // Add X axis
@@ -127,12 +127,12 @@ const renderCurvePlots = (data) => {
   barsY.domain([0, 100])
 
   const colorMap = {
-    pstate1: '#dae5af',
-    pstate2: '#FDD49E',
-    pstate3: '#FDBB84',
-    pstate4: '#FC8D59',
-    pstate5: '#E34A33',
-    pstate6: '#B30000',
+    "Alive": "#dae5af",
+    "Alive in CR": "#FDD49E",
+    "Alive in Relapse": "#FDBB84",
+    "Death in CR": "#FC8D59",
+    "Death in Relapse": "#E34A33",
+    "Death without CR": "#B30000"
   }
 
   // Util to get values in time index
@@ -214,6 +214,11 @@ const renderCurvePlots = (data) => {
     .append('g')
     .attr('transform', `translate(0, ${height})`)
     .call(d3.axisBottom(barsX))
+    .selectAll("text")
+    .attr("dy", ".35em")
+    .attr("transform", "rotate(30)")
+    .style("text-anchor", "start");
+
 
   barsSvg.append('g').call(d3.axisLeft(barsY))
 
@@ -222,7 +227,6 @@ const renderCurvePlots = (data) => {
     .append('text')
     .attr('transform', `translate(${width / 2}, ${height + margin.top + 20})`)
     .style('text-anchor', 'middle')
-    .text('State')
     .attr('font-family', 'sans-serif')
 
   // text label for the y axis
@@ -245,7 +249,7 @@ const renderCurvePlots = (data) => {
     .attr('text-anchor', 'end')
     .attr('font-family', 'sans-serif')
     .attr('y', (d, i) => {
-      const lastStateTimePoint = stackedData[i][stackedData[i].length - 2]
+      const lastStateTimePoint = stackedData[i][stackedData[i].length - 100]
       return curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
     })
     .attr('x', (d) => width - 20)
