@@ -33,7 +33,6 @@ ROOT_DIR = dirname(abspath(__file__))
 DATA_DIR = join(ROOT_DIR, "data")
 TRANSITION_PNG = "/static/transition.png"
 FOREST_PLOTS = [f"/static/forest_plot_{i}.png" for i in range(1, 6)]
-print(FOREST_PLOTS)
 
 MOCK_DATA = {
     "data": {
@@ -82,6 +81,7 @@ def predict_outcome(data=None):
                 ".5": pd.read_csv(join(DATA_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
             }
         )
+        api_response["comp"] = ["full_component_DNMT3A_IDH1_2", "full_component_NPM1"]
         print(api_response.keys())
 
     # part1 this patient
@@ -125,6 +125,8 @@ def predict_outcome(data=None):
         df = df.rename(columns={"Row.names": "comp"})
         betaZ[key] = df.to_json(orient="records")
 
+    summary_title = "This patient "
+    
     return {
         "patient_risk_classification": patient_risk_classification,
         "patient_proposal_prob_trans": patient_proposal_prob_trans,

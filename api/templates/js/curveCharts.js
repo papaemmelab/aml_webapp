@@ -12,7 +12,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
   if (!data || !Object.keys(data).length) return
 
   // set the dimensions and margins of the graph
-  const margin = { top: 20, right: 30, bottom: 60, left: 60 }
+  const margin = { top: 20, right: 50, bottom: 60, left: 120 }
   const width = 600 - margin.left - margin.right
   const height = 450 - margin.top - margin.bottom
 
@@ -96,6 +96,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
     .x((d) => curvesX(d.data.time))
     .y0((d) => curvesY(d[0]))
     .y1((d) => curvesY(d[1]))
+    .curve(d3.curveBasis)
 
   curvesSvg
     .selectAll('.layer')
@@ -108,12 +109,27 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
     .style('fill', (d) => color(d.key))
     .attr('d', area)
 
-  const barsX = d3.scaleBand().range([0, width]).padding(100)
+  // Add line between alive and death
+  // define the line
+  var valueline = d3.line()
+    .x((d) => curvesX(d.data.time))
+    .y((d) => curvesY(d[0]))
+    .curve(d3.curveBasis)
 
-  const barsY = d3.scaleLinear().range([height, 0])
+  // add the line
+  curvesSvg.append("path")
+    .data([stackedData[3]])
+    .attr("class", "line")
+    .attr("d", valueline)
+    .attr("fill", "none")
+    .attr("stroke", "black")
+    .attr("stroke-width", 2.5)
 
-  barsX.domain(states)
-  barsY.domain([0, 100])
+  const barsX = d3.scaleLinear().range([0, width])
+  const barsY = d3.scaleBand().range([height, 0]).padding(10)
+
+  barsY.domain(states)
+  barsX.domain([0, 100])
 
   const colorMap = {
     Alive: '#dae5af',
@@ -133,10 +149,10 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
       .attr('class', 'bar')
       .append('rect')
       .style('fill', (d) => colorMap[d])
-      .attr('x', (d) => barsX(d) - 30)
-      .attr('width', 60)
-      .attr('y', (d) => barsY(0))
-      .attr('height', (d) => height - barsY(0))
+      .attr('y', (d) => barsY(d) - 30)
+      .attr('height', 60)
+      .attr('x', (d) => barsX(0))
+      .attr('width', (d) => width - barsX(0))
 
     barsSvg
       .selectAll('.bar-labels')
@@ -145,11 +161,22 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
       .append('g')
       .attr('class', 'bar-labels')
       .append('text')
-      .attr('x', (d) => barsX(d))
-      .attr('y', () => barsY(0)) // Set to 0 to have animation on first load
-      .attr('text-anchor', 'middle')
+      .attr('y', (d) => barsY(d))
+      .attr('x', () => barsX(0))
+      .attr('text-anchor', 'start')
       .attr('font-size', '15px')
       .attr('font-family', 'sans-serif')
+      .attr('alignment-baseline', 'central')
+
+    // Add title
+    barsSvg
+      .append('g')
+      .attr("class", "bar-title")
+      .append("text")
+      .attr("x", width / 2)
+      .attr("y", 0)
+      .attr("text-anchor", "middle")
+
 
     // Initialize in 1st timepoint
     updateBarPlots(1)
@@ -164,21 +191,24 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
         value: Math.round(stateValues[state] * 100),
       }))
 
-      const barWidth = 40
+      const barWidth = 50
 
       d3.selectAll(`${plot.selector} .bar rect`)
         .data(timeStates)
         .transition()
-        .attr('x', (d) => barsX(d.state) - barWidth / 2)
-        .attr('y', (d) => barsY(d.value))
-        .attr('height', (d) => height - barsY(d.value))
-        .attr('width', barWidth)
+        .attr('x', (d) => 0)
+        .attr('y', (d) => barsY(d.state) - barWidth / 2)
+        .attr('width', (d) => barsX(d.value))
+        .attr('height', barWidth)
 
       d3.selectAll(`${plot.selector} .bar-labels text`)
         .data(timeStates)
         .transition()
-        .attr('y', (d) => barsY(d.value) - 10)
+        .attr('x', (d) => barsX(d.value) + 10)
         .text((d) => `${d.value}% `)
+
+      d3.select(`${plot.selector} .bar-title text`)
+        .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
     })
   }
 
@@ -187,14 +217,9 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
 
   barsSvg
     .append('g')
-    .attr('transform', `translate(0, ${height})`)
-    .call(d3.axisBottom(barsX))
+    .call(d3.axisLeft(barsY).tickSize(0).tickPadding(5))
     .selectAll('text')
-    .attr('dy', '.35em')
-    .attr('transform', 'rotate(30)')
-    .style('text-anchor', 'start')
-
-  barsSvg.append('g').call(d3.axisLeft(barsY))
+    .style('text-anchor', 'end')
 
   // Text label for the x axis
   barsSvg
@@ -206,11 +231,10 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
   // text label for the y axis
   barsSvg
     .append('text')
-    .attr('transform', 'rotate(-90)')
     .attr('y', -margin.left)
     .attr('x', -height / 2)
     .attr('dy', '1em')
-    .style('text-anchor', 'middle')
+    .style('text-anchor', 'start')
     .text('Probability (in %)')
     .attr('font-family', 'sans-serif')
 
@@ -252,19 +276,19 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
     .append('path')
     .attr('class', 'vertical-line')
     .style('stroke', 'black')
-    .style('stroke-width', '0.5px')
+    .style('stroke-width', '1px')
     .style('opacity', '1')
 
   // Area Opacity on hover
   curvesSvg
     .selectAll('.layer')
-    .on('mouseenter', function (d, i) {
+    .on('mouseenter', function (_, i) {
       // Show Areas Opacity
       curvesSvg
         .selectAll('.layer')
         .transition()
         .duration(150)
-        .attr('opacity', (d, j) => (j != i ? 0.4 : 1))
+        .attr('opacity', (_, j) => (j != i ? 0.4 : 1))
 
       // Show areas borders
       d3.select(this)
@@ -291,7 +315,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
         `M${mouseX + offset},${height} ${mouseX + offset},0`
       )
     })
-    .on('mouseout', function (d, i) {
+    .on('mouseout', function (_, i) {
       // Show Areas Normal Opacity
       curvesSvg
         .selectAll('.layer')

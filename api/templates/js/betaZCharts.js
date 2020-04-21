@@ -1,3 +1,5 @@
+const POSITIVE_COLOR = "#9ee8ff",
+  NEGATIVE_COLOR = "#ffe29e"
 const renderBarPlot = (data, transition) => {
   // set the dimensions and margins of the graph
   const margin = { top: 30, right: 30, bottom: 50, left: 90 },
@@ -54,8 +56,8 @@ const renderBarPlot = (data, transition) => {
     .attr('y', (d) => y(d.comp))
     .attr('width', (d) => Math.abs(x(d.BetaZ) - x(0)))
     .attr('height', y.bandwidth())
-    .attr('fill', '#69b3a2')
-    // .attr('fill', (d) => )
+    // .attr('fill', '#69b3a2')
+    .attr('fill', (d) => d.BetaZ < 0 ? NEGATIVE_COLOR : POSITIVE_COLOR)
 
   // title
   svg
@@ -73,7 +75,7 @@ const renderBarPlot = (data, transition) => {
     .attr("y1", 0)
     .attr("x2", x(0))
     .attr("y2", height)
-    .style("stroke-width", 1)
+    .style("stroke-width", 2)
     .style("stroke", "black")
     .style("fill", "none")
 
@@ -83,5 +85,5 @@ const renderBarPlot = (data, transition) => {
     .attr('transform', `translate(${width / 2},${height + margin.top + 10})`)
     .style('text-anchor', 'middle')
     .attr("font-size", "10px")
-    .text('against transition <------> toward transition')
+    .text('against transition ⇔ toward transition')
 }
