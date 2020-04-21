@@ -13,8 +13,8 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
 
   // set the dimensions and margins of the graph
   const margin = { top: 20, right: 30, bottom: 60, left: 60 }
-  const width = 400 - margin.left - margin.right
-  const height = 300 - margin.top - margin.bottom
+  const width = 600 - margin.left - margin.right
+  const height = 450 - margin.top - margin.bottom
 
   // append the svg object to the body of the page
 
@@ -172,6 +172,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
         state,
         value: Math.round(stateValues[state] * 100),
       }))
+      console.log(timeStates)
       const barWidth = 40
       chartDiv
         .selectAll(`${plot.selector} .bar rect`)

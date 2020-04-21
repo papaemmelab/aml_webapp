@@ -31,6 +31,9 @@ CLIENT = boto3.client(
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
 ROOT_DIR = dirname(abspath(__file__))
 DATA_DIR = join(ROOT_DIR, "data")
+TRANSITION_PNG = "/static/transition.png"
+FOREST_PLOTS = [f"/static/forest_plot_{i}.png" for i in range(1, 6)]
+print(FOREST_PLOTS)
 
 MOCK_DATA = {
     "data": {
@@ -68,7 +71,7 @@ def predict_outcome(data=None):
         api_response["statusCode"] = "200"
         api_response["patient_risk_classification"] = "intermediate"
         api_response["ptA_serialized"] = pd.read_csv(
-            join(DATA_DIR, "ptA_average_intermediate.csv")
+            join(DATA_DIR, "ptA_average_favorable.csv")
         ).to_json(orient="columns")
         api_response["coefficients_list_serialized"] = json.dumps(
             {
@@ -144,7 +147,12 @@ def predict():
 @APP.route("/", methods=["GET"])
 def index():
     """Serve the main html."""
-    return render_template("html/index.html", mutations=MUTATION_DICT)
+    return render_template(
+        "html/index.html",
+        mutations=MUTATION_DICT,
+        transition_png=TRANSITION_PNG,
+        forest_plots=FOREST_PLOTS
+    )
 
 
 if __name__ == "__main__":

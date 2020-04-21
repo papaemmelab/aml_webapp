@@ -113,6 +113,27 @@
       #risk-classification {
         display: none;
       }
+
+      .loader {
+        border: 5px solid #f3f3f3;
+        border-radius: 50%;
+        border-top: 5px solid #3498db;
+        width: 30px;
+        height: 30px;
+        -webkit-animation: spin 2s linear infinite; /* Safari */
+        animation: spin 2s linear infinite;
+      }
+
+      /* Safari */
+      @-webkit-keyframes spin {
+        0% { -webkit-transform: rotate(0deg); }
+        100% { -webkit-transform: rotate(360deg); }
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
     </style>
   </head>
 
@@ -474,28 +495,28 @@
           </div>
 
           <div class="ui error message"></div>
-          <div class="ui button calculate">
+          <div class="ui button calculate" id="calculate">
             Calculate Patient Outcome
           </div>
+          <!-- <div class="loader" id="loader"></div> -->
           <div class="ui button basic reset">Reset</div>
         </form>
       </div>
 
       <div class="eleven wide column">
-        <h3 id="risk-classification">
+        <h2 id="risk-classification">
           <span class="grey--text">Patient Risk Classification: </span>
-          <b id="risk-classification-label" class="ui orange label">{{
-            patient_risk_classification | upper }}</b>
-        </h3>
+          <b id="risk-classification-label" class="ui orange label">{{patient_risk_classification | upper }}</b>
+        </h2>
         <div class="tab">
           <button class="tablinks active" onclick="openTab(event, 'tab1')">
-            Tab 1
+            Patient summary
           </button>
           <button class="tablinks" onclick="openTab(event, 'tab2')">
-            Tab 2
+            Cotributing factors
           </button>
           <button class="tablinks" onclick="openTab(event, 'tab3')">
-            Tab 3
+            Forest plots
           </button>
         </div>
         <div id="tab1" class="tabcontent" style="display: block;">
@@ -507,16 +528,32 @@
           </div>
         </div>
         <div id="tab2" class="tabcontent">
+          <p style="text-align:center;"><img src="{{ transition_png }}" alt= "transition" width=300 height=200></p>
           <div id="betaZ"></div>
         </div>
         <div id="tab3" class="tabcontent">
-          {# {% block page3 %} {% include 'page3.html' %} {% endblock %} #}
+          {% for forest_plot in forest_plots %}
+            <img src="{{ forest_plot }}" alt= "forest_plots" width=1200 height=700> 
+          {% endfor %}      
         </div>
       </div>
     </div>
   </body>
 
   <script>
+    $(document).ready(function(){
+      var myVar;
+    $( "#calculate" ).click(function() {
+        toggleLoader(this);
+    });
+
+    function toggleLoader(div) {
+      $("#loader").toggle();
+      $(div).toggle();
+    }
+
+    });
+  
     $(document).ready(() => {
       // UI elements initialization
       $('.ui.radio.checkbox').checkbox()
@@ -625,11 +662,11 @@
           renderCurvePlots(plots)
 
           // Beta Plots
-          renderBarPlot(JSON.parse(data['betaZ_1']))
-          renderBarPlot(JSON.parse(data['betaZ_2']))
-          renderBarPlot(JSON.parse(data['betaZ_3']))
-          renderBarPlot(JSON.parse(data['betaZ_4']))
-          renderBarPlot(JSON.parse(data['betaZ_5']))
+          renderBarPlot(JSON.parse(data['betaZ_1']), '1. Alive --> Alive in CR')
+          renderBarPlot(JSON.parse(data['betaZ_3']), '2. Alive in CR --> Alive with Relapse')
+          renderBarPlot(JSON.parse(data['betaZ_2']), '3. Alive --> Death without CR')
+          renderBarPlot(JSON.parse(data['betaZ_4']), '4. Alive in CR --> Death in CR')
+          renderBarPlot(JSON.parse(data['betaZ_5']), '5. Alive with Relapse --> Death with Relapse')
 
           // Display Classification
           document.getElementById('risk-classification').style.display = 'block'
