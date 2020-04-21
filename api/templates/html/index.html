@@ -1,623 +1,706 @@
 <!DOCTYPE html>
 
 <html>
-
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <!--
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
       Authors:
           Yangyu (Joe) Zhou zhouy1@mskcc.org,
           Juan Esteban Arango Ossa arangooj@mskcc.org,
           Max Levine levinem1@mskcc.org
     -->
-        <!-- Include Semantic UI -->
-        <link rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css"
-            />
-        <script src="https://code.jquery.com/jquery-3.1.1.min.js"
-            integrity="sha256-hVVnYaiADRTO2PzUGmuLJr8BLUSjGIZsDYGmIJLv2b8="crossorigin="anonymous"></script>
-        <script
-            src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
-        <!-- Load d3.js -->
-        <script src="https://d3js.org/d3.v4.js"></script>
+    <!-- Include Semantic UI -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css"
+      />
+    <script
+      src="https://code.jquery.com/jquery-3.1.1.min.js"
+      integrity="sha256-hVVnYaiADRTO2PzUGmuLJr8BLUSjGIZsDYGmIJLv2b8="crossorigin="anonymous"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
+    <!-- Load d3.js -->
+    <script src="https://d3js.org/d3.v4.js"></script>
 
-        <style>
-    body {
-      font-family: Arial;
-      padding-top: 50px;
-    }
+    <style>
+      body {
+        font-family: Arial;
+        padding-top: 50px;
+      }
 
-    /* title */
-    h2.title {
-      text-align: center;
-    }
+      /* title */
+      h2.title {
+        text-align: center;
+      }
 
-    /* Style the tab */
-    .tab {
-      overflow: hidden;
-      border: 1px solid #ccc;
-      background-color: #f1f1f1;
-    }
+      /* Style the tab */
+      .tab {
+        overflow: hidden;
+        border: 1px solid #ccc;
+        background-color: #f1f1f1;
+      }
 
-    /* Style the buttons inside the tab */
-    .tab button {
-      background-color: inherit;
-      float: left;
-      border: none;
-      outline: none;
-      cursor: pointer;
-      padding: 14px 16px;
-      transition: 0.3s;
-      font-size: 17px;
-    }
+      /* Style the buttons inside the tab */
+      .tab button {
+        background-color: inherit;
+        float: left;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding: 14px 16px;
+        transition: 0.3s;
+        font-size: 17px;
+      }
 
-    /* Change background color of buttons on hover */
-    .tab button:hover {
-      background-color: #ddd;
-    }
+      /* Change background color of buttons on hover */
+      .tab button:hover {
+        background-color: #ddd;
+      }
 
-    /* Create an active/current tablink class */
-    .tab button.active {
-      background-color: #ccc;
-    }
+      /* Create an active/current tablink class */
+      .tab button.active {
+        background-color: #ccc;
+      }
 
-    /* Style the tab content */
-    .tabcontent {
-      display: none;
-      padding: 6px 12px;
-      border: 1px solid #ccc;
-      border-top: none;
-    }
+      /* Style the tab content */
+      .tabcontent {
+        display: none;
+        padding: 6px 12px;
+        border: 1px solid #ccc;
+        border-top: none;
+      }
 
-    .mutated .ui.label {
-      font-weight: 200;
-      color: white;
-      background: #db2828;
-    }
+      .mutated .ui.label {
+        font-weight: 200;
+        color: white;
+        background: #db2828;
+        {# background: #db282822; #}
+        {# color: #db2828; #}
+      }
 
-    .ui.radio.checkbox label {
-      padding-left: 1.5em;
-    }
+      .non-mutated .ui.label {
+        font-weight: 200;
+        color: white;
+        background: #21ba45;
+        {# background: #21ba4522; #}
+        {# color: #21ba45; #}
+      }
 
-    .ui.dropdown .menu>.header {
-      color: #444;
-      padding: 12px;
-      margin: 0px;
-      background: #ddd;
-    }
+      .ui.radio.checkbox label {
+        padding-left: 1.5em;
+      }
 
-    .sidebar {
-      min-width: 360px;
-    }
+      .ui.dropdown .menu>.header {
+        color: #444;
+        padding: 12px;
+        margin: 0px;
+        background: #ddd;
+      }
 
-    .ui.reset.button,
-    .ui.reset.button:hover {
-      border: 0;
-      box-shadow: none;
-    }
+      .sidebar {
+        min-width: 360px;
+      }
 
-    .curves-plot {
-      cursor: crosshair;
-    }
+      .ui.reset.button, .ui.reset.button:hover {
+        border: 0;
+        box-shadow: none;
+      }
 
-    #risk-classification {
-      display: none;
-    }
-    
-    .bars-svg {
-      margin-left: 25px;
-    }
+      .curves-plot {
+        cursor: crosshair;
+      }
 
-    .bars-svg .tick text {
-      font-size: 14px;
-    }
+      #risk-classification {
+        display: none;
+      }
 
-    /* .loader {
-        border: 5px solid #f3f3f3;
-        border-radius: 50%;
-        border-top: 5px solid #3498db;
-        width: 30px;
-        height: 30px;
-        animation: spin 2s linear infinite;
-      } */
+      .bars-svg {
+        margin-left: 25px;
+      }
 
-    /*      
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      } */
-  </style>
-    </head>
+      .bars-svg .tick text {
+        font-size: 14px;
+      }
 
-    <body>
-        <div class="ui grid centered">
-            <div class="three wide column sidebar">
-                <h1 class="ui header">AML Risk Calculator</h1>
+      .ui.button.disabled {
+        cursor: not-allowed;
+      }
 
-                <div class="ui hidden divider"></div>
-                <div class="ui ordered vertical steps">
-                    <a class="step">
-                        <div class="content">
-                            <div class="title">Enter Clinical Variables</div>
-                            <div class="description">Description</div>
-                        </div>
-                    </a>
-                    <a class="step">
-                        <div class="content">
-                            <div class="title">Enter Genomic Mutations</div>
-                            <div class="description">Description</div>
-                        </div>
-                    </a>
-                    <a class="active step">
-                        <div class="content">
-                            <div class="title">Compute Outcome</div>
-                            <div class="description">Description</div>
-                        </div>
-                    </a>
-                </div>
+    </style>
+  </head>
 
-                <form class="ui form segment">
-                    <h4 class="ui dividing header">Clinical Information</h4>
-                    <div class="field">
-                        <label>Gender:</label>
-                        <div class="inline fields">
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="gender"
-                                        value="male" tabindex="0"
-                                        class="hidden" />
-                                    <label><i class="mars icon"></i>Male</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="gender"
-                                        value="female" tabindex="0"
-                                        class="hidden" />
-                                    <label><i class="venus icon"></i>Female</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="gender" value="NA"
-                                        checked=""
-                                        tabindex="0" class="hidden" />
-                                    <label><i class="genderless icon"></i>Unknown</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+  <body>
+    <div class="ui grid centered">
+      <div class="three wide column sidebar">
+        <h1 class="ui header">AML Risk Calculator</h1>
 
-                    <div class="field">
-                        <label>Age at Diagnosis:</label>
-                        <div class="inline fields">
-                            <div class="eight wide field">
-                                <input type="number" name="age"
-                                    placeholder="Enter Age" />
-                            </div>
-                            <div class="eight wide field">
-                                <span><i>years</i> [0-120]</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label>AML Type:</label>
-                        <div class="inline fields">
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="secondary"
-                                        value="1" tabindex="0"
-                                        class="hidden" />
-                                    <label>Primary</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="secondary"
-                                        value="2" tabindex="0"
-                                        class="hidden" />
-                                    <label>Secondary</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="secondary"
-                                        value="3" tabindex="0"
-                                        class="hidden" />
-                                    <label>Other</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="secondary"
-                                        value="0" checked=""
-                                        tabindex="0" class="hidden" />
-                                    <label>N/A</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
-                        <div class="inline fields">
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="ahd" value="1"
-                                        tabindex="0"
-                                        class="hidden" />
-                                    <label>Yes</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="ahd" value="0"
-                                        tabindex="0"
-                                        class="hidden" />
-                                    <label>No</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="ahd" value="NA"
-                                        checked=""
-                                        tabindex="0" class="hidden" />
-                                    <label>Unknown</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label>White Cell Count:</label>
-                        <div class="inline fields">
-                            <div class="eight wide field">
-                                <input type="number" name="wbc" step="0.1"
-                                    placeholder="Enter
-                                    Value" />
-                            </div>
-                            <div class="eight wide field">
-                                <span><i>1e-9/l</i> [0.2-532.7]</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label>Platelet Count:</label>
-                        <div class="inline fields">
-                            <div class="eight wide field">
-                                <input type="number" name="plt" step="0.1"
-                                    placeholder="Enter
-                                    Value" />
-                            </div>
-                            <div class="eight wide field">
-                                <span><i>1e-9/l</i> [2-2000]</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label>Bone Marrow Blasts</label>
-                        <div class="inline fields">
-                            <div class="eight wide field">
-                                <input type="number" name="bm_blasts" step="0.1"
-                                    placeholder="Enter Value" />
-                            </div>
-                            <div class="eight wide field">
-                                <span><i>%</i> [0-100]</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label>Hemoglobin</label>
-                        <div class="inline fields">
-                            <div class="eight wide field">
-                                <input type="number" name="hb" step="0.1"
-                                    placeholder="Enter
-                                    Value" />
-                            </div>
-                            <div class="eight wide field">
-                                <span><i>g/dl</i> [2.5-17.6]</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label>Performance (ECOG):</label>
-                        <div class="inline fields">
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="perf_status"
-                                        value="0" tabindex="0"
-                                        class="hidden" />
-                                    <label>0</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="perf_status"
-                                        value="1" tabindex="0"
-                                        class="hidden" />
-                                    <label>1</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="perf_status"
-                                        value="2" tabindex="0"
-                                        class="hidden" />
-                                    <label>2</label>
-                                </div>
-                            </div>
-
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="perf_status"
-                                        value="3" tabindex="0"
-                                        class="hidden" />
-                                    <label>3</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="perf_status"
-                                        value="4" tabindex="0"
-                                        class="hidden" />
-                                    <label>4</label>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <div class="ui radio checkbox">
-                                    <input type="radio" name="perf_status"
-                                        value="NA" ran
-                                        checked="" tabindex="0" class="hidden"
-                                        />
-                                    <label>N/A</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <h4 class="ui dividing header">Driver Mutations</h4>
-
-                    <div class="field">
-                        <label>Known Mutated Genes:</label>
-                        <div class="ui fluid multiple search selection dropdown
-                            mutated">
-                            <input type="hidden" name="mutations" />
-                            <i class="dropdown icon"></i>
-                            <div class="default text">Select Genes</div>
-                            <div class="menu">
-                                {% for mutation_type, mutation_list in
-                                mutations.items() %}
-                                <div class="header">
-                                    <i class="dna icon"></i>{{ mutation_type }}
-                                </div>
-                                {% for mutation in mutation_list %}
-                                <div class="item" data-value="{{ mutation.name
-                                    }}" data-text="{{
-                                    mutation.label or mutation.name}}">
-                                    {{mutation.label or mutation.name}}
-                                </div>
-                                {% endfor %} {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="ui error message"></div>
-                    <div class="ui button calculate" id="calculate">
-                        Calculate Patient Outcome
-                    </div>
-                    <div class="ui button basic reset">Reset</div>
-                </form>
+        <div class="ui hidden divider"></div>
+        <div class="ui ordered vertical steps">
+          <a class="step">
+            <div class="content">
+              <div class="title">Enter Clinical Variables</div>
+              <div class="description">Description</div>
             </div>
-
-            <div class="eleven wide column">
-                <h2 id="risk-classification">
-                    <div>
-                        <span class="grey--text">
-                            Patient Risk Classification (NEW Classification):
-                        </span>
-                        <b id="risk-classification-label" class="ui orange label">
-                            {{ patient_risk_classification | upper }}
-                        </b>
-                    </div>
-                    <div>
-                        <span class="grey--text">ELN Classification: </span>
-                    </div>
-                </h2>
-                <div class="tab">
-                    <button class="tablinks active" onclick="openTab(event,
-                        'tab1')">
-                        Patient Summary
-                    </button>
-                    <button class="tablinks" onclick="openTab(event, 'tab2')">
-                        Contributing Factors
-                    </button>
-                    <button class="tablinks" onclick="openTab(event, 'tab3')">
-                        Forest Plots
-                    </button>
-                </div>
-                <div id="tab1" class="tabcontent" style="display: block;">
-                    <div id="patient-chart">
-                        <h2 class="title"></h2>
-                    </div>
-                    <div id="average-chart">
-                        <h2 class="title"></h2>
-                    </div>
-                </div>
-                <div id="tab2" class="tabcontent">
-                    <p style="text-align:center;"><img src="{{ transition_png
-                            }}"
-                            alt="transition" width=300 height=200></p>
-                    <div id="betaZ"></div>
-                </div>
-                <div id="tab3" class="tabcontent">
-                    {% for forest_plot in forest_plots %}
-                    <img src="{{ forest_plot }}" alt="forest_plots" width=1200
-                        height=700>
-                    {% endfor %}
-                </div>
+          </a>
+          <a class="step">
+            <div class="content">
+              <div class="title">Enter Genomic Mutations</div>
+              <div class="description">Description</div>
             </div>
+          </a>
+          <a class="active step">
+            <div class="content">
+              <div class="title">Compute Outcome</div>
+              <div class="description">Description</div>
+            </div>
+          </a>
         </div>
-    </body>
 
-    <script>
-  // $(document).ready(function(){
-  //   var myVar;
-  // $( "#calculate" ).click(function() {
-  //     toggleLoader(this);
-  // });
+        <form class="ui form segment">
+          <h4 class="ui dividing header">Clinical Information</h4>
 
-  // function toggleLoader(div) {
-  //   $("#loader").toggle();
-  //   $(div).toggle();
-  // }
-  // });
-  $(".loader").toggle()
+          <div class="field">
+            <label>Gender:</label>
+            <div class="inline fields">
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="male"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label><i class="mars icon"></i>Male</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="female"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label><i class="venus icon"></i>Female</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="gender"
+                    value="NA"
+                    checked=""
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label><i class="genderless icon"></i>Unknown</label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-  $(document).ready(() => {
-    // UI elements initialization
-    $('.ui.radio.checkbox').checkbox()
-    $('.ui.selection.dropdown').dropdown({ clearable: true })
+          <div class="field">
+            <label>Age at Diagnosis:</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input type="number" name="age" placeholder="Enter Age" />
+              </div>
+              <div class="eight wide field">
+                <span><i>years</i> [0-120]</span>
+              </div>
+            </div>
+          </div>
 
-    // Attach button events
-    $('.ui.button.calculate').on('click', computeOutcome)
-    $('.ui.button.reset').on('click', resetForm)
+          <div class="field">
+            <label>AML Type:</label>
+            <div class="inline fields">
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="1"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>Primary</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="2"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>Secondary</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="3"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>Other</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="secondary"
+                    value="0"
+                    checked=""
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>N/A</label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-    // Form Validation
-    const fields = [
-      { identifier: 'age', min: 0, max: 120, units: 'years', label: 'Age' },
-      {
-        identifier: 'wbc',
-        min: 0.2,
-        max: 532.7,
-        units: '1e-9/l',
-        label: 'White Cell Count',
-      },
-      {
-        identifier: 'plt',
-        min: 2,
-        max: 2000,
-        units: '1e-9/l',
-        label: 'Platelet Count',
-      },
-      {
-        identifier: 'bm_blasts',
-        min: 0,
-        max: 100,
-        units: '%',
-        label: 'Bone Marrow Blasts',
-      },
-      {
-        identifier: 'hb',
-        min: 2.5,
-        max: 17.6,
-        units: 'g/dl',
-        label: 'Hemoglobin',
-      },
-    ]
+          <div class="field">
+            <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
+            <div class="inline fields">
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="ahd"
+                    value="1"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>Yes</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="ahd"
+                    value="0"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>No</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="ahd"
+                    value="NA"
+                    checked=""
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>Unknown</label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-    const validationFields = fields.reduce(
-      (dict, { identifier, age, min, max, units, label }) => {
-        dict[identifier] = {
-          identifier,
-          optional: true,
-          rules: [
-            {
-              type: `range[${min},${max}]`,
-              prompt: `Please select a value between ${min} and ${max} (${units}) for ${label}.`,
-            },
-          ],
-        }
-        return dict
-      },
-      {}
-    )
+          <div class="field">
+            <label>White Cell Count:</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input
+                  type="number"
+                  name="wbc"
+                  step="0.1"
+                  placeholder="Enter Value"
+                  />
+              </div>
+              <div class="eight wide field">
+                <span><i>1e-9/l</i> [0.2-532.7]</span>
+              </div>
+            </div>
+          </div>
 
-    $.fn.form.settings.rules.range = (value, args) => {
-      const [min, max] = args.split(',')
-      return value >= Number(min) && value <= Number(max)
-    }
-    $('.ui.form').form({ fields: validationFields })
-  })
+          <div class="field">
+            <label>Platelet Count:</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input
+                  type="number"
+                  name="plt"
+                  step="0.1"
+                  placeholder="Enter Value"
+                  />
+              </div>
+              <div class="eight wide field">
+                <span><i>1e-9/l</i> [2-2000]</span>
+              </div>
+            </div>
+          </div>
 
-  const resetForm = () => {
-    $('.ui.form').form('reset')
-    $('.ui.form').form('validate form')
-  }
+          <div class="field">
+            <label>Bone Marrow Blasts</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input
+                  type="number"
+                  name="bm_blasts"
+                  step="0.1"
+                  placeholder="Enter Value"
+                  />
+              </div>
+              <div class="eight wide field">
+                <span><i>%</i> [0-100]</span>
+              </div>
+            </div>
+          </div>
 
-  // Query API
-  const computeOutcome = () => {
-    $(".loader").toggle()
-    // Run validation
-    $('.ui.form').form('validate form')
-    if (!$('.ui.form').form('is valid')) return
+          <div class="field">
+            <label>Hemoglobin</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input
+                  type="number"
+                  name="hb"
+                  step="0.1"
+                  placeholder="Enter Value"
+                  />
+              </div>
+              <div class="eight wide field">
+                <span><i>g/dl</i> [2.5-17.6]</span>
+              </div>
+            </div>
+          </div>
 
-    let data = $('.ui.form').form('get values')
-    let mutations = data.mutations.split(',').reduce((muts, mut) => {
-      muts[mut] = 1
-      return muts
-    }, {})
-    data = { ...data, ...mutations }
-    delete data.mutations
+          <div class="field">
+            <label>Performance (ECOG):</label>
+            <div class="inline fields">
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="perf_status"
+                    value="0"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>0</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="perf_status"
+                    value="1"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>1</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="perf_status"
+                    value="2"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>2</label>
+                </div>
+              </div>
 
-    fetch('/api/v1/predict', {
-      method: 'post',
-      body: JSON.stringify(data),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        // Patient Plots
-        const plots = [
-          {
-            data: JSON.parse(data['data']),
-            title: "This Patient",
-            selector: "#patient-chart"
-          },
-          {
-            data: JSON.parse(data['patient_proposal_prob_trans']),
-            title: `Average patient in ${data['patient_risk_classification']}`,
-            selector: "#average-chart"
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="perf_status"
+                    value="3"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>3</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="perf_status"
+                    value="4"
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>4</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="ui radio checkbox">
+                  <input
+                    type="radio"
+                    name="perf_status"
+                    value="NA"
+                    ran
+                    checked=""
+                    tabindex="0"
+                    class="hidden"
+                    />
+                  <label>N/A</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="ui dividing header">Driver Mutations</h4>
+
+          <div class="field">
+            <label>Known Mutated Genes:</label>
+            <div class="ui fluid multiple search selection dropdown mutated">
+              <input type="hidden" name="mutations" />
+              <i class="dropdown icon"></i>
+              <div class="default text">Select Genes</div>
+              <div class="menu">
+                {% for mutation_type, mutation_list in mutations.items() %}
+                <div class="header">
+                  <i class="dna icon"></i>{{ mutation_type }}
+                </div>
+                {% for mutation in mutation_list %}
+                <div
+                  class="item"
+                  data-value="{{ mutation.name }}"
+                  data-text="{{ mutation.label or mutation.name}}">
+                  {{mutation.label or mutation.name}}
+                </div>
+                {% endfor %} {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="ui error message"></div>
+          <div class="ui button calculate" id="calculate">
+            Calculate Patient Outcome
+          </div>
+          <div class="ui button basic reset">Reset</div>
+        </form>
+      </div>
+
+      <div class="eleven wide column">
+        <h2 id="risk-classification">
+          <div>
+            <span class="grey--text">Patient Risk Classification (NEW Classification): </span>
+            <b id="risk-classification-label" class="ui orange label">{{patient_risk_classification | upper }}</b>
+          </div>
+          <div>
+            <span class="grey--text">ELN Classification: </span>
+          </div>
+        </h2>
+        <div class="tab">
+          <button class="tablinks active" onclick="openTab(event, 'tab1')">
+            Patient Summary
+          </button>
+          <button class="tablinks" onclick="openTab(event, 'tab2')">
+            Contributing Factors
+          </button>
+          <button class="tablinks" onclick="openTab(event, 'tab3')">
+            Forest Plots
+          </button>
+        </div>
+        <div id="tab1" class="tabcontent" style="display: block;">
+          <div class="ui big text loader">
+            Loading Patient Model
+            <br>
+            Research Only...
+          </div>
+          <div id="patient-chart">
+            <h2 class="title"></h2>
+          </div>
+          <div id="average-chart">
+            <h2 class="title"></h2>
+          </div>
+        </div>
+        <div id="tab2" class="tabcontent">
+          <p style="text-align:center;"><img src="{{ transition_png }}" alt= "transition" width=300 height=200></p>
+          <div id="betaZ"></div>
+        </div>
+        <div id="tab3" class="tabcontent">
+          {% for forest_plot in forest_plots %}
+            <img src="{{ forest_plot }}" alt= "forest_plots" width=1200 height=700>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </body>
+
+  <script>
+
+    $(document).ready(() => {
+      // UI elements initialization
+      $('.ui.radio.checkbox').checkbox()
+      $('.ui.selection.dropdown').dropdown({ clearable: true })
+
+      // Attach button events
+      $('.ui.button.calculate').on('click', computeOutcome)
+      $('.ui.button.reset').on('click', resetForm)
+
+      // Form Validation
+      const fields = [
+        { identifier: 'age', min: 0, max: 120, units: 'years', label: 'Age' },
+        {
+          identifier: 'wbc',
+          min: 0.2,
+          max: 532.7,
+          units: '1e-9/l',
+          label: 'White Cell Count',
+        },
+        {
+          identifier: 'plt',
+          min: 2,
+          max: 2000,
+          units: '1e-9/l',
+          label: 'Platelet Count',
+        },
+        {
+          identifier: 'bm_blasts',
+          min: 0,
+          max: 100,
+          units: '%',
+          label: 'Bone Marrow Blasts',
+        },
+        {
+          identifier: 'hb',
+          min: 2.5,
+          max: 17.6,
+          units: 'g/dl',
+          label: 'Hemoglobin',
+        },
+      ]
+
+      const validationFields = fields.reduce(
+        (dict, { identifier, age, min, max, units, label }) => {
+          dict[identifier] = {
+            identifier,
+            optional: true,
+            rules: [
+              {
+                type: `range[${min},${max}]`,
+                prompt: `Please select a value between ${min} and ${max} (${units}) for ${label}.`,
+              },
+            ],
           }
-        ]
+          return dict
+        },
+        {}
+      )
 
-        renderCurvePlots(plots)
+      $.fn.form.settings.rules.range = (value, args) => {
+        const [min, max] = args.split(',')
+        return value >= Number(min) && value <= Number(max)
+      }
+      $('.ui.form').form({ fields: validationFields })
+    })
 
-        // Beta Plots
-        renderBarPlot(JSON.parse(data['betaZ_1']), '1. Alive → Alive in CR')
-        renderBarPlot(JSON.parse(data['betaZ_3']), '2. Alive in CR → Alive with Relapse')
-        renderBarPlot(JSON.parse(data['betaZ_2']), '3. Alive → Death without CR')
-        renderBarPlot(JSON.parse(data['betaZ_4']), '4. Alive in CR → Death in CR')
-        renderBarPlot(JSON.parse(data['betaZ_5']), '5. Alive with Relapse → Death with Relapse')
+    const resetForm = () => {
+      $('.ui.form').form('reset')
+      $('.ui.form').form('validate form')
+    }
 
-        // Display Classification
-        document.getElementById('risk-classification').style.display = 'block'
-        document.getElementById('risk-classification-label').innerHTML =
-          data['patient_risk_classification']
+    const setLoading = (value) => {
+      if (value) {
+        document.querySelector(".loader").classList.add("active")
+        document.querySelector(".calculate").classList.add("disabled")
+      } else {
+        document.querySelector(".loader").classList.remove("active")
+        document.querySelector(".calculate").classList.remove("disabled")
+      }
+    }
+
+    // Query API
+    const computeOutcome = () => {
+
+      // Don't run if it's loading
+      const isLoading = document.querySelector(".loader").classList.contains("active")
+      if (isLoading) return
+
+      // Run validation
+      $('.ui.form').form('validate form')
+      if (!$('.ui.form').form('is valid')) return
+
+      setLoading(true)
+
+      // Get form data
+      let data = $('.ui.form').form('get values')
+      let mutations = data.mutations.split(',').reduce((muts, mut) => {
+        muts[mut] = 1
+        return muts
+      }, {})
+      data = { ...data, ...mutations }
+      delete data.mutations
+
+      fetch('/api/v1/predict', {
+        method: 'post',
+        body: JSON.stringify(data),
       })
-    $(".loader").stop()
-  }
+        .then((response) => response.json())
+        .then((data) => {
+          setLoading(false)
 
-  // Tabs
-  const openTab = (evt, tabId) => {
-    document
-      .querySelectorAll('.tabcontent')
-      .forEach((el) => (el.style.display = 'none'))
-    document
-      .querySelectorAll('.tablinks')
-      .forEach((el) => el.classList.remove('active'))
-    document.getElementById(tabId).style.display = 'block'
-    evt.currentTarget.classList.add('active')
-  }
+          // Patient Plots
+          const plots = [
+            {
+              data: JSON.parse(data['data']),
+              title: "This Patient",
+              selector: "#patient-chart"
+            },
+            {
+              data: JSON.parse(data['patient_proposal_prob_trans']),
+              title: `Average patient in ${data['patient_risk_classification']}`,
+              selector: "#average-chart"
+            }
+          ]
 
-  // Main Curve Charts
-  {% include 'js/curveCharts.js' %}
+          renderCurvePlots(plots)
 
-  // betaZ Charts
-  {% include 'js/betaZCharts.js' %}
-</script>
+          // Beta Plots
+          renderBarPlot(JSON.parse(data['betaZ_1']), '1. Alive --> Alive in CR')
+          renderBarPlot(JSON.parse(data['betaZ_3']), '2. Alive in CR --> Alive with Relapse')
+          renderBarPlot(JSON.parse(data['betaZ_2']), '3. Alive --> Death without CR')
+          renderBarPlot(JSON.parse(data['betaZ_4']), '4. Alive in CR --> Death in CR')
+          renderBarPlot(JSON.parse(data['betaZ_5']), '5. Alive with Relapse --> Death with Relapse')
 
+          // Display Classification
+          document.getElementById('risk-classification').style.display = 'block'
+          document.getElementById('risk-classification-label').innerHTML =
+            data['patient_risk_classification']
+        })
+    }
+
+    // Tabs
+    const openTab = (evt, tabId) => {
+      document
+        .querySelectorAll('.tabcontent')
+        .forEach((el) => (el.style.display = 'none'))
+      document
+        .querySelectorAll('.tablinks')
+        .forEach((el) => el.classList.remove('active'))
+      document.getElementById(tabId).style.display = 'block'
+      evt.currentTarget.classList.add('active')
+    }
+
+    // Main Curve Charts
+    {% include 'js/curveCharts.js' %}
+
+    // betaZ Charts
+    {% include 'js/betaZCharts.js' %}
+
+  </script>
 </html>
