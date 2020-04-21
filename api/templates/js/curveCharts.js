@@ -4,7 +4,7 @@
 // - Max Levine levinem1@mskcc.org
 
 const renderCurvePlots = (plots) => {
-  plots.forEach(plot => renderCurvePlot(plot, plots))
+  plots.forEach((plot) => renderCurvePlot(plot, plots))
 }
 
 const renderCurvePlot = ({ data, title, selector }, plots) => {
@@ -31,7 +31,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
 
   const barsSvg = chartDiv
     .append('svg')
-    .attr("class", "bars-svg")
+    .attr('class', 'bars-svg')
     .attr('width', width + margin.left + margin.right)
     .attr('height', height + margin.top + margin.bottom)
     .append('g')
@@ -40,20 +40,14 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
   // Set up dispatch
   const dispatch = d3.dispatch('timechanged')
 
-  // Parse the Data
-  // d3.tsv("https://raw.githubusercontent.com/zhouyangyu/aml_app/master/api/templates/ptA_test.tsv", data => { console.log(typeof(data)) })
-
-  // const df = '{{ data|safe }}'
-  // const data = JSON.parse(df)
-
   // List of groups = header of the csv files
   const states = [
-    "Alive",
-    "Alive in CR",
-    "Alive in Relapse",
-    "Death in CR",
-    "Death in Relapse",
-    "Death without CR"
+    'Alive',
+    'Alive in CR',
+    'Alive in Relapse',
+    'Death in CR',
+    'Death in Relapse',
+    'Death without CR',
   ]
 
   // Add X axis
@@ -94,10 +88,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
     .range(['#dae5af', '#FDD49E', '#FDBB84', '#FC8D59', '#E34A33', '#B30000'])
 
   // Stack the data
-  const stackedData = d3
-    .stack()
-    // .offset(d3.stackOffsetWiggle)
-    .keys(states)(data)
+  const stackedData = d3.stack().keys(states)(data)
 
   // Show the areas
   const area = d3
@@ -125,12 +116,12 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
   barsY.domain([0, 100])
 
   const colorMap = {
-    "Alive": "#dae5af",
-    "Alive in CR": "#FDD49E",
-    "Alive in Relapse": "#FDBB84",
-    "Death in CR": "#FC8D59",
-    "Death in Relapse": "#E34A33",
-    "Death without CR": "#B30000"
+    Alive: '#dae5af',
+    'Alive in CR': '#FDD49E',
+    'Alive in Relapse': '#FDBB84',
+    'Death in CR': '#FC8D59',
+    'Death in Relapse': '#E34A33',
+    'Death without CR': '#B30000',
   }
 
   const createBarPlot = () => {
@@ -154,43 +145,41 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
       .append('g')
       .attr('class', 'bar-labels')
       .append('text')
-      .attr('x', d => barsX(d))
+      .attr('x', (d) => barsX(d))
       .attr('y', () => barsY(0)) // Set to 0 to have animation on first load
       .attr('text-anchor', 'middle')
       .attr('font-size', '15px')
       .attr('font-family', 'sans-serif')
-    
-    // Initialize in 1st timepoint 
+
+    // Initialize in 1st timepoint
     updateBarPlots(1)
   }
 
-  const updateBarPlots = d => {
-    plots.forEach(plot => {
-      // d is a time point; given the time point,   
-      const stateValues = plot.data.filter(row => row.time >= d)[0]
-      const timeStates = states.map(state => ({
+  const updateBarPlots = (d) => {
+    plots.forEach((plot) => {
+      // d is a time point; given the time point,
+      const stateValues = plot.data.filter((row) => row.time >= d)[0]
+      const timeStates = states.map((state) => ({
         state,
         value: Math.round(stateValues[state] * 100),
       }))
-      console.log(timeStates)
+
       const barWidth = 40
-      chartDiv
-        .selectAll(`${plot.selector} .bar rect`)
+
+      d3.selectAll(`${plot.selector} .bar rect`)
         .data(timeStates)
         .transition()
         .attr('x', (d) => barsX(d.state) - barWidth / 2)
         .attr('y', (d) => barsY(d.value))
         .attr('height', (d) => height - barsY(d.value))
         .attr('width', barWidth)
-    
-      chartDiv
-        .selectAll(`${plot.selector} .bar-labels text`)
+
+      d3.selectAll(`${plot.selector} .bar-labels text`)
         .data(timeStates)
         .transition()
         .attr('y', (d) => barsY(d.value) - 10)
         .text((d) => `${d.value}% `)
     })
-
   }
 
   // Initialize bar plots in 1 year
@@ -200,11 +189,10 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
     .append('g')
     .attr('transform', `translate(0, ${height})`)
     .call(d3.axisBottom(barsX))
-    .selectAll("text")
-    .attr("dy", ".35em")
-    .attr("transform", "rotate(30)")
-    .style("text-anchor", "start");
-
+    .selectAll('text')
+    .attr('dy', '.35em')
+    .attr('transform', 'rotate(30)')
+    .style('text-anchor', 'start')
 
   barsSvg.append('g').call(d3.axisLeft(barsY))
 
@@ -298,8 +286,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
 
       // Show Vertical Line
       const offset = 2 // Used so the line doesn't interfere with the layer on hover
-      d3.selectAll('.vertical-line')
-      .attr(
+      d3.selectAll('.vertical-line').attr(
         'd',
         `M${mouseX + offset},${height} ${mouseX + offset},0`
       )
