@@ -43,7 +43,6 @@ const renderBarPlot = (data, transition) => {
     .padding(0.1)
   svg.append('g').call(d3.axisLeft(y))
 
-  console.log(data)
   //Bars
   svg
     .selectAll('myRect')

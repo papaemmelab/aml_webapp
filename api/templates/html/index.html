@@ -146,7 +146,7 @@
         <div class="ui ordered vertical steps">
           <a class="step">
             <div class="content">
-              <div class="title">Enter Clinical constiables</div>
+              <div class="title">Enter Clinical Variables</div>
               <div class="description">Description</div>
             </div>
           </a>
@@ -158,7 +158,7 @@
           </a>
           <a class="active step">
             <div class="content">
-              <div class="title">Compute Predicted Outcome</div>
+              <div class="title">Compute Outcome</div>
               <div class="description">Description</div>
             </div>
           </a>
@@ -486,8 +486,8 @@
                 <div
                   class="item"
                   data-value="{{ mutation.name }}"
-                  data-text="{{ mutation.name }}">
-                  {{ mutation.label or mutation.name }}
+                  data-text="{{ mutation.label or mutation.name}}">
+                  {{mutation.label or mutation.name}}
                 </div>
                 {% endfor %} {% endfor %}
               </div>
@@ -498,25 +498,30 @@
           <div class="ui button calculate" id="calculate">
             Calculate Patient Outcome
           </div>
-          <!-- <div class="loader" id="loader"></div> -->
+          <div class="loader" id="loader"></div>
           <div class="ui button basic reset">Reset</div>
         </form>
       </div>
 
       <div class="eleven wide column">
         <h2 id="risk-classification">
-          <span class="grey--text">Patient Risk Classification: </span>
-          <b id="risk-classification-label" class="ui orange label">{{patient_risk_classification | upper }}</b>
+          <div>
+            <span class="grey--text">Patient Risk Classification (NEW Classification): </span>
+            <b id="risk-classification-label" class="ui orange label">{{patient_risk_classification | upper }}</b>
+          </div>
+          <div>
+            <span class="grey--text">ELN Classification: </span>
+          </div>
         </h2>
         <div class="tab">
           <button class="tablinks active" onclick="openTab(event, 'tab1')">
-            Patient summary
+            Patient Summary
           </button>
           <button class="tablinks" onclick="openTab(event, 'tab2')">
-            Cotributing factors
+            Contributing Factors
           </button>
           <button class="tablinks" onclick="openTab(event, 'tab3')">
-            Forest plots
+            Forest Plots
           </button>
         </div>
         <div id="tab1" class="tabcontent" style="display: block;">
@@ -541,19 +546,19 @@
   </body>
 
   <script>
-    $(document).ready(function(){
-      var myVar;
-    $( "#calculate" ).click(function() {
-        toggleLoader(this);
-    });
+    // $(document).ready(function(){
+    //   var myVar;
+    // $( "#calculate" ).click(function() {
+    //     toggleLoader(this);
+    // });
 
-    function toggleLoader(div) {
-      $("#loader").toggle();
-      $(div).toggle();
-    }
+    // function toggleLoader(div) {
+    //   $("#loader").toggle();
+    //   $(div).toggle();
+    // }
+    // });
+    $(".loader").toggle()
 
-    });
-  
     $(document).ready(() => {
       // UI elements initialization
       $('.ui.radio.checkbox').checkbox()
@@ -627,6 +632,7 @@
 
     // Query API
     const computeOutcome = () => {
+      $(".loader").toggle()
       // Run validation
       $('.ui.form').form('validate form')
       if (!$('.ui.form').form('is valid')) return
@@ -673,6 +679,7 @@
           document.getElementById('risk-classification-label').innerHTML =
             data['patient_risk_classification']
         })
+        $(".loader").stop()
     }
 
     // Tabs

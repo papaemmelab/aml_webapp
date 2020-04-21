@@ -68,7 +68,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
     .append('text')
     .attr('transform', `translate(${width / 2},${height + margin.top + 20})`)
     .style('text-anchor', 'middle')
-    .text('Time (in years)')
+    .text('Time from Diagnosis (Years)')
 
   // text label for the y axis
   curvesSvg
