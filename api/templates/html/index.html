@@ -114,26 +114,10 @@
         display: none;
       }
 
-      .loader {
-        border: 5px solid #f3f3f3;
-        border-radius: 50%;
-        border-top: 5px solid #3498db;
-        width: 30px;
-        height: 30px;
-        -webkit-animation: spin 2s linear infinite; /* Safari */
-        animation: spin 2s linear infinite;
+      .ui.button.disabled {
+        cursor: not-allowed;
       }
 
-      /* Safari */
-      @-webkit-keyframes spin {
-        0% { -webkit-transform: rotate(0deg); }
-        100% { -webkit-transform: rotate(360deg); }
-      }
-
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
     </style>
   </head>
 
@@ -498,7 +482,6 @@
           <div class="ui button calculate" id="calculate">
             Calculate Patient Outcome
           </div>
-          <div class="loader" id="loader"></div>
           <div class="ui button basic reset">Reset</div>
         </form>
       </div>
@@ -525,6 +508,11 @@
           </button>
         </div>
         <div id="tab1" class="tabcontent" style="display: block;">
+          <div class="ui big text loader">
+            Loading Patient Model
+            <br>
+            Research Only...
+          </div>
           <div id="patient-chart">
             <h2 class="title"></h2>
           </div>
@@ -538,26 +526,14 @@
         </div>
         <div id="tab3" class="tabcontent">
           {% for forest_plot in forest_plots %}
-            <img src="{{ forest_plot }}" alt= "forest_plots" width=1200 height=700> 
-          {% endfor %}      
+            <img src="{{ forest_plot }}" alt= "forest_plots" width=1200 height=700>
+          {% endfor %}
         </div>
       </div>
     </div>
   </body>
 
   <script>
-    // $(document).ready(function(){
-    //   var myVar;
-    // $( "#calculate" ).click(function() {
-    //     toggleLoader(this);
-    // });
-
-    // function toggleLoader(div) {
-    //   $("#loader").toggle();
-    //   $(div).toggle();
-    // }
-    // });
-    $(".loader").toggle()
 
     $(document).ready(() => {
       // UI elements initialization
@@ -630,13 +606,30 @@
       $('.ui.form').form('validate form')
     }
 
+    const setLoading = (value) => {
+      if (value) {
+        document.querySelector(".loader").classList.add("active")
+        document.querySelector(".calculate").classList.add("disabled")
+      } else {
+        document.querySelector(".loader").classList.remove("active")
+        document.querySelector(".calculate").classList.remove("disabled")
+      }
+    }
+
     // Query API
     const computeOutcome = () => {
-      $(".loader").toggle()
+
+      // Don't run if it's loading
+      const isLoading = document.querySelector(".loader").classList.contains("active")
+      if (isLoading) return
+
       // Run validation
       $('.ui.form').form('validate form')
       if (!$('.ui.form').form('is valid')) return
 
+      setLoading(true)
+
+      // Get form data
       let data = $('.ui.form').form('get values')
       let mutations = data.mutations.split(',').reduce((muts, mut) => {
         muts[mut] = 1
@@ -651,6 +644,8 @@
       })
         .then((response) => response.json())
         .then((data) => {
+          setLoading(false)
+
           // Patient Plots
           const plots = [
             {
