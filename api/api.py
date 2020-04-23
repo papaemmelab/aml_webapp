@@ -40,9 +40,9 @@ MOCK_DATA = {
         "age": "100",
         "secondary": "1",
         "ahd": "1",
-        "wbc": "3",
-        "plt": "3",
-        "bm_blasts": "3",
+        "wbc": "100",
+        "plt": "100",
+        "bm_blasts": "10",
         "hb": "3",
         "perf_status": "0",
         "ATRX": 1,
@@ -145,6 +145,20 @@ def predict():
     data = MOCK_DATA  # json.loads(request.data)
     api_response = predict_outcome(data=data)
     return jsonify(api_response)
+
+
+@APP.route("/api/v1/cohort", methods=["POST"])
+def cohort():
+    """
+    Returns cohort clinical variables' values.
+    (white cell count, platelet count, bone marrow blasts, hemoglobin, age)
+    """
+    # data = MOCK_DATA  # json.loads(request.data)
+    cohort_tsv = join(DATA_DIR, "cohort.tsv")
+    cohort_df = pd.read_csv(cohort_tsv, sep='\t')
+    cohort_df = cohort_df.to_json(orient="records")
+
+    return cohort_df
 
 
 @APP.route("/", methods=["GET"])

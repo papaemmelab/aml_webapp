@@ -514,6 +514,9 @@
           <button class="tablinks" onclick="openTab(event, 'tab3')">
             Forest Plots
           </button>
+          <button class="tablinks" onclick="openTab(event, 'tab4')">
+            Cohort Plots
+          </button>
         </div>
         <div id="tab1" class="tabcontent" style="display: block;">
           <div class="ui big text loader">
@@ -536,6 +539,9 @@
           {% for forest_plot in forest_plots %}
             <img src="{{ forest_plot }}" alt= "forest_plots" width=1200 height=700>
           {% endfor %}
+        </div>
+        <div id="tab4" class="tabcontent">
+          <div id="cohort_distribution"></div>
         </div>
       </div>
     </div>
@@ -645,6 +651,14 @@
       }, {})
       data = { ...data, ...mutations }
       delete data.mutations
+      
+      fetch('/api/v1/cohort', {
+        method: 'post',
+      })
+        .then((response) => response.json())
+        .then((cohort_df) => {
+          renderCohortPlot({ bm_blasts: 30, wbc: 45, hb: 10, plt: 100, age: 70 }, cohort_df)
+        })
 
       fetch('/api/v1/predict', {
         method: 'post',
@@ -702,5 +716,7 @@
     // betaZ Charts
     {% include 'js/betaZCharts.js' %}
 
+    // cohort plots
+    {% include 'js/cohortChart.js' %}
   </script>
 </html>
