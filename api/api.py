@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from api.utils import MUTATION_DICT  # pylint: disable=no-name-in-module, import-error
+from api.utils import MUTATION_DICT, MUTATION_LIST, eln_2017_classification  # pylint: disable=no-name-in-module, import-error
 
 load_dotenv()
 
@@ -74,7 +74,7 @@ def predict_outcome(data=None):
                 ".5": pd.read_csv(join(DATA_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
             }
         )
-        api_response["comp"] = ["full_component_DNMT3A_IDH1_2", "full_component_NPM1"]
+        api_response["components"] = ["NPM1", "ITD"]
 
     # part1 this patient
     ptA_serialized = api_response["ptA_serialized"]
@@ -120,7 +120,7 @@ def predict_outcome(data=None):
     # components
     components = api_response["components"]
 
-    summary_title = "This patient with components:" + components
+    summary_title = "This patient with components: " + ', '.join(components)
     print(f"summary title= {summary_title}")
     
     return {
@@ -159,6 +159,22 @@ def cohort():
     cohort_df = cohort_df.to_json(orient="records")
 
     return cohort_df
+
+
+@APP.route("/api/v1/eln_classification", methods=["POST"])
+def eln_classification():
+    data = MOCK_DATA
+    patient_input_data = data['patient_input_data']
+
+    column_names = [i['name'] for i in MUTATION_LIST]
+    df = pd.DataFrame(columns = column_names + ['eln_2017'])
+    df = df.append(pd.Series(name='patient'))
+    for mutation, value in patient_input_data.items():
+        df.loc['patient', mutation] = value
+
+    eln_classification = eln_2017_classification(df)[0]
+
+    return jsonify(eln_classification)
 
 
 @APP.route("/", methods=["GET"])

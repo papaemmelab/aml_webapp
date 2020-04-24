@@ -231,7 +231,7 @@ compute_user_data <- function(patient_input_data, clin, demo, all_gen, all_cyto,
 
 calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp) {
   characteristics <- rownames(user_data_simplified[c(comp, "ITD", "age"),, F][which(user_data_simplified[c(comp, "ITD", "age"), "value"] > 0),, F])
-  components = toString(str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_"))
+  components = str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_")
 
   tmp_data <- rbind(msdata, rep(NA, ncol(msdata)))
   tmp_data[nrow(tmp_data), covariates] <- as.numeric(user_data_simplified[covariates,])

@@ -502,6 +502,7 @@
           </div>
           <div>
             <span class="grey--text">ELN Classification: </span>
+            <b id="eln-classification-label" class="ui orange label">{{eln_classification | upper }}</b>
           </div>
         </h2>
         <div class="tab">
@@ -652,6 +653,18 @@
       data = { ...data, ...mutations }
       delete data.mutations
       
+      fetch('/api/v1/eln_classification', {
+        method: 'post',
+      })
+        // .then(response => response.json())
+        .then(response => response.json())
+        .then((eln_classification) => {
+          // Display Classification
+          document.getElementById('risk-classification').style.display = 'block'
+          document.getElementById('eln-classification-label').innerHTML = eln_classification
+        })
+        
+
       fetch('/api/v1/cohort', {
         method: 'post',
       })
