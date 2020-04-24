@@ -47,7 +47,7 @@ lambda_handler <- function(patient_input_data) {
   }
 
   start.time <- Sys.time()
-  ptA_serialized <- calculate_1_A(
+  results_1_A <- calculate_1_A(
     msdata,
     user_data_simplified,
     tmat_data,
@@ -56,6 +56,8 @@ lambda_handler <- function(patient_input_data) {
     clin,
     comp
   )
+  ptA_serialized <- with(results_1_A, ptA_serialized)
+  components <- with(results_1_A, components)
   time_5 <- Sys.time() - start.time
 
   start.time <- Sys.time()
@@ -67,6 +69,7 @@ lambda_handler <- function(patient_input_data) {
     ptA_serialized = ptA_serialized,
     coefficients_list_serialized = coefficients_list_serialized,
     patient_risk_classification = patient_risk_classification,
+    components = components,
     time = list(
       "1" = as.numeric(time_1, units = "secs"),
       "2" = as.numeric(time_2, units = "secs"),
@@ -126,7 +129,7 @@ get_proposal_model <- function(tmat_data) {
   comp <- c(colnames(df_cardiff)[startsWith(colnames(df_cardiff), "full_component_")], "overlap")
   clin <- c("ahd", "perf_status", "bm_blasts", "secondary", "wbc", "hb", "plt")
   demo <- c("gender", "age")
-  cols_covs <- c("ITD", comp, clin, demo, "NEW_favorable", "NEW_intermediate", "NEW_adverse")
+  covariates <<- c(demo, clin, comp, "ITD", "NEW_favorable", "NEW_intermediate", "NEW_adverse")
 
   cols_to_keep <- c(
     "patient_id",
@@ -140,7 +143,7 @@ get_proposal_model <- function(tmat_data) {
     "Death_in_CR_stat",
     "Death_in_Relapse_stat",
     "Death_without_stat",
-    cols_covs
+    covariates
   )
 
   # Combine Dataframes
@@ -151,7 +154,7 @@ get_proposal_model <- function(tmat_data) {
     trans = tmat_data,
     time = c(NA, "CR", "Relapse", "Death_in_CR", "Death_in_Relapse", "Death_without"),
     status = c(NA, "CR_stat", "Relapse_stat", "Death_in_CR_stat", "Death_in_Relapse_stat", "Death_without_stat"),
-    keep = c("patient_id", cols_covs)
+    keep = c("patient_id", covariates)
   )
 
   # Age as time dependent covariate
@@ -160,7 +163,7 @@ get_proposal_model <- function(tmat_data) {
   # Prepare the model for computation and patient-centric inference
   msdata <- expand.covs(
     msdata,
-    covs = col_covs,
+    covs = covariates,
     longnames = FALSE
   )
   expanded_itd <- colnames(msdata)[40:44]
@@ -202,7 +205,7 @@ get_proposal_model <- function(tmat_data) {
       covariates_median = covariates_median,
       msdata = msdata,
       cfull_proposal = cfull_proposal,
-      cfull = cfull,
+      cfull = cfull
     )
   )
 }
@@ -227,8 +230,8 @@ compute_user_data <- function(patient_input_data, clin, demo, all_gen, all_cyto,
 }
 
 calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp) {
-  covariates <- c(demo, clin, comp, "ITD", "NEW_favorable", "NEW_intermediate", "NEW_adverse")
   characteristics <- rownames(user_data_simplified[c(comp, "ITD", "age"),, F][which(user_data_simplified[c(comp, "ITD", "age"), "value"] > 0),, F])
+  components = toString(str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_"))
 
   tmp_data <- rbind(msdata, rep(NA, ncol(msdata)))
   tmp_data[nrow(tmp_data), covariates] <- as.numeric(user_data_simplified[covariates,])
@@ -243,7 +246,12 @@ calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposa
   ptA <- probtrans(msfA, predt = 0)
 
   ptA_serialized <- toJSON(ptA[[1]])
-  return(ptA_serialized)
+
+  return(list(
+    components = components,
+    ptA_serialized = ptA_serialized
+    )
+  )
 }
 
 calculate_2 <- function(user_data_simplified) {
