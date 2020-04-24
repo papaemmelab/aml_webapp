@@ -7,6 +7,9 @@ const PT_COLOR = '#f18900'
 
 // renderCohortPlot({ bm_blasts: 30, wbc: 45, hb: 10, plt: 100, age: 70 })
 const renderCohortPlot = (pt, data) => {
+  // remove previous plots if calculate >1 times
+  d3.selectAll('svg').remove()
+
   // set the dimensions and margins of the graph
   var margin = { top: 30, right: 10, bottom: 10, left: 20 },
     width = 800 - margin.left - margin.right,
@@ -266,7 +269,9 @@ const renderCohortPlot = (pt, data) => {
       return x(d.key)
     })
     .attr('cy', function(d) {
-      return y[d.key](d.val)
+      if(Object.keys(y).includes(d.key)){
+        return y[d.key](d.val)
+      }
     })
     .attr('r', 7)
     .attr('fill', PT_COLOR)

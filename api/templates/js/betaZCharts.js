@@ -1,5 +1,6 @@
 const POSITIVE_COLOR = "#9ee8ff",
   NEGATIVE_COLOR = "#ffe29e"
+
 const renderBarPlot = (data, transition) => {
   // set the dimensions and margins of the graph
   const margin = { top: 30, right: 30, bottom: 50, left: 90 },

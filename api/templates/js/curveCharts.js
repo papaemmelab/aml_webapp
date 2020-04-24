@@ -19,6 +19,8 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
   // append the svg object to the body of the page
 
   const chartDiv = d3.select(selector)
+
+  // remove previous plots if calculate >1 times
   chartDiv.selectAll('svg').remove()
 
   const curvesSvg = chartDiv

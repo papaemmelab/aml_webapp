@@ -35,28 +35,21 @@ TRANSITION_PNG = "/static/transition.png"
 FOREST_PLOTS = [f"/static/forest_plot_{i}.png" for i in range(1, 6)]
 
 MOCK_DATA = {
-    "data": {
-        "gender": "male",
-        "age": "100",
-        "secondary": "1",
-        "ahd": "1",
-        "wbc": "100",
-        "plt": "100",
-        "bm_blasts": "10",
-        "hb": "3",
-        "perf_status": "0",
-        "ATRX": 1,
-        "del_3": 1,
-        "del_7": 1,
+    "patient_input_data": {
+        "age": "80",
+        "bm_blasts": "80",
+        "t_7_8": "1",
+        "MLL": "1",
+        "ITD": "1",
+        "NPM1": "1",
     }
 }
 
 
 def predict_outcome(data=None):
     """Run model in lamdba."""
-    # MOCK_RESPONSE=False
+    MOCK_RESPONSE=False
     if not MOCK_RESPONSE:
-        print(f"json.dumps(data)={json.dumps(data)}")
         # Run lambda function
         result = CLIENT.invoke(
             FunctionName="aml_model",
@@ -82,7 +75,6 @@ def predict_outcome(data=None):
             }
         )
         api_response["comp"] = ["full_component_DNMT3A_IDH1_2", "full_component_NPM1"]
-        print(api_response.keys())
 
     # part1 this patient
     ptA_serialized = api_response["ptA_serialized"]
@@ -125,12 +117,17 @@ def predict_outcome(data=None):
         df = df.rename(columns={"Row.names": "comp"})
         betaZ[key] = df.to_json(orient="records")
 
-    summary_title = "This patient "
+    # components
+    components = api_response["components"]
+
+    summary_title = "This patient with components:" + components
+    print(f"summary title= {summary_title}")
     
     return {
         "patient_risk_classification": patient_risk_classification,
         "patient_proposal_prob_trans": patient_proposal_prob_trans,
         "data": ptA_df,
+        "summary_title" : summary_title,
         "betaZ_1": betaZ[".1"],
         "betaZ_2": betaZ[".2"],
         "betaZ_3": betaZ[".3"],
@@ -142,7 +139,11 @@ def predict_outcome(data=None):
 @APP.route("/api/v1/predict", methods=["POST"])
 def predict():
     """Run computation on patient data submission."""
-    data = MOCK_DATA  # json.loads(request.data)
+    # if MOCK_RESPONSE:
+    #     data = MOCK_DATA
+    # else:
+    #     data = json.loads(request.data)
+    data = MOCK_DATA
     api_response = predict_outcome(data=data)
     return jsonify(api_response)
 
@@ -153,7 +154,6 @@ def cohort():
     Returns cohort clinical variables' values.
     (white cell count, platelet count, bone marrow blasts, hemoglobin, age)
     """
-    # data = MOCK_DATA  # json.loads(request.data)
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
     cohort_df = pd.read_csv(cohort_tsv, sep='\t')
     cohort_df = cohort_df.to_json(orient="records")
