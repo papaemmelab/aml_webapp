@@ -7,7 +7,7 @@ const renderCurvePlots = (plots) => {
   plots.forEach((plot) => renderCurvePlot(plot, plots))
 }
 
-const renderCurvePlot = ({ data, title, selector }, plots) => {
+const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
   // Validate data is not empty
   if (!data || !Object.keys(data).length) return
 
@@ -20,7 +20,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
 
   const chartDiv = d3.select(selector)
 
-  // remove previous plots if calculate >1 times
+  // remove previous plots if click calculate more than one times
   chartDiv.selectAll('svg').remove()
 
   const curvesSvg = chartDiv
@@ -70,7 +70,7 @@ const renderCurvePlot = ({ data, title, selector }, plots) => {
     .append('text')
     .attr('transform', `translate(${width / 2},${height + margin.top + 20})`)
     .style('text-anchor', 'middle')
-    .text('Time from Diagnosis (Years)')
+    .text(`Time from ${xlabel} (Years)`)
 
   // text label for the y axis
   curvesSvg

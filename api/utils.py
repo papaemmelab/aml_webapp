@@ -3,6 +3,15 @@ from itertools import groupby
 import pandas as pd
 import numpy as np
 
+PSTATE_MAP = {
+    "pstate1": "Alive",
+    "pstate2": "Alive in CR",
+    "pstate3": "Alive in Relapse",
+    "pstate4": "Death in CR",
+    "pstate5": "Death in Relapse",
+    "pstate6": "Death without CR",
+}
+
 MUTATION_LIST = [
     {"type": "Genetic", "name": "ASXL1"},
     {"type": "Genetic", "name": "ASXL2"},

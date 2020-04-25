@@ -56,7 +56,8 @@ lambda_handler <- function(patient_input_data) {
     clin,
     comp
   )
-  ptA_serialized <- with(results_1_A, ptA_serialized)
+  ptA_diagnosis_serialized <- with(results_1_A, ptA_diagnosis_serialized)
+  ptA_CR_serialized <- with(results_1_A, ptA_CR_serialized)
   components <- with(results_1_A, components)
   time_5 <- Sys.time() - start.time
 
@@ -66,7 +67,8 @@ lambda_handler <- function(patient_input_data) {
 
   response = list(
     statusCode = "200",
-    ptA_serialized = ptA_serialized,
+    ptA_diagnosis_serialized = ptA_diagnosis_serialized,
+    ptA_CR_serialized = ptA_CR_serialized,
     coefficients_list_serialized = coefficients_list_serialized,
     patient_risk_classification = patient_risk_classification,
     components = components,
@@ -245,11 +247,13 @@ calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposa
 
   ptA <- probtrans(msfA, predt = 0)
 
-  ptA_serialized <- toJSON(ptA[[1]])
+  ptA_diagnosis_serialized <- toJSON(ptA[[1]])
+  ptA_CR_serialized <- toJSON(ptA[[2]])
 
   return(list(
-    components = components,
-    ptA_serialized = ptA_serialized
+    components = toJSON(components),
+    ptA_diagnosis_serialized = ptA_diagnosis_serialized,
+    ptA_CR_serialized = ptA_CR_serialized
     )
   )
 }

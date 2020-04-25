@@ -525,7 +525,10 @@
             <br>
             Research Only...
           </div>
-          <div id="patient-chart">
+          <div id="patient-diagnosis-chart">
+            <h2 class="title"></h2>
+          </div>
+          <div id="patient-CR-chart">
             <h2 class="title"></h2>
           </div>
           <div id="average-chart">
@@ -653,8 +656,11 @@
       data = { ...data, ...mutations }
       delete data.mutations
       
+      data = {'patient_input_data': data}
+
       fetch('/api/v1/eln_classification', {
         method: 'post',
+        body: JSON.stringify(data)
       })
         // .then(response => response.json())
         .then(response => response.json())
@@ -667,10 +673,12 @@
 
       fetch('/api/v1/cohort', {
         method: 'post',
+        body: JSON.stringify(data)
       })
         .then((response) => response.json())
-        .then((cohort_df) => {
-          renderCohortPlot({ bm_blasts: 30, wbc: 45, hb: 10, plt: 100, age: 70 }, cohort_df)
+        .then((data, cohort_df) => {
+          cohort_df = JSON.parse(data['cohort_df'])
+          renderCohortPlot(data.patient_input_data, cohort_df)
         })
 
       fetch('/api/v1/predict', {
@@ -684,14 +692,22 @@
           // Patient Plots
           const plots = [
             {
-              data: JSON.parse(data['data']),
+              data: JSON.parse(data['ptA_diagnosis_df']),
               title: data['summary_title'],
-              selector: "#patient-chart"
+              selector: "#patient-diagnosis-chart",
+              xlabel: "Diagnosis"
             },
             {
-              data: JSON.parse(data['patient_proposal_prob_trans']),
+              data: JSON.parse(data['ptA_CR_df']),
+              title: data['summary_title'],
+              selector: "#patient-CR-chart",
+              xlabel: "CR"
+            },
+            {
+              data: JSON.parse(data['NEW_classification_average_ptA_diagnosis']),
               title: `Average patient in ${data['patient_risk_classification']}`,
-              selector: "#average-chart"
+              selector: "#average-chart",
+              xlabel: "Diagnosis"
             }
           ]
 

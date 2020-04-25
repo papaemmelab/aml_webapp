@@ -24,9 +24,20 @@ const renderCohortPlot = (pt, data) => {
     .append('g')
     .attr('transform', 'translate(' + margin.left + ',' + margin.top + ')')
 
+  const attrs = ['bm_blasts', 'wbc', 'hb', 'plt', 'age']
+  const attrsmap = {
+    bm_blasts: 'Bone Marrow Blasts',
+    wbc: 'White Cell Count',
+    hb: 'Hemoglobin',
+    plt: 'Platelet Count',
+    age: 'Age'
+  }
+
   var ptdata = []
   for (let [key, value] of Object.entries(pt)) {
-    ptdata.push({ key: key, val: value })
+    if (attrs.includes(key)){
+      ptdata.push({ key: key, val: value })
+    }
   }
 
   data.forEach(function(d) {
@@ -36,14 +47,7 @@ const renderCohortPlot = (pt, data) => {
     d.plt = +d.plt
     d.age = +d.age
   })
-  const attrs = ['bm_blasts', 'wbc', 'hb', 'plt', 'age']
-  const attrsmap = {
-    bm_blasts: 'Bone Marrow Blasts',
-    wbc: 'White Cell Count',
-    hb: 'Hemoglobin',
-    plt: 'Platelet Count',
-    age: 'Age'
-  }
+
   // Extract the list of dimensions we want to keep in the plot
   dimensions = d3.keys(data[0]).filter(function(d) {
     return attrs.includes(d)
@@ -269,9 +273,7 @@ const renderCohortPlot = (pt, data) => {
       return x(d.key)
     })
     .attr('cy', function(d) {
-      if(Object.keys(y).includes(d.key)){
-        return y[d.key](d.val)
-      }
+      return y[d.key](d.val)
     })
     .attr('r', 7)
     .attr('fill', PT_COLOR)
