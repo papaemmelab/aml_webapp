@@ -17,7 +17,6 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
   const height = 450 - margin.top - margin.bottom
 
   // append the svg object to the body of the page
-
   const chartDiv = d3.select(selector)
 
   // remove previous plots if click calculate more than one times
@@ -43,14 +42,33 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
   const dispatch = d3.dispatch('timechanged')
 
   // List of groups = header of the csv files
-  const states = [
-    'Alive',
-    'Alive in CR',
-    'Alive in Relapse',
-    'Death in CR',
-    'Death in Relapse',
-    'Death without CR',
-  ]
+  const statesMap = {
+    'Diagnosis': [
+      'Alive',
+      'Alive in CR',
+      'Alive in Relapse',
+      'Death in CR',
+      'Death in Relapse',
+      'Death without CR'
+    ],
+    'CR': [
+      'Alive in CR',
+      'Alive in Relapse',
+      'Death in CR',
+      'Death in Relapse'
+    ]
+  }
+
+  let states = statesMap[xlabel]
+
+  const colorMap = {
+    'Alive': '#dae5af',
+    'Alive in CR': '#FDD49E',
+    'Alive in Relapse': '#FDBB84',
+    'Death in CR': '#FC8D59',
+    'Death in Relapse': '#E34A33',
+    'Death without CR': '#B30000',
+  }
 
   // Add X axis
   const curvesX = d3.scaleLinear().domain([0, 5]).range([0, width])
@@ -83,12 +101,6 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
     .text('Probability')
     .attr('font-family', 'sans-serif')
 
-  // color palette
-  const color = d3
-    .scaleOrdinal()
-    .domain(states)
-    .range(['#dae5af', '#FDD49E', '#FDBB84', '#FC8D59', '#E34A33', '#B30000'])
-
   // Stack the data
   const stackedData = d3.stack().keys(states)(data)
 
@@ -108,7 +120,7 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
     .attr('class', 'layer')
     .append('path')
     .attr('class', 'area')
-    .style('fill', (d) => color(d.key))
+    .style('fill', (d) => colorMap[d.key])
     .attr('d', area)
 
   // Add line between alive and death
@@ -133,14 +145,6 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
   barsY.domain(states)
   barsX.domain([0, 100])
 
-  const colorMap = {
-    Alive: '#dae5af',
-    'Alive in CR': '#FDD49E',
-    'Alive in Relapse': '#FDBB84',
-    'Death in CR': '#FC8D59',
-    'Death in Relapse': '#E34A33',
-    'Death without CR': '#B30000',
-  }
 
   const createBarPlot = () => {
     barsSvg
@@ -186,8 +190,16 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
 
   const updateBarPlots = (d) => {
     plots.forEach((plot) => {
+      // depends on where user clicks, number of states can be different
+      let states = statesMap[plot.xlabel]
+      barsY.domain(states)
+  
       // d is a time point; given the time point,
-      const stateValues = plot.data.filter((row) => row.time >= d)[0]
+      let stateValues = plot.data.filter((row) => row.time >= d)[0]
+      if (plot.xlabel == 'CR'){
+        delete stateValues['Alive']
+        delete stateValues['Death without CR']
+      }
       const timeStates = states.map((state) => ({
         state,
         value: Math.round(stateValues[state] * 100),

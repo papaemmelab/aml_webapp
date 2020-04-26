@@ -15,7 +15,8 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from api.utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification  # pylint: disable=no-name-in-module, import-error
+# pylint: disable=no-name-in-module, import-error
+from api.utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification
 
 load_dotenv()
 
