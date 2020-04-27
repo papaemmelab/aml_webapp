@@ -498,7 +498,7 @@
         <h2 id="risk-classification">
           <div>
             <span class="grey--text">Patient Risk Classification (NEW Classification): </span>
-            <b id="risk-classification-label" class="ui orange label">{{patient_risk_classification | upper }}</b>
+            <b id="risk-classification-label" class="ui orange label">{{NEW_classification | upper }}</b>
           </div>
           <div>
             <span class="grey--text">ELN Classification: </span>
@@ -531,7 +531,10 @@
           <div id="patient-CR-chart">
             <h2 class="title"></h2>
           </div>
-          <div id="average-chart">
+          <div id="average-diagnosis-chart">
+            <h2 class="title"></h2>
+          </div>
+          <div id="average-CR-chart">
             <h2 class="title"></h2>
           </div>
         </div>
@@ -658,7 +661,7 @@
       
       data = {'patient_input_data': data}
 
-      fetch('/dev/eln_classification', {
+      fetch('/eln_classification', {
         method: 'post',
         body: JSON.stringify(data),
       })
@@ -671,7 +674,7 @@
         })
         
 
-      fetch('/dev/cohort', {
+      fetch('/cohort', {
         method: 'post',
         body: JSON.stringify(data),
       })
@@ -681,7 +684,7 @@
           renderCohortPlot(data.patient_input_data, cohort_df)
         })
 
-      fetch('/dev/predict', {
+      fetch('/predict', {
         method: 'post',
         body: JSON.stringify(data),
       })
@@ -691,6 +694,7 @@
 
           // Patient Plots
           const plots = [
+            // This patient
             {
               data: JSON.parse(data['ptA_diagnosis_df']),
               title: data['summary_title'],
@@ -703,11 +707,18 @@
               selector: "#patient-CR-chart",
               xlabel: "CR"
             },
+            // average patient in NEW classification
             {
-              data: JSON.parse(data['NEW_classification_average_ptA_diagnosis']),
-              title: `Average patient in ${data['patient_risk_classification']}`,
-              selector: "#average-chart",
+              data: JSON.parse(data['average_NEW_ptA_diagnosis']),
+              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
+              selector: "#average-diagnosis-chart",
               xlabel: "Diagnosis"
+            },
+            {
+              data: JSON.parse(data['average_NEW_ptA_CR']),
+              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
+              selector: "#average-CR-chart",
+              xlabel: "CR"
             }
           ]
 
@@ -723,7 +734,7 @@
           // Display Classification
           document.getElementById('risk-classification').style.display = 'block'
           document.getElementById('risk-classification-label').innerHTML =
-            data['patient_risk_classification']
+            data['NEW_classification']
         })
     }
 

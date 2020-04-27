@@ -12,8 +12,8 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
   if (!data || !Object.keys(data).length) return
 
   // set the dimensions and margins of the graph
-  const margin = { top: 20, right: 50, bottom: 60, left: 120 }
-  const width = 600 - margin.left - margin.right
+  const margin = { top: 20, right: 40, bottom: 60, left: 120 }
+  const width = 500 - margin.left - margin.right
   const height = 450 - margin.top - margin.bottom
 
   // append the svg object to the body of the page

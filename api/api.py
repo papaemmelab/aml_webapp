@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification # pylint: disable=no-name-in-module, import-error
+from .utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification # pylint: disable=no-name-in-module, import-error
 
 from flask_s3 import FlaskS3
 
@@ -32,9 +32,15 @@ CLIENT = boto3.client(
     aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
     aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
 )
+
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
 ROOT_DIR = dirname(abspath(__file__))
 DATA_DIR = join(ROOT_DIR, "data")
+MOCK_DIR = join(DATA_DIR, "mock_response")
+PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
+ELN_CACHE_DIR = join(DATA_DIR, "eln")
+COMP_CACHE_DIR = join(DATA_DIR, "comp")
+
 TRANSITION_PNG = "https://aml-app.s3.amazonaws.com/static/transition.png"
 FOREST_PLOTS = [f"https://aml-app.s3.amazonaws.com/static/forest_plot_{i}.png" for i in range(1, 6)]
 
@@ -65,23 +71,23 @@ def predict_outcome(data=None):
         # Fake Api Response
         api_response = {}
         api_response["statusCode"] = "200"
-        api_response["patient_risk_classification"] = "intermediate"
+        api_response["NEW_classification"] = "intermediate"
 
         api_response["ptA_diagnosis_serialized"] = pd.read_csv(
-            join(DATA_DIR, "mock_ptA_diagnosis.csv")
+            join(MOCK_DIR, "mock_ptA_diagnosis.csv")
         ).to_json(orient="columns")
 
         api_response["ptA_CR_serialized"] = pd.read_csv(
-            join(DATA_DIR, "mock_ptA_CR.csv")
+            join(MOCK_DIR, "mock_ptA_CR.csv")
         ).to_json(orient="columns")
 
         api_response["coefficients_list_serialized"] = json.dumps(
             {
-                ".1": pd.read_csv(join(DATA_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
-                ".2": pd.read_csv(join(DATA_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
-                ".3": pd.read_csv(join(DATA_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
-                ".4": pd.read_csv(join(DATA_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
-                ".5": pd.read_csv(join(DATA_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
+                ".1": pd.read_csv(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
+                ".2": pd.read_csv(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
+                ".3": pd.read_csv(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
+                ".4": pd.read_csv(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
+                ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
             }
         )
         api_response["components"] = json.dumps(["NPM1", "ITD"])
@@ -103,24 +109,31 @@ def predict_outcome(data=None):
     ptA_CR_df = ptA_CR_df.to_json(orient="records")
 
     # part1 average patient
-    patient_risk_classification = api_response["patient_risk_classification"]
-    if patient_risk_classification == "favorable":
-        NEW_classification_average_ptA_diagnosis = pd.read_csv(
-            join(DATA_DIR, "ptA_average_favorable.csv")
+    NEW_classification = api_response["NEW_classification"]
+    if NEW_classification == "favorable":
+        average_NEW_ptA_diagnosis = pd.read_csv(
+            join(PROPOSAL_CACHE_DIR, "NEW_favorable_diagnosis.csv")
         )
-        NEW_classification_average_ptA_CR = None # TODO
-    elif patient_risk_classification == "intermediate":
-        NEW_classification_average_ptA_diagnosis = pd.read_csv(
-            join(DATA_DIR, "ptA_average_intermediate.csv")
+        average_NEW_ptA_CR = pd.read_csv(
+            join(PROPOSAL_CACHE_DIR, "NEW_favorable_CR.csv")
         )
-        NEW_classification_average_ptA_CR = None # TODO
-    elif patient_risk_classification == "adverse":
-        NEW_classification_average_ptA_diagnosis = pd.read_csv(
-            join(DATA_DIR, "ptA_average_adverse.csv")
+    elif NEW_classification == "intermediate":
+        average_NEW_ptA_diagnosis = pd.read_csv(
+            join(PROPOSAL_CACHE_DIR, "NEW_intermediate_diagnosis.csv")
         )
-        NEW_classification_average_ptA_CR = None # TODO
-    NEW_classification_average_ptA_diagnosis = NEW_classification_average_ptA_diagnosis.to_json(orient="records")
-    NEW_classification_average_ptA_CR = None # TODO
+        average_NEW_ptA_CR = pd.read_csv(
+            join(PROPOSAL_CACHE_DIR, "NEW_intermediate_CR.csv")
+        )
+    elif NEW_classification == "adverse":
+        average_NEW_ptA_diagnosis = pd.read_csv(
+            join(PROPOSAL_CACHE_DIR, "NEW_adverse_diagnosis.csv")
+        )
+        average_NEW_ptA_CR = pd.read_csv(
+            join(PROPOSAL_CACHE_DIR, "NEW_adverse_CR.csv")
+        )
+
+    average_NEW_ptA_diagnosis = average_NEW_ptA_diagnosis.rename(PSTATE_MAP, axis='columns').to_json(orient="records")
+    average_NEW_ptA_CR = average_NEW_ptA_CR.rename(PSTATE_MAP, axis='columns').to_json(orient="records")
 
     # betaZ plots
     betaZ = json.loads(api_response["coefficients_list_serialized"])
@@ -136,8 +149,9 @@ def predict_outcome(data=None):
     summary_title = "This patient with components: " + ', '.join(components)
     
     return {
-        "patient_risk_classification": patient_risk_classification,
-        "NEW_classification_average_ptA_diagnosis": NEW_classification_average_ptA_diagnosis,
+        "NEW_classification": NEW_classification,
+        "average_NEW_ptA_diagnosis": average_NEW_ptA_diagnosis,
+        "average_NEW_ptA_CR": average_NEW_ptA_CR,
         "ptA_diagnosis_df": ptA_diagnosis_df,
         "ptA_CR_df": ptA_CR_df,
         "summary_title" : summary_title,

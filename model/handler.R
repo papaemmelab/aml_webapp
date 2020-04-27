@@ -70,7 +70,7 @@ lambda_handler <- function(patient_input_data) {
     ptA_diagnosis_serialized = ptA_diagnosis_serialized,
     ptA_CR_serialized = ptA_CR_serialized,
     coefficients_list_serialized = coefficients_list_serialized,
-    patient_risk_classification = patient_risk_classification,
+    NEW_classification = patient_risk_classification,
     components = components,
     time = list(
       "1" = as.numeric(time_1, units = "secs"),
