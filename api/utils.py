@@ -1,6 +1,5 @@
 """API Utils."""
 from itertools import groupby
-import pandas as pd
 import numpy as np
 
 PSTATE_MAP = {

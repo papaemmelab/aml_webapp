@@ -65,3 +65,10 @@ write.csv(
     row.names=TRUE
 )
 ```
+
+
+# AWS setup
+API Gateway: default zappa setting, with `dev` stage matching index api `fetch` ex. `fetch('/dev/predict'`. api.py routes remain `/predict` because api.py is relative to api deployment stage.
+
+api-dev 2GB 2 min timeout
+aml-model 2 50sec timeout

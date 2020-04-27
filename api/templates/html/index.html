@@ -658,9 +658,9 @@
       
       data = {'patient_input_data': data}
 
-      fetch('/api/v1/eln_classification', {
+      fetch('/dev/eln_classification', {
         method: 'post',
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
       })
         // .then(response => response.json())
         .then(response => response.json())
@@ -671,9 +671,9 @@
         })
         
 
-      fetch('/api/v1/cohort', {
+      fetch('/dev/cohort', {
         method: 'post',
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
       })
         .then((response) => response.json())
         .then((data, cohort_df) => {
@@ -681,7 +681,7 @@
           renderCohortPlot(data.patient_input_data, cohort_df)
         })
 
-      fetch('/api/v1/predict', {
+      fetch('/dev/predict', {
         method: 'post',
         body: JSON.stringify(data),
       })

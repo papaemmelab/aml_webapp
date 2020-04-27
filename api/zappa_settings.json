@@ -5,8 +5,8 @@
         "profile_name": "default",
         "project_name": "api",
         "runtime": "python3.7",
-        "s3_bucket": "zappa-5hruj8eej",
+        "s3_bucket": "zappa-ajc035ct9",
         "remote_env": "s3://aml-app/.aws/credentials.json",
-        "slim_handler": true
+        "slim_handler": false
     }
 }

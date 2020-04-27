@@ -15,13 +15,16 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-# pylint: disable=no-name-in-module, import-error
-from api.utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification
+from utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification # pylint: disable=no-name-in-module, import-error
 
-load_dotenv()
+from flask_s3 import FlaskS3
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
+
+APP.config['FLASKS3_BUCKET_NAME'] = 'aml-app'
+s3 = FlaskS3(APP)
+s3.init_app(APP)
 
 CLIENT = boto3.client(
     "lambda",
@@ -32,8 +35,8 @@ CLIENT = boto3.client(
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
 ROOT_DIR = dirname(abspath(__file__))
 DATA_DIR = join(ROOT_DIR, "data")
-TRANSITION_PNG = "/static/transition.png"
-FOREST_PLOTS = [f"/static/forest_plot_{i}.png" for i in range(1, 6)]
+TRANSITION_PNG = "https://aml-app.s3.amazonaws.com/static/transition.png"
+FOREST_PLOTS = [f"https://aml-app.s3.amazonaws.com/static/forest_plot_{i}.png" for i in range(1, 6)]
 
 MOCK_DATA = {
     "patient_input_data": {
@@ -46,7 +49,7 @@ MOCK_DATA = {
     }
 }
 
-# MOCK_RESPONSE = False
+MOCK_RESPONSE = False
 
 def predict_outcome(data=None):
     """Run model in lamdba."""
@@ -146,7 +149,7 @@ def predict_outcome(data=None):
     }
 
 
-@APP.route("/api/v1/predict", methods=["POST"])
+@APP.route("/predict", methods=["POST"])
 def predict():
     """Run computation on patient data submission."""
     if MOCK_RESPONSE:
@@ -158,7 +161,7 @@ def predict():
     return jsonify(api_response)
 
 
-@APP.route("/api/v1/cohort", methods=["POST"])
+@APP.route("/cohort", methods=["POST"])
 def cohort():
     """
     Returns cohort clinical variables' values.
@@ -176,7 +179,7 @@ def cohort():
     return jsonify({'patient_input_data': data['patient_input_data'], "cohort_df": cohort_df})
 
 
-@APP.route("/api/v1/eln_classification", methods=["POST"])
+@APP.route("/eln_classification", methods=["POST"])
 def eln_classification():
     if MOCK_RESPONSE:
         data = MOCK_DATA
