@@ -317,11 +317,6 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
       const mouseX = d3.mouse(this)[0]
       const invertedX = curvesX.invert(mouseX)
 
-      // Show Tooltip
-      tooltip
-        .html(`<p>${d.state}: ${d3.format('.1f')(invertedX)} years <br></p>`)
-        .style('visibility', 'visible')
-
       // Show Vertical Line
       const offset = 2 // Used so the line doesn't interfere with the layer on hover
       d3.selectAll('.vertical-line').attr(

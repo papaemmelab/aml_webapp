@@ -34,8 +34,7 @@ CLIENT = boto3.client(
 )
 
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
-ROOT_DIR = dirname(abspath(__file__))
-DATA_DIR = join(ROOT_DIR, "data")
+DATA_DIR = "https://aml-app.s3.amazonaws.com/static/data"
 MOCK_DIR = join(DATA_DIR, "mock_response")
 PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
@@ -146,7 +145,10 @@ def predict_outcome(data=None):
     # components
     components = json.loads(api_response["components"])
 
-    summary_title = "This patient with components: " + ', '.join(components)
+    if components[0] == "no_events":
+        summary_title = "This patient with no component"
+    else:
+        summary_title = "This patient with components: " + ', '.join(components)
     
     return {
         "NEW_classification": NEW_classification,

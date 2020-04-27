@@ -126,6 +126,11 @@
         cursor: not-allowed;
       }
 
+      .redheart {
+        color:#ff0000; font-size:14px;
+        font-family:'arial unicode MS', arial, geneva, sans-serif;
+      }
+
     </style>
   </head>
 
@@ -139,19 +144,19 @@
           <a class="step">
             <div class="content">
               <div class="title">Enter Clinical Variables</div>
-              <div class="description">Description</div>
+              <!-- <div class="description">Description</div> -->
             </div>
           </a>
           <a class="step">
             <div class="content">
               <div class="title">Enter Genomic Mutations</div>
-              <div class="description">Description</div>
+              <!-- <div class="description">Description</div> -->
             </div>
           </a>
           <a class="active step">
             <div class="content">
               <div class="title">Compute Outcome</div>
-              <div class="description">Description</div>
+              <!-- <div class="description">Description</div> -->
             </div>
           </a>
         </div>
@@ -492,6 +497,13 @@
           </div>
           <div class="ui button basic reset">Reset</div>
         </form>
+        <p>
+          Made with 
+          <span class="redheart" style="font-size:100%;">&hearts;</span> 
+          by <a href="https://www.mskcc.org/research-areas/labs/elli-papaemmanuil" target="_blank"> 
+            Papaemmanuil Lab
+          </a> @ MSKCC
+        </p>
       </div>
 
       <div class="eleven wide column">
@@ -531,6 +543,7 @@
           <div id="patient-CR-chart">
             <h2 class="title"></h2>
           </div>
+          <hr style="width:100%;text-align:left;margin-left:0">
           <div id="average-diagnosis-chart">
             <h2 class="title"></h2>
           </div>
