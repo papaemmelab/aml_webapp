@@ -52,100 +52,64 @@ MOCK_DATA = {
     "NPM1": "1",
 }
 
-
-MOCK_RESPONSE = False
+MOCK_RESPONSE = True
 
 def predict_outcome(data=None):
     """Run model in lamdba."""
-    if not MOCK_RESPONSE:
-        # Run lambda function
+    if MOCK_RESPONSE:
+        # Fake Computed Data
+        NEW_classification = "intermediate"
+        ptA_diagnosis = pd.read_csv(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
+        ptA_CR = pd.read_csv(join(MOCK_DIR, "mock_ptA_CR.csv"))
+        betaZ = {
+            ".1": pd.read_csv(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
+            ".2": pd.read_csv(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
+            ".3": pd.read_csv(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
+            ".4": pd.read_csv(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
+            ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
+        }
+        components = ["NPM1", "ITD"]
+    else:
+        # Get Computed Data from lambda
         result = CLIENT.invoke(
             FunctionName="aml_model",
             InvocationType="RequestResponse",
             Payload=json.dumps(data),
         )
-        api_response = json.loads(result["Payload"].read())
-    else:
-       # Fake Api Response
-        api_response = {}
-        api_response["statusCode"] = "200"
-        api_response["NEW_classification"] = "intermediate"
+        response = json.loads(result["Payload"].read())
 
-        ptA_diagnosis = pd.read_csv(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
-        ptA_diagnosis_json = json.loads(ptA_diagnosis.to_json(orient="columns"))
-        api_response["ptA_diagnosis"] = ptA_diagnosis_json
+        NEW_classification = response["NEW_classification"]
+        ptA_diagnosis = pd.DataFrame(json.loads(response["ptA_diagnosis_serialized"]))
+        ptA_CR = pd.DataFrame(json.loads(response["ptA_CR_serialized"]))
+        betaZ = json.loads(response["coefficients_list_serialized"])
+        components = json.loads(response["components"])
 
-        ptA_CR = pd.read_csv(join(MOCK_DIR, "mock_ptA_CR.csv"))
-        ptA_CR_json = json.loads(ptA_CR.to_json(orient="columns"))
-        api_response["ptA_CR"] = ptA_CR_json
+    # Average patient
+    average_NEW_ptA_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
+    )
+    average_NEW_ptA_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
+    )
 
-        api_response["coefficients_list_serialized"] = json.dumps(
-            {
-                ".1": pd.read_csv(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
-                ".2": pd.read_csv(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
-                ".3": pd.read_csv(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
-                ".4": pd.read_csv(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
-                ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
-            }
-        )
-        api_response["components"] = json.dumps(["NPM1", "ITD"])
+    # Rename States for all dataframes
+    rename_states = lambda df: json.loads(
+        df.rename(PSTATE_MAP, axis='columns').to_json(orient="records")
+    )
 
-        import ipdb; ipdb.set_trace()
+    ptA_diagnosis = rename_states(ptA_diagnosis)
+    ptA_CR = rename_states(ptA_CR)
+    average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
+    average_NEW_ptA_CR = rename_states(average_NEW_ptA_CR)
 
-    # part1 this patient
-    ptA_diagnosis_serialized = api_response["ptA_diagnosis_serialized"]
-    ptA_CR_serialized = api_response["ptA_CR_serialized"]
-
-    ptA_diagnosis_df = pd.read_json(ptA_diagnosis_serialized, orient="columns")
-    # ptA_diagnosis_df.to_csv("mock_ptA_diagnosis.csv", index=False)
-    # if not MOCK_RESPONSE:
-    ptA_diagnosis_df = ptA_diagnosis_df.rename(PSTATE_MAP, axis='columns')
-    ptA_diagnosis_df = ptA_diagnosis_df.to_json(orient="records")
-
-    ptA_CR_df = pd.read_json(ptA_CR_serialized, orient="columns")
-    # ptA_CR_df.to_csv("mock_ptA_CR.csv", index=False)
-    # if not MOCK_RESPONSE:
-    ptA_CR_df = ptA_CR_df.rename(PSTATE_MAP, axis='columns')
-    ptA_CR_df = ptA_CR_df.to_json(orient="records")
-
-    # part1 average patient
-    NEW_classification = api_response["NEW_classification"]
-    if NEW_classification == "favorable":
-        average_NEW_ptA_diagnosis = pd.read_csv(
-            join(PROPOSAL_CACHE_DIR, "NEW_favorable_diagnosis.csv")
-        )
-        average_NEW_ptA_CR = pd.read_csv(
-            join(PROPOSAL_CACHE_DIR, "NEW_favorable_CR.csv")
-        )
-    elif NEW_classification == "intermediate":
-        average_NEW_ptA_diagnosis = pd.read_csv(
-            join(PROPOSAL_CACHE_DIR, "NEW_intermediate_diagnosis.csv")
-        )
-        average_NEW_ptA_CR = pd.read_csv(
-            join(PROPOSAL_CACHE_DIR, "NEW_intermediate_CR.csv")
-        )
-    elif NEW_classification == "adverse":
-        average_NEW_ptA_diagnosis = pd.read_csv(
-            join(PROPOSAL_CACHE_DIR, "NEW_adverse_diagnosis.csv")
-        )
-        average_NEW_ptA_CR = pd.read_csv(
-            join(PROPOSAL_CACHE_DIR, "NEW_adverse_CR.csv")
-        )
-
-    average_NEW_ptA_diagnosis = average_NEW_ptA_diagnosis.rename(PSTATE_MAP, axis='columns').to_json(orient="records")
-    average_NEW_ptA_CR = average_NEW_ptA_CR.rename(PSTATE_MAP, axis='columns').to_json(orient="records")
-
-    # betaZ plots
-    betaZ = json.loads(api_response["coefficients_list_serialized"])
+    # BetaZ plots
     for key, value in betaZ.items():
         df = pd.DataFrame(value)
         df = df[["Row.names", "BetaZ"]]
         df = df.rename(columns={"Row.names": "comp"})
-        betaZ[key] = df.to_json(orient="records")
+        betaZ[key] = json.loads(df.to_json(orient="records"))
 
-    # components
-    components = json.loads(api_response["components"])
-
+    # Components
     if components[0] == "no_events":
         summary_title = "This patient with no component"
     else:
@@ -155,14 +119,11 @@ def predict_outcome(data=None):
         "NEW_classification": NEW_classification,
         "average_NEW_ptA_diagnosis": average_NEW_ptA_diagnosis,
         "average_NEW_ptA_CR": average_NEW_ptA_CR,
-        "ptA_diagnosis_df": ptA_diagnosis_df,
-        "ptA_CR_df": ptA_CR_df,
+        "ptA_diagnosis": ptA_diagnosis,
+        "ptA_CR": ptA_CR,
         "summary_title" : summary_title,
-        "betaZ_1": betaZ[".1"],
-        "betaZ_2": betaZ[".2"],
-        "betaZ_3": betaZ[".3"],
-        "betaZ_4": betaZ[".4"],
-        "betaZ_5": betaZ[".5"],
+        "betaZ": betaZ,
+        "components": components
     }
 
 
@@ -173,9 +134,7 @@ def predict():
         input_data = MOCK_DATA
     else:
         input_data = json.loads(request.data)
-
-    api_response = predict_outcome(data={"patient_input_data": input_data})
-    return jsonify(api_response)
+    return predict_outcome(data={"patient_input_data": input_data})
 
 
 @APP.route("/cohort", methods=["GET"])

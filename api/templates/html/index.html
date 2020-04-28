@@ -817,26 +817,26 @@
           const plots = [
             // This patient
             {
-              data: JSON.parse(data['ptA_diagnosis_df']),
+              data: data['ptA_diagnosis'],
               title: data['summary_title'],
               selector: "#patient-diagnosis-chart",
               xlabel: "Diagnosis"
             },
             {
-              data: JSON.parse(data['ptA_CR_df']),
+              data: data['ptA_CR'],
               title: data['summary_title'],
               selector: "#patient-CR-chart",
               xlabel: "CR"
             },
             // average patient in NEW classification
             {
-              data: JSON.parse(data['average_NEW_ptA_diagnosis']),
+              data: data['average_NEW_ptA_diagnosis'],
               title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
               selector: "#average-diagnosis-chart",
               xlabel: "Diagnosis"
             },
             {
-              data: JSON.parse(data['average_NEW_ptA_CR']),
+              data: data['average_NEW_ptA_CR'],
               title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
               selector: "#average-CR-chart",
               xlabel: "CR"
@@ -846,11 +846,11 @@
           renderCurvePlots(plots)
 
           // Beta Plots
-          renderBarPlot(JSON.parse(data['betaZ_1']), '1. Alive --> Alive in CR')
-          renderBarPlot(JSON.parse(data['betaZ_3']), '2. Alive in CR --> Alive with Relapse')
-          renderBarPlot(JSON.parse(data['betaZ_2']), '3. Alive --> Death without CR')
-          renderBarPlot(JSON.parse(data['betaZ_4']), '4. Alive in CR --> Death in CR')
-          renderBarPlot(JSON.parse(data['betaZ_5']), '5. Alive with Relapse --> Death with Relapse')
+          renderBarPlot(data.betaZ['.1'], '1. Alive --> Alive in CR')
+          renderBarPlot(data.betaZ['.3'], '2. Alive in CR --> Alive with Relapse')
+          renderBarPlot(data.betaZ['.2'], '3. Alive --> Death without CR')
+          renderBarPlot(data.betaZ['.4'], '4. Alive in CR --> Death in CR')
+          renderBarPlot(data.betaZ['.5'], '5. Alive with Relapse --> Death with Relapse')
 
           // Display Classification with Color Label
           const category = data['NEW_classification']
