@@ -259,7 +259,7 @@
                   <input
                     type="radio"
                     name="secondary"
-                    value="0"
+                    value="NA"
                     checked=""
                     tabindex="0"
                     class="hidden"
@@ -778,16 +778,16 @@
 
       setLoading(true)
 
-      // Get form data
+      // Get form data and filter empty values
       let data = $('.ui.form').form('get values');
+      data = Object.fromEntries(Object.entries(data).filter(([field, value]) => value && value !== "NA"))
 
       let mutationTypes = Object.keys({{ mutations | safe }}).map(i => i.toLowerCase())
+
       mutationTypes.forEach(mutationType => {
-        data[mutationType].split(',').forEach(mutation => (data[mutation] = 1))
+        data[mutationType] && data[mutationType].split(',').forEach(mutation => (data[mutation] = 1))
         delete data[mutationType]
       })
-
-      {# data = {'patient_input_data': data} #}
 
       fetch('/eln_classification', {
         method: 'post',
