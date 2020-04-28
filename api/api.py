@@ -44,15 +44,14 @@ TRANSITION_PNG = "https://aml-app.s3.amazonaws.com/static/transition.png"
 FOREST_PLOTS = [f"https://aml-app.s3.amazonaws.com/static/forest_plot_{i}.png" for i in range(1, 6)]
 
 MOCK_DATA = {
-    "patient_input_data": {
-        "age": "80",
-        "bm_blasts": "80",
-        "t_7_8": "1",
-        "MLL": "1",
-        "ITD": "1",
-        "NPM1": "1",
-    }
+    "age": "80",
+    "bm_blasts": "80",
+    "t_7_8": "1",
+    "MLL": "1",
+    "ITD": "1",
+    "NPM1": "1",
 }
+
 
 MOCK_RESPONSE = False
 
@@ -72,13 +71,13 @@ def predict_outcome(data=None):
         api_response["statusCode"] = "200"
         api_response["NEW_classification"] = "intermediate"
 
-        api_response["ptA_diagnosis_serialized"] = pd.read_csv(
-            join(MOCK_DIR, "mock_ptA_diagnosis.csv")
-        ).to_json(orient="columns")
+        ptA_diagnosis = pd.read_csv(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
+        ptA_diagnosis_json = json.loads(ptA_diagnosis.to_json(orient="columns"))
+        api_response["ptA_diagnosis"] = ptA_diagnosis_json
 
-        api_response["ptA_CR_serialized"] = pd.read_csv(
-            join(MOCK_DIR, "mock_ptA_CR.csv")
-        ).to_json(orient="columns")
+        ptA_CR = pd.read_csv(join(MOCK_DIR, "mock_ptA_CR.csv"))
+        ptA_CR_json = json.loads(ptA_CR.to_json(orient="columns"))
+        api_response["ptA_CR"] = ptA_CR_json
 
         api_response["coefficients_list_serialized"] = json.dumps(
             {
@@ -90,6 +89,8 @@ def predict_outcome(data=None):
             }
         )
         api_response["components"] = json.dumps(["NPM1", "ITD"])
+
+        import ipdb; ipdb.set_trace()
 
     # part1 this patient
     ptA_diagnosis_serialized = api_response["ptA_diagnosis_serialized"]
@@ -169,50 +170,42 @@ def predict_outcome(data=None):
 def predict():
     """Run computation on patient data submission."""
     if MOCK_RESPONSE:
-        data = MOCK_DATA
+        input_data = MOCK_DATA
     else:
-        data = json.loads(request.data)
+        input_data = json.loads(request.data)
 
-    api_response = predict_outcome(data=data)
+    api_response = predict_outcome(data={"patient_input_data": input_data})
     return jsonify(api_response)
 
 
-@APP.route("/cohort", methods=["POST"])
+@APP.route("/cohort", methods=["GET"])
 def cohort():
     """
     Returns cohort clinical variables' values.
-    (white cell count, platelet count, bone marrow blasts, hemoglobin, age)
-    """
-    if MOCK_RESPONSE:
-        data = MOCK_DATA
-    else:
-        data = json.loads(request.data)
 
+    ie: white cell count, platelet count, bone marrow blasts, hemoglobin, age.
+    """
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
     cohort_df = pd.read_csv(cohort_tsv, sep='\t')
-    cohort_df = cohort_df.to_json(orient="records")
-
-    return jsonify({'patient_input_data': data['patient_input_data'], "cohort_df": cohort_df})
+    cohort = json.loads(cohort_df.to_json(orient="records"))
+    return {"cohort": cohort}
 
 
 @APP.route("/eln_classification", methods=["POST"])
 def eln_classification():
     if MOCK_RESPONSE:
-        data = MOCK_DATA
+        input_data = MOCK_DATA
     else:
-        data = json.loads(request.data)
-
-    patient_input_data = data['patient_input_data']
+        input_data = json.loads(request.data)
 
     column_names = [i['name'] for i in MUTATION_LIST]
     df = pd.DataFrame(columns = column_names + ['eln_2017'])
     df = df.append(pd.Series(name='patient'))
-    for mutation, value in patient_input_data.items():
+
+    for mutation, value in input_data.items():
         df.loc['patient', mutation] = value
 
-    eln_classification = eln_2017_classification(df)[0]
-
-    return jsonify(eln_classification)
+    return { "eln_classification": eln_2017_classification(df)[0] }
 
 
 @APP.route("/", methods=["GET"])

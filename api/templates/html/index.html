@@ -572,13 +572,26 @@
                 <td>
                   <h4 class="ui image header">
                     <div class="content">
-                      Gender
+                      Age
                       <div class="sub header">
                     </div>
                   </div>
                 </h4></td>
                 <td>
-                  Female
+                  62 years-old
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4 class="ui image header">
+                    <div class="content">
+                      Bone Marrow Blasts
+                      <div class="sub header">
+                    </div>
+                  </div>
+                </h4></td>
+                <td>
+                  25%
                 </td>
               </tr>
               {# <tr>
@@ -774,30 +787,23 @@
         delete data[mutationType]
       })
 
-      data = {'patient_input_data': data}
+      {# data = {'patient_input_data': data} #}
 
       fetch('/eln_classification', {
         method: 'post',
         body: JSON.stringify(data),
       })
-        // .then(response => response.json())
         .then(response => response.json())
-        .then((eln_classification) => {
+        .then(({ eln_classification }) => {
           // Display Classification
           document.getElementById('risk-classification').style.display = 'block'
           document.getElementById('eln-classification-label').innerHTML = eln_classification
         })
 
 
-      fetch('/cohort', {
-        method: 'post',
-        body: JSON.stringify(data),
-      })
+      fetch('/cohort')
         .then((response) => response.json())
-        .then((data, cohort_df) => {
-          cohort_df = JSON.parse(data['cohort_df'])
-          renderCohortPlot(data.patient_input_data, cohort_df)
-        })
+        .then(({ cohort }) => (renderCohortPlot(data, cohort)))
 
       fetch('/predict', {
         method: 'post',
@@ -847,7 +853,7 @@
           renderBarPlot(JSON.parse(data['betaZ_5']), '5. Alive with Relapse --> Death with Relapse')
 
           // Display Classification with Color Label
-          const category = data['patient_risk_classification']
+          const category = data['NEW_classification']
           const labelColors = {
             "adverse": "red",
             "intermediate": "orange",
