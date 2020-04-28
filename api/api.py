@@ -67,7 +67,7 @@ def predict_outcome(data=None):
         )
         api_response = json.loads(result["Payload"].read())
     else:
-        # Fake Api Response
+       # Fake Api Response
         api_response = {}
         api_response["statusCode"] = "200"
         api_response["NEW_classification"] = "intermediate"
@@ -149,7 +149,7 @@ def predict_outcome(data=None):
         summary_title = "This patient with no component"
     else:
         summary_title = "This patient with components: " + ', '.join(components)
-    
+
     return {
         "NEW_classification": NEW_classification,
         "average_NEW_ptA_diagnosis": average_NEW_ptA_diagnosis,
@@ -187,7 +187,7 @@ def cohort():
         data = MOCK_DATA
     else:
         data = json.loads(request.data)
-    
+
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
     cohort_df = pd.read_csv(cohort_tsv, sep='\t')
     cohort_df = cohort_df.to_json(orient="records")

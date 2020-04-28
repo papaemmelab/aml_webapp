@@ -74,16 +74,12 @@
         font-weight: 200;
         color: white;
         background: #db2828;
-        {# background: #db282822; #}
-        {# color: #db2828; #}
       }
 
       .non-mutated .ui.label {
         font-weight: 200;
         color: white;
         background: #21ba45;
-        {# background: #21ba4522; #}
-        {# color: #21ba45; #}
       }
 
       .ui.radio.checkbox label {
@@ -466,30 +462,31 @@
             </div>
           </div>
 
-          <h4 class="ui dividing header">Driver Mutations</h4>
+          <h4 class="ui dividing header">
+            {# <i class="dna icon"></i> #}
+            Known Driver Mutations
+          </h4>
 
-          <div class="field">
-            <label>Known Mutated Genes:</label>
-            <div class="ui fluid multiple search selection dropdown mutated">
-              <input type="hidden" name="mutations" />
-              <i class="dropdown icon"></i>
-              <div class="default text">Select Genes</div>
-              <div class="menu">
-                {% for mutation_type, mutation_list in mutations.items() %}
-                <div class="header">
-                  <i class="dna icon"></i>{{ mutation_type }}
+          {% for mutation_type, mutation_list in mutations.items() %}
+            <div class="field">
+              <label>{{ mutation_type }}</label>
+              <div class="ui fluid multiple search selection dropdown mutated">
+                <input type="hidden" name="{{ mutation_type | lower }}" />
+                <i class="dropdown icon"></i>
+                <div class="default text">Select mutation</div>
+                <div class="menu">
+                    {% for mutation in mutation_list %}
+                    <div
+                      class="item"
+                      data-value="{{ mutation.name }}"
+                      data-text="{{ mutation.label or mutation.name}}">
+                      {{mutation.label or mutation.name}}
+                    </div>
+                    {% endfor %}
                 </div>
-                {% for mutation in mutation_list %}
-                <div
-                  class="item"
-                  data-value="{{ mutation.name }}"
-                  data-text="{{ mutation.label or mutation.name}}">
-                  {{mutation.label or mutation.name}}
-                </div>
-                {% endfor %} {% endfor %}
               </div>
             </div>
-          </div>
+          {% endfor %}
 
           <div class="ui error message"></div>
           <div class="ui button calculate" id="calculate">
@@ -498,25 +495,111 @@
           <div class="ui button basic reset">Reset</div>
         </form>
         <p>
-          Made with 
-          <span class="redheart" style="font-size:100%;">&hearts;</span> 
-          by <a href="https://www.mskcc.org/research-areas/labs/elli-papaemmanuil" target="_blank"> 
+          Made with
+          <span class="redheart" style="font-size:100%;">&hearts;</span>
+          by <a href="https://www.mskcc.org/research-areas/labs/elli-papaemmanuil" target="_blank">
             Papaemmanuil Lab
           </a> @ MSKCC
         </p>
       </div>
 
       <div class="eleven wide column">
-        <h2 id="risk-classification">
-          <div>
-            <span class="grey--text">Patient Risk Classification (NEW Classification): </span>
-            <b id="risk-classification-label" class="ui orange label">{{NEW_classification | upper }}</b>
+
+        <!-- Patient Summary  -->
+        <div>
+
+
+          <h2>
+            <span class="grey--text">Patient Risk Assesment: </span>
+          </h2>
+
+          <div class="ui list">
+
+            {# <div class="item">
+              <div class="content">
+                <div class="header">New Classification</div>
+                <b id="new-risk-classification"></b>
+              </div>
+            </div>
+
+            <div class="item">
+              <div class="content">
+                <div class="header">ELN Classification</div>
+                <b id="eln-risk-classification"></b>
+              </div>
+            </div> #}
+
+
+            {# <div class="item">
+              <div class="content">
+                <div class="header">Snickerdoodle</div>
+                Semantic UI
+              </div>
+            </div> #}
+
           </div>
-          <div>
-            <span class="grey--text">ELN Classification: </span>
-            <b id="eln-classification-label" class="ui orange label">{{eln_classification | upper }}</b>
-          </div>
-        </h2>
+
+          <table class="ui very basic collapsing celled table">
+
+            <tbody>
+              <tr>
+                <td>
+                  <h4 class="ui image header">
+                    <div class="content">
+                      New Proposal Classification
+                      <div class="sub header">
+                    </div>
+                  </div>
+                </h4></td>
+                <td>
+                  <div class="ui label orange">INTERMEDIATE</div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4 class="ui image header">
+                    <div class="content">
+                      ELN Classification
+                      <div class="sub header">
+                    </div>
+                  </div>
+                </h4></td>
+                <td>
+                  <div class="ui label red">ADVERSE</div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4 class="ui image header">
+                    <div class="content">
+                      Gender
+                      <div class="sub header">
+                    </div>
+                  </div>
+                </h4></td>
+                <td>
+                  Female
+                </td>
+              </tr>
+              {# <tr>
+                <td>
+                  <h4 class="ui image header">
+                    <div class="content">
+                      Mark
+                      <div class="sub header">Executive
+                    </div>
+                  </div>
+                </h4></td>
+                <td>
+                  11
+                </td>
+              </tr> #}
+            </tbody>
+          </table>
+
+        </div>
+
+        <!-- Classification Info Tabs-->
         <div class="tab">
           <button class="tablinks active" onclick="openTab(event, 'tab1')">
             Patient Summary
@@ -580,13 +663,29 @@
 
       // Form Validation
       const fields = [
-        { identifier: 'age', min: 0, max: 120, units: 'years', label: 'Age' },
+        {
+          identifier: 'gender',
+          label: 'Gender'
+        },
+        {
+          identifier: 'gender',
+          label: 'Gender'
+        },
+        {
+          identifier: 'age',
+          min: 0,
+          max: 120,
+          units: 'years',
+          label: 'Age',
+          vaidation: true
+        },
         {
           identifier: 'wbc',
           min: 0.2,
           max: 532.7,
           units: '1e-9/l',
           label: 'White Cell Count',
+          vaidation: true
         },
         {
           identifier: 'plt',
@@ -594,6 +693,7 @@
           max: 2000,
           units: '1e-9/l',
           label: 'Platelet Count',
+          vaidation: true
         },
         {
           identifier: 'bm_blasts',
@@ -601,6 +701,7 @@
           max: 100,
           units: '%',
           label: 'Bone Marrow Blasts',
+          vaidation: true
         },
         {
           identifier: 'hb',
@@ -608,10 +709,11 @@
           max: 17.6,
           units: 'g/dl',
           label: 'Hemoglobin',
+          vaidation: true
         },
       ]
 
-      const validationFields = fields.reduce(
+      const validationFields = fields.filter(i => i.validation).reduce(
         (dict, { identifier, age, min, max, units, label }) => {
           dict[identifier] = {
             identifier,
@@ -664,14 +766,14 @@
       setLoading(true)
 
       // Get form data
-      let data = $('.ui.form').form('get values')
-      let mutations = data.mutations.split(',').reduce((muts, mut) => {
-        muts[mut] = 1
-        return muts
-      }, {})
-      data = { ...data, ...mutations }
-      delete data.mutations
-      
+      let data = $('.ui.form').form('get values');
+
+      let mutationTypes = Object.keys({{ mutations | safe }}).map(i => i.toLowerCase())
+      mutationTypes.forEach(mutationType => {
+        data[mutationType].split(',').forEach(mutation => (data[mutation] = 1))
+        delete data[mutationType]
+      })
+
       data = {'patient_input_data': data}
 
       fetch('/eln_classification', {
@@ -685,7 +787,7 @@
           document.getElementById('risk-classification').style.display = 'block'
           document.getElementById('eln-classification-label').innerHTML = eln_classification
         })
-        
+
 
       fetch('/cohort', {
         method: 'post',
@@ -744,10 +846,18 @@
           renderBarPlot(JSON.parse(data['betaZ_4']), '4. Alive in CR --> Death in CR')
           renderBarPlot(JSON.parse(data['betaZ_5']), '5. Alive with Relapse --> Death with Relapse')
 
-          // Display Classification
-          document.getElementById('risk-classification').style.display = 'block'
-          document.getElementById('risk-classification-label').innerHTML =
-            data['NEW_classification']
+          // Display Classification with Color Label
+          const category = data['patient_risk_classification']
+          const labelColors = {
+            "adverse": "red",
+            "intermediate": "orange",
+            "favorable": "yellow"
+          }
+
+          const labelEl = document.querySelector('#new-risk-classification')
+          labelEl.innerHTML = category.toUpperCase()
+          Object.keys(labelColors).forEach(color => (labelEl.classList.remove(color)))
+          labelEl.classList.add('ui', 'label', labelColors[category])
         })
     }
 
