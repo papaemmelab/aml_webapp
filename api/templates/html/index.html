@@ -513,103 +513,84 @@
             <span class="grey--text">Patient Risk Assesment: </span>
           </h2>
 
-          <div class="ui list">
+          <div class="ui grid">
+            <div class="five wide column">
+              <table class="ui very basic collapsing celled table">
 
-            {# <div class="item">
-              <div class="content">
-                <div class="header">New Classification</div>
-                <b id="new-risk-classification"></b>
-              </div>
+                <tbody>
+                  <tr>
+                    <td>
+                      <h4 class="ui image header">
+                        <div class="content">
+                          New Proposal Classification
+                          <div class="sub header">
+                        </div>
+                      </div>
+                    </h4></td>
+                    <td>
+                      <div class="ui label orange">INTERMEDIATE</div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <h4 class="ui image header">
+                        <div class="content">
+                          ELN Classification
+                          <div class="sub header">
+                        </div>
+                      </div>
+                    </h4></td>
+                    <td>
+                      <div class="ui label red">ADVERSE</div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <h4 class="ui image header">
+                        <div class="content">
+                          Age
+                          <div class="sub header">
+                        </div>
+                      </div>
+                    </h4></td>
+                    <td>
+                      62 years-old
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <h4 class="ui image header">
+                        <div class="content">
+                          Bone Marrow Blasts
+                          <div class="sub header">
+                        </div>
+                      </div>
+                    </h4></td>
+                    <td>
+                      25%
+                    </td>
+                  </tr>
+                  {# <tr>
+                    <td>
+                      <h4 class="ui image header">
+                        <div class="content">
+                          Mark
+                          <div class="sub header">Executive
+                        </div>
+                      </div>
+                    </h4></td>
+                    <td>
+                      11
+                    </td>
+                  </tr> #}
+                </tbody>
+              </table>
+            </div>
+            <div class="ten wide column">
+              <div id="cohort_distribution"></div>
             </div>
 
-            <div class="item">
-              <div class="content">
-                <div class="header">ELN Classification</div>
-                <b id="eln-risk-classification"></b>
-              </div>
-            </div> #}
-
-
-            {# <div class="item">
-              <div class="content">
-                <div class="header">Snickerdoodle</div>
-                Semantic UI
-              </div>
-            </div> #}
-
           </div>
-
-          <table class="ui very basic collapsing celled table">
-
-            <tbody>
-              <tr>
-                <td>
-                  <h4 class="ui image header">
-                    <div class="content">
-                      New Proposal Classification
-                      <div class="sub header">
-                    </div>
-                  </div>
-                </h4></td>
-                <td>
-                  <div class="ui label orange">INTERMEDIATE</div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <h4 class="ui image header">
-                    <div class="content">
-                      ELN Classification
-                      <div class="sub header">
-                    </div>
-                  </div>
-                </h4></td>
-                <td>
-                  <div class="ui label red">ADVERSE</div>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <h4 class="ui image header">
-                    <div class="content">
-                      Age
-                      <div class="sub header">
-                    </div>
-                  </div>
-                </h4></td>
-                <td>
-                  62 years-old
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <h4 class="ui image header">
-                    <div class="content">
-                      Bone Marrow Blasts
-                      <div class="sub header">
-                    </div>
-                  </div>
-                </h4></td>
-                <td>
-                  25%
-                </td>
-              </tr>
-              {# <tr>
-                <td>
-                  <h4 class="ui image header">
-                    <div class="content">
-                      Mark
-                      <div class="sub header">Executive
-                    </div>
-                  </div>
-                </h4></td>
-                <td>
-                  11
-                </td>
-              </tr> #}
-            </tbody>
-          </table>
-
         </div>
 
         <!-- Classification Info Tabs-->
@@ -622,9 +603,6 @@
           </button>
           <button class="tablinks" onclick="openTab(event, 'tab3')">
             Forest Plots
-          </button>
-          <button class="tablinks" onclick="openTab(event, 'tab4')">
-            Cohort Plots
           </button>
         </div>
         <div id="tab1" class="tabcontent" style="display: block;">
@@ -656,9 +634,6 @@
             <img src="{{ forest_plot }}" alt= "forest_plots" width=1200 height=700>
           {% endfor %}
         </div>
-        <div id="tab4" class="tabcontent">
-          <div id="cohort_distribution"></div>
-        </div>
       </div>
     </div>
   </body>
@@ -666,6 +641,10 @@
   <script>
 
     $(document).ready(() => {
+      fetch('/cohort')
+        .then((response) => response.json())
+        .then(({ cohort }) => (renderCohortPlot({}, cohort)))
+
       // UI elements initialization
       $('.ui.radio.checkbox').checkbox()
       $('.ui.selection.dropdown').dropdown({ clearable: true })
