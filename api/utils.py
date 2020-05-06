@@ -186,41 +186,53 @@ def eln_2017_classification(df_merge):
     """
 
     df = df_merge.copy(deep=True)
-    df.loc[:, 'eln_2017'] = np.nan
-    df.loc[(df.eln_2017.isnull()) & (df.inv_16 == 1), 'eln_2017'] = 'favorable'
-    df.loc[(df.eln_2017.isnull()) & (df.t_15_17 == 1), 'eln_2017'] = 'favorable'
-    df.loc[(df.eln_2017.isnull()) & (df.t_9_11 == 1), 'eln_2017'] = 'intermediate'
-    df.loc[(df.eln_2017.isnull()) & (df.complex == 1), 'eln_2017'] = 'adverse'
-    df.loc[(df.eln_2017.isnull()) & (df.TP53 == 1), 'eln_2017'] = 'adverse'
-    df.loc[(df.eln_2017.isnull()) & (df.t_6_9 == 1), 'eln_2017'] = 'adverse'
-    if 'MLL_PTD' in df.columns.values:
-        df.loc[(df.eln_2017.isnull()) & (df.MLL_PTD == 1), 'eln_2017'] = 'adverse'
+    df.loc[:, "eln_2017"] = np.nan
+    df.loc[(df.eln_2017.isnull()) & (df.inv_16 == 1), "eln_2017"] = "favorable"
+    df.loc[(df.eln_2017.isnull()) & (df.t_15_17 == 1), "eln_2017"] = "favorable"
+    df.loc[(df.eln_2017.isnull()) & (df.t_9_11 == 1), "eln_2017"] = "intermediate"
+    df.loc[(df.eln_2017.isnull()) & (df.complex == 1), "eln_2017"] = "adverse"
+    df.loc[(df.eln_2017.isnull()) & (df.TP53 == 1), "eln_2017"] = "adverse"
+    df.loc[(df.eln_2017.isnull()) & (df.t_6_9 == 1), "eln_2017"] = "adverse"
+    if "MLL_PTD" in df.columns.values:
+        df.loc[(df.eln_2017.isnull()) & (df.MLL_PTD == 1), "eln_2017"] = "adverse"
     else:
-        df.loc[(df.eln_2017.isnull()) & (df.MLL == 1), 'eln_2017'] = 'adverse'
-    df.loc[(df.eln_2017.isnull()) & (df.t_9_22 == 1), 'eln_2017'] = 'adverse'
-    df.loc[(df.eln_2017.isnull()) & (df.inv_3 == 1), 'eln_2017'] = 'adverse'
-    df.loc[(df.eln_2017.isnull()) & (
-                (df.del_5 == 1) | (df.del_7 == 1) | (df.del_17 == 1)), 'eln_2017'] = 'adverse'
-    df.loc[(df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 1), 'eln_2017'] = 'adverse'  #yanis change for my dataset FLT3_ITD to new ITD
+        df.loc[(df.eln_2017.isnull()) & (df.MLL == 1), "eln_2017"] = "adverse"
+    df.loc[(df.eln_2017.isnull()) & (df.t_9_22 == 1), "eln_2017"] = "adverse"
+    df.loc[(df.eln_2017.isnull()) & (df.inv_3 == 1), "eln_2017"] = "adverse"
+    df.loc[
+        (df.eln_2017.isnull()) & ((df.del_5 == 1) | (df.del_7 == 1) | (df.del_17 == 1)),
+        "eln_2017",
+    ] = "adverse"
+    df.loc[
+        (df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 1), "eln_2017"
+    ] = "adverse"  # yanis change for my dataset FLT3_ITD to new ITD
 
-    df.loc[(df.eln_2017.isnull()) & (df.t_8_21 == 1), 'eln_2017'] = 'favorable'
-    #df.loc[(df.eln_2017.isnull()) & (df.inv_16 == 1), 'eln_2017'] = 'favorable'
-    df.loc[(df.eln_2017.isnull()) & (df.CEBPA_bi == 1), 'eln_2017'] = 'favorable'
-    df.loc[(df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 0), 'eln_2017'] = 'favorable' #yanis change for my dataset FLT3_ITD to new ITD
+    df.loc[(df.eln_2017.isnull()) & (df.t_8_21 == 1), "eln_2017"] = "favorable"
+    # df.loc[(df.eln_2017.isnull()) & (df.inv_16 == 1), 'eln_2017'] = 'favorable'
+    df.loc[(df.eln_2017.isnull()) & (df.CEBPA_bi == 1), "eln_2017"] = "favorable"
+    df.loc[
+        (df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 0), "eln_2017"
+    ] = "favorable"  # yanis change for my dataset FLT3_ITD to new ITD
 
     # As we distinguish between hotspot mutations,  several columns may encode
     # for a gene mutation
 
-    for col in [c for c in df.columns if c.startswith('RUNX1')]:
-        df.loc[(df.eln_2017.isnull()) & (df[col] == 1), 'eln_2017'] = 'adverse'
-    for col in [c for c in df.columns if c.startswith('ASXL1')]:
-        df.loc[(df.eln_2017.isnull()) & (df[col] == 1), 'eln_2017'] = 'adverse'
+    for col in [c for c in df.columns if c.startswith("RUNX1")]:
+        df.loc[(df.eln_2017.isnull()) & (df[col] == 1), "eln_2017"] = "adverse"
+    for col in [c for c in df.columns if c.startswith("ASXL1")]:
+        df.loc[(df.eln_2017.isnull()) & (df[col] == 1), "eln_2017"] = "adverse"
 
-    for col in [x for x in df.columns if (x.startswith('minus') or x.startswith('del'))]:
-        df.loc[(df.eln_2017.isnull()) & (df[col] == 1), 'eln_2017'] = 'adverse'
+    for col in [
+        x for x in df.columns if (x.startswith("minus") or x.startswith("del"))
+    ]:
+        df.loc[(df.eln_2017.isnull()) & (df[col] == 1), "eln_2017"] = "adverse"
 
-    df.loc[(df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 0), 'eln_2017'] = 'intermediate'   #yanis change for my dataset FLT3_ITD to new ITD
-    df.loc[(df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 1), 'eln_2017'] = 'intermediate'
-    df.loc[df.eln_2017.isnull(), 'eln_2017'] = 'intermediate'
+    df.loc[
+        (df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 0), "eln_2017"
+    ] = "intermediate"  # yanis change for my dataset FLT3_ITD to new ITD
+    df.loc[
+        (df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 1), "eln_2017"
+    ] = "intermediate"
+    df.loc[df.eln_2017.isnull(), "eln_2017"] = "intermediate"
 
     return df.eln_2017

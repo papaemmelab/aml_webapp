@@ -15,14 +15,19 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from .utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification # pylint: disable=no-name-in-module, import-error
+from .utils import (
+    MUTATION_DICT,
+    MUTATION_LIST,
+    PSTATE_MAP,
+    eln_2017_classification,
+)  # pylint: disable=no-name-in-module, import-error
 
 from flask_s3 import FlaskS3
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
 
-APP.config['FLASKS3_BUCKET_NAME'] = 'aml-app'
+APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
 s3.init_app(APP)
 
@@ -40,8 +45,6 @@ PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
 COMP_CACHE_DIR = join(DATA_DIR, "comp")
 
-TRANSITION_PNG = "https://aml-app.s3.amazonaws.com/static/transition.png"
-FOREST_PLOTS = [f"https://aml-app.s3.amazonaws.com/static/forest_plot_{i}.png" for i in range(1, 6)]
 
 MOCK_DATA = {
     "age": "80",
@@ -53,6 +56,7 @@ MOCK_DATA = {
 }
 
 MOCK_RESPONSE = True
+
 
 def predict_outcome(data=None):
     """Run model in lamdba."""
@@ -94,7 +98,7 @@ def predict_outcome(data=None):
 
     # Rename States for all dataframes
     rename_states = lambda df: json.loads(
-        df.rename(PSTATE_MAP, axis='columns').to_json(orient="records")
+        df.rename(PSTATE_MAP, axis="columns").to_json(orient="records")
     )
 
     ptA_diagnosis = rename_states(ptA_diagnosis)
@@ -113,7 +117,7 @@ def predict_outcome(data=None):
     if components[0] == "no_events":
         summary_title = "This patient with no component"
     else:
-        summary_title = "This patient with components: " + ', '.join(components)
+        summary_title = "This patient with components: " + ", ".join(components)
 
     return {
         "NEW_classification": NEW_classification,
@@ -121,9 +125,9 @@ def predict_outcome(data=None):
         "average_NEW_ptA_CR": average_NEW_ptA_CR,
         "ptA_diagnosis": ptA_diagnosis,
         "ptA_CR": ptA_CR,
-        "summary_title" : summary_title,
+        "summary_title": summary_title,
         "betaZ": betaZ,
-        "components": components
+        "components": components,
     }
 
 
@@ -140,12 +144,12 @@ def predict():
 @APP.route("/cohort", methods=["GET"])
 def cohort():
     """
-    Returns cohort clinical variables' values.
+    Return cohort clinical variables' values.
 
     ie: white cell count, platelet count, bone marrow blasts, hemoglobin, age.
     """
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
-    cohort_df = pd.read_csv(cohort_tsv, sep='\t')
+    cohort_df = pd.read_csv(cohort_tsv, sep="\t")
     cohort = json.loads(cohort_df.to_json(orient="records"))
     return {"cohort": cohort}
 
@@ -157,25 +161,20 @@ def eln_classification():
     else:
         input_data = json.loads(request.data)
 
-    column_names = [i['name'] for i in MUTATION_LIST]
-    df = pd.DataFrame(columns = column_names + ['eln_2017'])
-    df = df.append(pd.Series(name='patient'))
+    column_names = [i["name"] for i in MUTATION_LIST]
+    df = pd.DataFrame(columns=column_names + ["eln_2017"])
+    df = df.append(pd.Series(name="patient"))
 
     for mutation, value in input_data.items():
-        df.loc['patient', mutation] = value
+        df.loc["patient", mutation] = value
 
-    return { "eln_classification": eln_2017_classification(df)[0] }
+    return {"eln_classification": eln_2017_classification(df)[0]}
 
 
 @APP.route("/", methods=["GET"])
 def index():
     """Serve the main html."""
-    return render_template(
-        "html/index.html",
-        mutations=MUTATION_DICT,
-        transition_png=TRANSITION_PNG,
-        forest_plots=FOREST_PLOTS
-    )
+    return render_template("index.html")
 
 
 if __name__ == "__main__":
