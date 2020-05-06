@@ -15,6 +15,19 @@ const kernelEpanechnikov = (k) => {
   return (v) => (Math.abs((v /= k)) <= 1 ? (0.75 * (1 - v * v)) / k : 0)
 }
 
+function closest_density(num, arr) {
+  var curr = arr[0][1]
+  var diff = Math.abs(num - arr[0][0])
+  for (var val = 0; val < arr.length; val++) {
+    var newdiff = Math.abs(num - arr[val][0])
+    if (newdiff < diff) {
+      diff = newdiff
+      curr = arr[val][1]
+    }
+  }
+  return curr
+}
+
 const renderCohortPlot = (pt, data) => {
   // remove previous plots if calculate >1 times
   d3.selectAll('#cohort_distribution svg').remove()
@@ -116,6 +129,9 @@ const renderCohortPlot = (pt, data) => {
       y[dimension].ticks(50)
     )
     const density = kde(vals)
+    const q1den = closest_density(q1, density)
+    const medianden = closest_density(median, density)
+    const q3den = closest_density(q3, density)
     const maxNum = d3.max(density.map((a) => a[1]))
 
     vx[dimension] = d3
@@ -126,8 +142,11 @@ const renderCohortPlot = (pt, data) => {
     return {
       attr: dimension,
       q1,
+      q1den,
       median,
+      medianden,
       q3,
+      q3den,
       min,
       max,
       density,
@@ -176,32 +195,74 @@ const renderCohortPlot = (pt, data) => {
   //   .attr("stroke", MEDIAN_COLOR)
   //   .attr("stroke-width",2.5)
 
-  // Rectangle for the quartiles
+  // Show the q1
   svg
-    .selectAll('boxes')
+    .selectAll('q1Lines')
     .data(ys)
     .enter()
-    .append('rect')
-    .attr('x', (d) => x(d.attr) - BOX_WIDTH / 2)
-    .attr('y', (d) => y[d.attr](d.q3))
-    .attr('height', (d) => y[d.attr](d.median) - y[d.attr](d.q3))
-    .attr('width', BOX_WIDTH + 5)
+    .append('line')
+    .attr('transform', (d) => `translate(${x(d.attr) - BOX_WIDTH / 2} ,0)`) // Translation on the right to be at the group position
+    .attr('x1', (d) => vx[d.attr](-d.q1den))
+    .attr('x2', (d) => vx[d.attr](d.q1den))
+    .attr('y1', (d) => y[d.attr](d.q1))
+    .attr('y2', (d) => y[d.attr](d.q1))
     .attr('stroke', 'black')
     .attr('stroke-dasharray', 4)
-    .style('fill', 'white')
 
+  // Show median
   svg
-    .selectAll('boxes')
+    .selectAll('medianLines')
     .data(ys)
     .enter()
-    .append('rect')
-    .attr('x', (d) => x(d.attr) - BOX_WIDTH / 2)
-    .attr('y', (d) => y[d.attr](d.median))
-    .attr('height', (d) => y[d.attr](d.q1) - y[d.attr](d.median))
-    .attr('width', BOX_WIDTH + 5)
+    .append('line')
+    .attr('transform', (d) => `translate(${x(d.attr) - BOX_WIDTH / 2} ,0)`) // Translation on the right to be at the group position
+    .attr('x1', (d) => vx[d.attr](-d.medianden))
+    .attr('x2', (d) => vx[d.attr](d.medianden))
+    .attr('y1', (d) => y[d.attr](d.median))
+    .attr('y2', (d) => y[d.attr](d.median))
     .attr('stroke', 'black')
-    .style('fill', 'white')
+  // .attr('stroke-dasharray', 4)
+
+  // Show the q3
+  svg
+    .selectAll('q3Lines')
+    .data(ys)
+    .enter()
+    .append('line')
+    .attr('transform', (d) => `translate(${x(d.attr) - BOX_WIDTH / 2} ,0)`) // Translation on the right to be at the group position
+    .attr('x1', (d) => vx[d.attr](-d.q3den))
+    .attr('x2', (d) => vx[d.attr](d.q3den))
+    .attr('y1', (d) => y[d.attr](d.q3))
+    .attr('y2', (d) => y[d.attr](d.q3))
+    .attr('stroke', 'black')
     .attr('stroke-dasharray', 4)
+
+  // // Rectangle for the quartiles
+  // svg
+  //   .selectAll('boxes')
+  //   .data(ys)
+  //   .enter()
+  //   .append('rect')
+  //   .attr('x', (d) => x(d.attr) - BOX_WIDTH / 2)
+  //   .attr('y', (d) => y[d.attr](d.q3))
+  //   .attr('height', (d) => y[d.attr](d.median) - y[d.attr](d.q3))
+  //   .attr('width', BOX_WIDTH + 5)
+  //   .attr('stroke', 'black')
+  //   .attr('stroke-dasharray', 4)
+  //   .style('fill', 'white')
+
+  // svg
+  //   .selectAll('boxes')
+  //   .data(ys)
+  //   .enter()
+  //   .append('rect')
+  //   .attr('x', (d) => x(d.attr) - BOX_WIDTH / 2)
+  //   .attr('y', (d) => y[d.attr](d.median))
+  //   .attr('height', (d) => y[d.attr](d.q1) - y[d.attr](d.median))
+  //   .attr('width', BOX_WIDTH + 5)
+  //   .attr('stroke', 'black')
+  //   .style('fill', 'white')
+  //   .attr('stroke-dasharray', 4)
 
   // Violin
   const violinPath = d3
