@@ -1,11 +1,6 @@
 const path = require('path')
 
 module.exports = {
-  assetsDir: '../static',
-  publicPath: undefined,
+  assetsDir: process.env.NODE_ENV === 'production' ? '../static' : '',
   outputDir: path.resolve(__dirname, '../api/templates'),
-  runtimeCompiler: undefined,
-  productionSourceMap: undefined,
-  parallel: undefined,
-  css: undefined,
 }

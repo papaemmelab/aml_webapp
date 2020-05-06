@@ -1,5 +1,4 @@
 """API Utils."""
-from itertools import groupby
 import numpy as np
 
 PSTATE_MAP = {
@@ -167,9 +166,6 @@ MUTATION_LIST = [
     {"type": "Fusions", "name": "inv_3", "label": "inv(3)"},
     {"type": "Fusions", "name": "inv_16", "label": "inv(16)"},
 ]
-
-# Group Mutations by Type
-MUTATION_DICT = {k: list(v) for k, v in groupby(MUTATION_LIST, key=lambda x: x["type"])}
 
 
 def eln_2017_classification(df_merge):

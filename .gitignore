@@ -133,3 +133,7 @@ dmypy.json
 .vscode
 .env
 model/Output_patient/*
+
+# vue build
+api/templates
+api/static

@@ -43,26 +43,21 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
 
   // List of groups = header of the csv files
   const statesMap = {
-    'Diagnosis': [
+    Diagnosis: [
       'Alive',
       'Alive in CR',
       'Alive in Relapse',
       'Death in CR',
       'Death in Relapse',
-      'Death without CR'
+      'Death without CR',
     ],
-    'CR': [
-      'Alive in CR',
-      'Alive in Relapse',
-      'Death in CR',
-      'Death in Relapse'
-    ]
+    CR: ['Alive in CR', 'Alive in Relapse', 'Death in CR', 'Death in Relapse'],
   }
 
   let states = statesMap[xlabel]
 
   const colorMap = {
-    'Alive': '#dae5af',
+    Alive: '#dae5af',
     'Alive in CR': '#FDD49E',
     'Alive in Relapse': '#FDBB84',
     'Death in CR': '#FC8D59',
@@ -71,7 +66,10 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
   }
 
   // Add X axis
-  const curvesX = d3.scaleLinear().domain([0, 5]).range([0, width])
+  const curvesX = d3
+    .scaleLinear()
+    .domain([0, 5])
+    .range([0, width])
 
   curvesSvg
     .append('g')
@@ -79,7 +77,10 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
     .call(d3.axisBottom(curvesX).ticks(5))
 
   // Add Y axis
-  const curvesY = d3.scaleLinear().domain([0, 1]).range([height, 0])
+  const curvesY = d3
+    .scaleLinear()
+    .domain([0, 1])
+    .range([height, 0])
 
   curvesSvg.append('g').call(d3.axisLeft(curvesY))
 
@@ -125,26 +126,30 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
 
   // Add line between alive and death
   // define the line
-  var valueline = d3.line()
+  var valueline = d3
+    .line()
     .x((d) => curvesX(d.data.time))
     .y((d) => curvesY(d[0]))
     .curve(d3.curveBasis)
 
   // add the line
-  curvesSvg.append("path")
+  curvesSvg
+    .append('path')
     .data([stackedData[3]])
-    .attr("class", "line")
-    .attr("d", valueline)
-    .attr("fill", "none")
-    .attr("stroke", "black")
-    .attr("stroke-width", 2.5)
+    .attr('class', 'line')
+    .attr('d', valueline)
+    .attr('fill', 'none')
+    .attr('stroke', 'black')
+    .attr('stroke-width', 2.5)
 
   const barsX = d3.scaleLinear().range([0, width])
-  const barsY = d3.scaleBand().range([height, 0]).padding(10)
+  const barsY = d3
+    .scaleBand()
+    .range([height, 0])
+    .padding(10)
 
   barsY.domain(states)
   barsX.domain([0, 100])
-
 
   const createBarPlot = () => {
     barsSvg
@@ -177,12 +182,11 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
     // Add title
     barsSvg
       .append('g')
-      .attr("class", "bar-title")
-      .append("text")
-      .attr("x", width / 2)
-      .attr("y", 0)
-      .attr("text-anchor", "middle")
-
+      .attr('class', 'bar-title')
+      .append('text')
+      .attr('x', width / 2)
+      .attr('y', 0)
+      .attr('text-anchor', 'middle')
 
     // Initialize in 1st timepoint
     updateBarPlots(1)
@@ -193,10 +197,10 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
       // depends on where user clicks, number of states can be different
       let states = statesMap[plot.xlabel]
       barsY.domain(states)
-  
+
       // d is a time point; given the time point,
       let stateValues = plot.data.filter((row) => row.time >= d)[0]
-      if (plot.xlabel == 'CR'){
+      if (plot.xlabel == 'CR') {
         delete stateValues['Alive']
         delete stateValues['Death without CR']
       }
@@ -221,8 +225,9 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
         .attr('x', (d) => barsX(d.value) + 10)
         .text((d) => `${d.value}% `)
 
-      d3.select(`${plot.selector} .bar-title text`)
-        .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
+      d3.select(`${plot.selector} .bar-title text`).text(
+        `At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`
+      )
     })
   }
 
@@ -231,7 +236,12 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
 
   barsSvg
     .append('g')
-    .call(d3.axisLeft(barsY).tickSize(0).tickPadding(5))
+    .call(
+      d3
+        .axisLeft(barsY)
+        .tickSize(0)
+        .tickPadding(5)
+    )
     .selectAll('text')
     .style('text-anchor', 'end')
 
@@ -268,7 +278,7 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
     .text((d) => d)
 
   // Dispatch
-  curvesSvg.on('click', function () {
+  curvesSvg.on('click', function() {
     const mouse = d3.mouse(this)
     dispatch.call('timechanged', this, curvesX.invert(mouse[0]))
   })
@@ -296,7 +306,7 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
   // Area Opacity on hover
   curvesSvg
     .selectAll('.layer')
-    .on('mouseenter', function (_, i) {
+    .on('mouseenter', function(_, i) {
       // Show Areas Opacity
       curvesSvg
         .selectAll('.layer')
@@ -313,7 +323,7 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
       // Show vertical lines
       d3.selectAll('.vertical-line').style('opacity', '1')
     })
-    .on('mousemove', function (d) {
+    .on('mousemove', function(d) {
       const mouseX = d3.mouse(this)[0]
       const invertedX = curvesX.invert(mouseX)
 
@@ -324,7 +334,7 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
         `M${mouseX + offset},${height} ${mouseX + offset},0`
       )
     })
-    .on('mouseout', function (_, i) {
+    .on('mouseout', function(_, i) {
       // Show Areas Normal Opacity
       curvesSvg
         .selectAll('.layer')
@@ -332,7 +342,9 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
         .duration(150)
         .attr('opacity', '1')
 
-      d3.select(this).classed('hover', false).attr('stroke-width', '0px')
+      d3.select(this)
+        .classed('hover', false)
+        .attr('stroke-width', '0px')
     })
 
   // Set title Text

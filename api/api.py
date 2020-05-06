@@ -16,7 +16,6 @@ from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
 from .utils import (
-    MUTATION_DICT,
     MUTATION_LIST,
     PSTATE_MAP,
     eln_2017_classification,
