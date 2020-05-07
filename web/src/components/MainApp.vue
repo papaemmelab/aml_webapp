@@ -1,369 +1,14 @@
 <template>
-  <div class="ui grid centered">
-    <div class="three wide column sidebar">
-      <h1 class="ui header">AML Risk Calculator</h1>
-
-      <div class="ui hidden divider"></div>
-      <div class="ui ordered vertical steps">
-        <a class="step">
-          <div class="content">
-            <div class="title">Enter Clinical Variables</div>
-            <!-- <div class="description">Description</div> -->
-          </div>
-        </a>
-        <a class="step">
-          <div class="content">
-            <div class="title">Enter Genomic Mutations</div>
-            <!-- <div class="description">Description</div> -->
-          </div>
-        </a>
-        <a class="active step">
-          <div class="content">
-            <div class="title">Compute Outcome</div>
-            <!-- <div class="description">Description</div> -->
-          </div>
-        </a>
-      </div>
-
-      <form class="ui form segment">
-        <h4 class="ui dividing header">Clinical Information</h4>
-
-        <div class="field">
-          <label>Gender:</label>
-          <div class="inline fields">
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="gender"
-                  value="male"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label><i class="mars icon"></i>Male</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="gender"
-                  value="female"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label><i class="venus icon"></i>Female</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="gender"
-                  value="NA"
-                  checked=""
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label><i class="genderless icon"></i>Unknown</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Age at Diagnosis:</label>
-          <div class="inline fields">
-            <div class="eight wide field">
-              <input type="number" name="age" placeholder="Enter Age" />
-            </div>
-            <div class="eight wide field">
-              <span><i>years</i> [0-120]</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>AML Type:</label>
-          <div class="inline fields">
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="secondary"
-                  value="1"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>Primary</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="secondary"
-                  value="2"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>Secondary</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="secondary"
-                  value="3"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>Other</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="secondary"
-                  value="NA"
-                  checked=""
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>N/A</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
-          <div class="inline fields">
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="ahd"
-                  value="1"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>Yes</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="ahd"
-                  value="0"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>No</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="ahd"
-                  value="NA"
-                  checked=""
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>Unknown</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>White Cell Count:</label>
-          <div class="inline fields">
-            <div class="eight wide field">
-              <input
-                type="number"
-                name="wbc"
-                step="0.1"
-                placeholder="Enter Value"
-              />
-            </div>
-            <div class="eight wide field">
-              <span><i>1e-9/l</i> [0.2-532.7]</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Platelet Count:</label>
-          <div class="inline fields">
-            <div class="eight wide field">
-              <input
-                type="number"
-                name="plt"
-                step="0.1"
-                placeholder="Enter Value"
-              />
-            </div>
-            <div class="eight wide field">
-              <span><i>1e-9/l</i> [2-2000]</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Bone Marrow Blasts</label>
-          <div class="inline fields">
-            <div class="eight wide field">
-              <input
-                type="number"
-                name="bm_blasts"
-                step="0.1"
-                placeholder="Enter Value"
-              />
-            </div>
-            <div class="eight wide field">
-              <span><i>%</i> [0-100]</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Hemoglobin</label>
-          <div class="inline fields">
-            <div class="eight wide field">
-              <input
-                type="number"
-                name="hb"
-                step="0.1"
-                placeholder="Enter Value"
-              />
-            </div>
-            <div class="eight wide field">
-              <span><i>g/dl</i> [2.5-17.6]</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Performance (ECOG):</label>
-          <div class="inline fields">
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="perf_status"
-                  value="0"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>0</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="perf_status"
-                  value="1"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>1</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="perf_status"
-                  value="2"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>2</label>
-              </div>
-            </div>
-
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="perf_status"
-                  value="3"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>3</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="perf_status"
-                  value="4"
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>4</label>
-              </div>
-            </div>
-            <div class="field">
-              <div class="ui radio checkbox">
-                <input
-                  type="radio"
-                  name="perf_status"
-                  value="NA"
-                  ran
-                  checked=""
-                  tabindex="0"
-                  class="hidden"
-                />
-                <label>N/A</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <h4 class="ui dividing header">
-          Known Driver Mutations
-        </h4>
-
-        <div
-          v-for="mutationType in Object.keys(mutations)"
-          :key="mutationType"
-          class="field"
-        >
-          <label>{{ mutationType }}</label>
-          <div class="ui fluid multiple search selection dropdown mutated">
-            <input type="hidden" :name="mutationType.toLowerCase()" />
-            <i class="dropdown icon"></i>
-            <div class="default text">Select mutation</div>
-            <div class="menu">
-              <div
-                v-for="mutation in mutations[mutationType]"
-                :key="mutation.label"
-                :data-value="mutation.name"
-                :data-text="mutation.label || mutation.name"
-                class="item"
-              >
-                {{ mutation.label || mutation.name }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ui error message"></div>
-        <div class="ui button calculate" id="calculate">
-          Calculate Patient Outcome
-        </div>
-        <div class="ui button basic reset">Reset</div>
-      </form>
+  <sui-sidebar-pushable>
+    <!-- @click="showSidebar = !showSidebar" -->
+    <sui-menu
+      is="sui-sidebar"
+      :visible="showSidebar"
+      animation="push"
+      width="wide"
+      vertical
+    >
+      <patient-input />
       <p>
         Made with
         <span class="redheart" style="font-size:100%;">&hearts;</span>
@@ -376,166 +21,25 @@
         </a>
         @ MSKCC
       </p>
-    </div>
+    </sui-menu>
 
-    <div class="eleven wide column">
-      <!-- Patient Summary  -->
-      <div>
-        <h2>
-          <span class="grey--text">Patient Risk Assesment: </span>
-        </h2>
-
-        <div class="ui grid">
-          <div class="five wide column">
-            <table class="ui very basic collapsing celled table">
-              <tbody>
-                <tr>
-                  <td>
-                    <h4 class="ui image header">
-                      <div class="content">
-                        New Proposal Classification
-                        <div class="sub header"></div>
-                      </div>
-                    </h4>
-                  </td>
-                  <td>
-                    <div class="ui label orange">INTERMEDIATE</div>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <h4 class="ui image header">
-                      <div class="content">
-                        ELN Classification
-                        <div class="sub header"></div>
-                      </div>
-                    </h4>
-                  </td>
-                  <td>
-                    <div class="ui label red">ADVERSE</div>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <h4 class="ui image header">
-                      <div class="content">
-                        Age
-                        <div class="sub header"></div>
-                      </div>
-                    </h4>
-                  </td>
-                  <td>
-                    62 years-old
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <h4 class="ui image header">
-                      <div class="content">
-                        Bone Marrow Blasts
-                        <div class="sub header"></div>
-                      </div>
-                    </h4>
-                  </td>
-                  <td>
-                    25%
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="ten wide column">
-            <div id="cohort_distribution"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Classification Info Tabs-->
-      <div class="tab">
-        <button class="tablinks active" onclick="openTab(event, 'tab1')">
-          Patient Summary
-        </button>
-        <button class="tablinks" onclick="openTab(event, 'tab2')">
-          Contributing Factors
-        </button>
-        <button class="tablinks" onclick="openTab(event, 'tab3')">
-          Forest Plots
-        </button>
-      </div>
-      <div id="tab1" class="tabcontent" style="display: block;">
-        <div class="ui big text loader">
-          Loading Patient Model
-          <br />
-          Research Only...
-        </div>
-        <div id="patient-diagnosis-chart">
-          <h2 class="title"></h2>
-        </div>
-        <div id="patient-CR-chart">
-          <h2 class="title"></h2>
-        </div>
-        <hr style="width:100%;text-align:left;margin-left:0" />
-        <div id="average-diagnosis-chart">
-          <h2 class="title"></h2>
-        </div>
-        <div id="average-CR-chart">
-          <h2 class="title"></h2>
-        </div>
-      </div>
-      <div id="tab2" class="tabcontent">
-        <p style="text-align:center;">
-          <img
-            src="https://aml-app.s3.amazonaws.com/static/transition.png"
-            alt="transition"
-            width="300"
-            height="200"
-          />
-        </p>
-        <div id="betaZ"></div>
-      </div>
-      <div id="tab3" class="tabcontent">
-        <img
-          src="https://aml-app.s3.amazonaws.com/static/forest_plot_1.png"
-          alt="forest_plots"
-          width="1200"
-          height="700"
-        />
-        <img
-          src="https://aml-app.s3.amazonaws.com/static/forest_plot_2.png"
-          alt="forest_plots"
-          width="1200"
-          height="700"
-        />
-        <img
-          src="https://aml-app.s3.amazonaws.com/static/forest_plot_3.png"
-          alt="forest_plots"
-          width="1200"
-          height="700"
-        />
-        <img
-          src="https://aml-app.s3.amazonaws.com/static/forest_plot_4.png"
-          alt="forest_plots"
-          width="1200"
-          height="700"
-        />
-        <img
-          src="https://aml-app.s3.amazonaws.com/static/forest_plot_5.png"
-          alt="forest_plots"
-          width="1200"
-          height="700"
-        />
-      </div>
-    </div>
-  </div>
+    <sui-sidebar-pusher>
+      <patient-outcome />
+    </sui-sidebar-pusher>
+  </sui-sidebar-pushable>
 </template>
 
 <script>
-import mutations from '@/utils/mutations'
+import PatientInput from '@/components/PatientInput'
+import PatientOutcome from '@/components/PatientOutcome'
+
+import {
+  fetchCohort,
+  // elnClassify,
+  // newClassify
+} from '@/utils/api'
 
 // $(document).ready(() => {
-//   fetch('/cohort')
-//     .then((response) => response.json())
-//     .then(({ cohort }) => renderCohortPlot({}, cohort))
 
 //   // UI elements initialization
 //   $('.ui.radio.checkbox').checkbox()
@@ -760,11 +264,19 @@ import mutations from '@/utils/mutations'
 // }
 
 export default {
-  name: 'Home',
+  name: 'MainApp',
+  components: {
+    PatientInput,
+    PatientOutcome,
+  },
   data() {
     return {
-      mutations,
+      showSidebar: true,
     }
+  },
+  mounted() {
+    fetchCohort().then(() => console.log('it works!'))
+    // .then(({ cohort }) => renderCohortPlot({}, cohort))
   },
 }
 </script>

@@ -1,8 +1,14 @@
 # AML Risk Prediction Web App
 
-## Run API in development
+## Run API in Development
 
-    ./run_api
+    ./run_api      # start app development server on port 5000
+
+## Web App Vue Development
+
+    cd web
+    yarn install   # install node dependencies
+    yarn serve     # start web development server on port 8080
 
 ## Lambda Config
 

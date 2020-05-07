@@ -1,9 +1,11 @@
-import Vue from "vue";
-import App from "./App.vue";
-import "./registerServiceWorker";
+import Vue from 'vue'
+import App from './App.vue'
+import './registerServiceWorker'
+import SuiVue from 'semantic-ui-vue'
 
-Vue.config.productionTip = false;
+Vue.config.productionTip = false
+Vue.use(SuiVue)
 
 new Vue({
-  render: h => h(App)
-}).$mount("#app");
+  render: (h) => h(App),
+}).$mount('#app')

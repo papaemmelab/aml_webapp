@@ -137,3 +137,6 @@ model/Output_patient/*
 # vue build
 api/templates
 api/static
+
+# dependencies
+node_modules

@@ -9,6 +9,7 @@ from random import choice
 
 import boto3
 import flask
+from flask_cors import CORS, cross_origin
 import matplotlib.pyplot as plt
 import pandas as pd
 from dotenv import load_dotenv
@@ -25,6 +26,9 @@ from flask_s3 import FlaskS3
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
+APP.config["SECRET_KEY"] = os.environ["FLASK_SECRET_KEY"]
+APP.config["CORS_HEADERS"] = "Content-Type"
+CORS(APP, resources={r"/api/v1*": {"origins": "*"}})
 
 APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
@@ -43,7 +47,6 @@ MOCK_DIR = join(DATA_DIR, "mock_response")
 PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
 COMP_CACHE_DIR = join(DATA_DIR, "comp")
-
 
 MOCK_DATA = {
     "age": "80",
@@ -130,7 +133,7 @@ def predict_outcome(data=None):
     }
 
 
-@APP.route("/predict", methods=["POST"])
+@APP.route("/api/v1/predict", methods=["POST"])
 def predict():
     """Run computation on patient data submission."""
     if MOCK_RESPONSE:
@@ -140,7 +143,7 @@ def predict():
     return predict_outcome(data={"patient_input_data": input_data})
 
 
-@APP.route("/cohort", methods=["GET"])
+@APP.route("/api/v1/cohort", methods=["GET"])
 def cohort():
     """
     Return cohort clinical variables' values.
@@ -153,7 +156,7 @@ def cohort():
     return {"cohort": cohort}
 
 
-@APP.route("/eln_classification", methods=["POST"])
+@APP.route("/api/v1/eln_classification", methods=["POST"])
 def eln_classification():
     if MOCK_RESPONSE:
         input_data = MOCK_DATA
