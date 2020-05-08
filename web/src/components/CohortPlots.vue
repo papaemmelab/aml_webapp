@@ -1,0 +1,232 @@
+<template>
+  <div id="cohort_distribution"></div>
+</template>
+
+<script>
+import { fetchCohort } from '@/utils/api'
+
+export default {
+  name: 'CohortPlots',
+  props: {
+    patientData: {
+      type: Object,
+      default: () => ({}),
+    },
+  },
+  mounted() {
+    fetchCohort().then(({ cohort }) => {
+      this.cohortData = cohort
+      this.renderCohortPlot()
+    })
+  },
+  watch: {
+    patientData() {
+      this.plotPatientData()
+    },
+  },
+  data() {
+    return {
+      svg: null,
+      cohortData: null,
+      attrs: {
+        bm_blasts: 'Bone Marrow Blasts',
+        wbc: 'White Cell Count',
+        hb: 'Hemoglobin',
+        plt: 'Platelet Count',
+        age: 'Age',
+      },
+    }
+  },
+  methods: {
+    // 2 functions needed for kernel density estimate
+    kernelDensityEstimator(kernel, X) {
+      return (V) => X.map((x) => [x, this.$d3.mean(V, (v) => kernel(x - v))])
+    },
+
+    kernelEpanechnikov(k) {
+      return (v) => (Math.abs((v /= k)) <= 1 ? (0.75 * (1 - v * v)) / k : 0)
+    },
+
+    renderCohortPlot() {
+      const boxWidth = 70
+      const violinColor = '#A0A0A066'
+
+      // remove previous plots if calculate >1 times
+      this.$d3.selectAll('#cohort_distribution svg').remove()
+
+      // set the dimensions and margins of the graph
+      const margin = { top: 30, right: 10, bottom: 10, left: 20 }
+      const width = 800 - margin.left - margin.right
+      const height = 200 - margin.top - margin.bottom
+
+      // append the svg object to the body of the page
+      this.svg = this.$d3
+        .select('#cohort_distribution')
+        .append('svg')
+        .attr('width', width + margin.left + margin.right)
+        .attr('height', height + margin.top + margin.bottom)
+        .append('g')
+        .attr('transform', `translate(${margin.left},${margin.top})`)
+
+      const data = this.cohortData
+
+      data.forEach((d) => {
+        d.bm_blasts = +d.bm_blasts
+        d.wbc = +d.wbc
+        d.hb = +d.hb
+        d.plt = +d.plt
+        d.age = +d.age
+      })
+
+      // Extract the list of dimensions we want to keep in the plot
+      const dimensions = this.$d3
+        .keys(data[0])
+        .filter((d) => Object.keys(this.attrs).includes(d))
+
+      // For each dimension build a linear scale and store all in y object
+      const y = {}
+      const vx = {}
+      const ys = dimensions.map((dimension) => {
+        const vals = data.map((d) => d[dimension]).sort(this.$d3.ascending)
+
+        const q1 = this.$d3.quantile(vals, 0.25)
+        const median = this.$d3.quantile(vals, 0.5)
+        const q3 = this.$d3.quantile(vals, 0.75)
+        const iq = q3 - q1
+        const min = q1 - 1.5 * iq > 0 ? q1 - 1.5 * iq : 0
+        const max = q3 + 1.5 * iq
+
+        y[dimension] = this.$d3
+          .scaleLinear()
+          .domain([min, max])
+          .range([height, 0])
+
+        // Features of density estimate
+        const kde = this.kernelDensityEstimator(
+          this.kernelEpanechnikov((max - min) / 20),
+          y[dimension].ticks(50)
+        )
+        const density = kde(vals)
+        const maxNum = this.$d3.max(density.map((a) => a[1]))
+
+        vx[dimension] = this.$d3
+          .scaleLinear()
+          .range([0, boxWidth])
+          .domain([-maxNum, maxNum])
+
+        return {
+          attr: dimension,
+          q1,
+          median,
+          q3,
+          min,
+          max,
+          density,
+        }
+      })
+
+      // Build the X scale -> it find the best position for each Y axis
+      const x = this.$d3
+        .scalePoint()
+        .range([0, width])
+        .padding(0.5)
+        .domain(dimensions)
+
+      // Rectangle for the quartiles
+      this.svg
+        .selectAll('boxes')
+        .data(ys)
+        .enter()
+        .append('rect')
+        .attr('x', (d) => x(d.attr) - boxWidth / 2)
+        .attr('y', (d) => y[d.attr](d.q3))
+        .attr('height', (d) => y[d.attr](d.median) - y[d.attr](d.q3))
+        .attr('width', boxWidth + 5)
+        .attr('stroke', 'black')
+        .attr('stroke-dasharray', 4)
+        .style('fill', 'white')
+
+      this.svg
+        .selectAll('boxes')
+        .data(ys)
+        .enter()
+        .append('rect')
+        .attr('x', (d) => x(d.attr) - boxWidth / 2)
+        .attr('y', (d) => y[d.attr](d.median))
+        .attr('height', (d) => y[d.attr](d.q1) - y[d.attr](d.median))
+        .attr('width', boxWidth + 5)
+        .attr('stroke', 'black')
+        .style('fill', 'white')
+        .attr('stroke-dasharray', 4)
+
+      // Violin
+      const violinPath = this.$d3
+        .area()
+        .x0((d) => vx[d[2]](-d[1]))
+        .x1((d) => vx[d[2]](d[1]))
+        .y((d) => y[d[2]](d[0]))
+        .curve(this.$d3.curveBasis)
+
+      this.svg
+        .selectAll('myViolin')
+        .data(ys)
+        .enter() // So now we are working group per group
+        .append('g')
+        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
+        .append('path')
+        .datum((d) => d.density.map((x) => x.concat([d.attr]))) // So now we are working density per density
+        .style('stroke', 'none')
+        .style('fill', violinColor)
+        .attr('d', violinPath)
+
+      // Draw the axis:
+      this.svg
+        .selectAll('myAxis')
+        .data(dimensions)
+        .enter()
+        .append('g')
+        .attr('transform', (d) => `translate(${x(d) - boxWidth / 2}, 0)`)
+        // Build the axis with the call function
+        .each((d, i, dim) => {
+          this.$d3.select(dim[i]).call(this.$d3.axisLeft().scale(y[d]))
+        })
+        // Add axis title
+        .append('text')
+        .style('text-anchor', 'middle')
+        .attr('y', -9)
+        .attr('x', boxWidth / 2)
+        .text((d) => this.attrs[d])
+        .style('fill', 'black')
+        .style('font-size', 18)
+
+      // Store in component data
+      this.x = x
+      this.y = y
+    },
+
+    plotPatientData() {
+      const ptColor = '#f18900'
+
+      const patientData = Object.entries(this.patientData)
+        .filter(([key]) => Object.keys(this.attrs).includes(key))
+        .map(([key, value]) => ({ key: key, val: value }))
+
+      this.svg.selectAll('#cohort_distribution .dot').remove()
+
+      // Appends a Circle for the patient datapoint
+      this.svg
+        .selectAll('.dot')
+        .data(patientData)
+        .enter()
+        .append('circle')
+        .attr('class', 'dot')
+        .attr('cx', (d) => this.x(d.key))
+        .attr('cy', (d) => this.y[d.key](d.val))
+        .attr('r', 6)
+        .attr('fill', ptColor)
+        .attr('stroke', 'white')
+        .attr('stroke-width', 2)
+    },
+  },
+}
+</script>

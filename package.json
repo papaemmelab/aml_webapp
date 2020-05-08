@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "semantic-ui-vue": "^0.10.1"
+    "semantic-ui-vue": "^0.10.1",
+    "vue-d3": "^0.1.0"
   }
 }

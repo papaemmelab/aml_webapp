@@ -1,7 +1,4 @@
 const BOX_WIDTH = 70
-const BOX_COLOR = '#0969c3'
-const MEDIAN_COLOR = '#0e2797'
-const WHISKER_COLOR = '#c694ff'
 const VIOLIN_COLOR = '#A0A0A066'
 const PT_COLOR = '#f18900'
 
@@ -15,7 +12,7 @@ const kernelEpanechnikov = (k) => {
   return (v) => (Math.abs((v /= k)) <= 1 ? (0.75 * (1 - v * v)) / k : 0)
 }
 
-const renderCohortPlot = (pt, data) => {
+export const renderCohortPlot = (pt, data) => {
   // remove previous plots if calculate >1 times
   d3.selectAll('#cohort_distribution svg').remove()
 
@@ -43,7 +40,7 @@ const renderCohortPlot = (pt, data) => {
   }
 
   const ptdata = Object.entries(pt)
-    .filter(([key, _]) => attrs.includes(key))
+    .filter(([key]) => attrs.includes(key))
     .map(([key, value]) => ({ key: key, val: value }))
 
   data.forEach((d) => {
@@ -55,45 +52,7 @@ const renderCohortPlot = (pt, data) => {
   })
 
   // Extract the list of dimensions we want to keep in the plot
-  dimensions = d3.keys(data[0]).filter((d) => attrs.includes(d))
-
-  // For each dimension, I build a linear scale. I store all in a y object
-  // var y = {}
-  // var ys = []
-  // var vx = {}
-  // for (i in dimensions) {
-  //   name = dimensions[i]
-  //   // y[name] = d3.scaleLinear()
-  //   //   .domain(d3.extent(data, function (d) { return d[name]; }))
-  //   //   .range([height, 0])
-  //   vals = data.map((d) => d[name]).sort(d3.ascending)
-  //   q1 = d3.quantile(vals, 0.25)
-  //   median = d3.quantile(vals, 0.5)
-  //   q3 = d3.quantile(vals, 0.75)
-  //   iq = q3 - q1
-  //   min = q1 - 1.5 * iq > 0 ? q1 - 1.5 * iq : 0
-  //   // min = q1 - 1.5 * iq
-  //   max = q3 + 1.5 * iq
-  //   y[name] = d3.scaleLinear().domain([min, max]).range([height, 0])
-
-  //   // Features of density estimate
-  //   kde = kernelDensityEstimator(
-  //     kernelEpanechnikov((max - min) / 20),
-  //     y[name].ticks(50)
-  //   )
-  //   density = kde(vals)
-  //   maxNum = d3.max(density.map((a) => a[1]))
-  //   vx[name] = d3.scaleLinear().range([0, BOX_WIDTH]).domain([-maxNum, maxNum])
-  //   ys.push({
-  //     attr: name,
-  //     q1: q1,
-  //     median: median,
-  //     q3: q3,
-  //     min: min,
-  //     max: max,
-  //     density: density,
-  //   })
-  // }
+  const dimensions = d3.keys(data[0]).filter((d) => attrs.includes(d))
 
   // For each dimension build a linear scale and store all in y object
   const y = {}
@@ -108,7 +67,10 @@ const renderCohortPlot = (pt, data) => {
     const min = q1 - 1.5 * iq > 0 ? q1 - 1.5 * iq : 0
     const max = q3 + 1.5 * iq
 
-    y[dimension] = d3.scaleLinear().domain([min, max]).range([height, 0])
+    y[dimension] = d3
+      .scaleLinear()
+      .domain([min, max])
+      .range([height, 0])
 
     // Features of density estimate
     const kde = kernelDensityEstimator(
@@ -135,46 +97,11 @@ const renderCohortPlot = (pt, data) => {
   })
 
   // Build the X scale -> it find the best position for each Y axis
-  const x = d3.scalePoint().range([0, width]).padding(0.5).domain(dimensions)
-
-  // Show the main vertical line
-  // svg
-  //   .selectAll("vertLines")
-  //   .data(ys)
-  //   .enter()
-  //   .append("line")
-  //   .attr("x1", function (d) { return (x(d.attr)) })
-  //   .attr("x2", function (d) { return (x(d.attr)) })
-  //   .attr("y1", function (d) { return (y[d.attr](d.min)) })
-  //   .attr("y2", function (d) { return (y[d.attr](d.max)) })
-  //   .attr("stroke", WHISKER_COLOR)
-  //   .attr("stroke-width",2.5)
-
-  // // rectangle for the main box
-  // svg
-  //   .selectAll("boxes")
-  //   .data(ys)
-  //   .enter()
-  //   .append("rect")
-  //   .attr("x", function (d) { return (x(d.attr) - BOX_WIDTH / 2) })
-  //   .attr("y", function (d) { return (y[d.attr](d.q3)) })
-  //   .attr("height", function (d) { return (y[d.attr](d.q1) - y[d.attr](d.q3)) })
-  //   .attr("width", BOX_WIDTH)
-  //   .attr("stroke", "black")
-  //   .style("fill", BOX_COLOR)
-
-  // // Show the median
-  // svg
-  //   .selectAll("medianLines")
-  //   .data(ys)
-  //   .enter()
-  //   .append("line")
-  //   .attr("x1", function (d) { return (x(d.attr) - BOX_WIDTH / 2) })
-  //   .attr("x2", function (d) { return (x(d.attr) + BOX_WIDTH / 2) })
-  //   .attr("y1", function (d) { return (y[d.attr](d.median)) })
-  //   .attr("y2", function (d) { return (y[d.attr](d.median)) })
-  //   .attr("stroke", MEDIAN_COLOR)
-  //   .attr("stroke-width",2.5)
+  const x = d3
+    .scalePoint()
+    .range([0, width])
+    .padding(0.5)
+    .domain(dimensions)
 
   // Rectangle for the quartiles
   svg
@@ -209,7 +136,6 @@ const renderCohortPlot = (pt, data) => {
     .x0((d) => vx[d[2]](-d[1]))
     .x1((d) => vx[d[2]](d[1]))
     .y((d) => y[d[2]](d[0]))
-    // .curve(d3.curveCatmullRom) // This makes the line smoother to give the violin appearance. Try d3.curveStep to see the difference
     .curve(d3.curveBasis)
 
   svg
@@ -222,34 +148,7 @@ const renderCohortPlot = (pt, data) => {
     .datum((d) => d.density.map((x) => x.concat([d.attr]))) // So now we are working density per density
     .style('stroke', 'none')
     .style('fill', VIOLIN_COLOR)
-    // .attr("test", function (d) { console.log(d); return "val" })
     .attr('d', violinPath)
-
-  // // Rectangle for the quartile
-  // svg
-  //   .selectAll('boxes')
-  //   .data(ys)
-  //   .enter()
-  //   .append('rect')
-  //   .attr('x', (d) => x(d.attr) - BOX_WIDTH / 16)
-  //   .attr('y', (d) => y[d.attr](d.q3))
-  //   .attr('height', (d) => y[d.attr](d.q1) - y[d.attr](d.q3))
-  //   .attr('width', BOX_WIDTH / 8)
-  //   .attr('stroke', 'none')
-  //   .style('fill', BOX_COLOR)
-
-  // Dot for the median
-  // svg
-  //   .selectAll('medians')
-  //   .data(ys)
-  //   .enter()
-  //   .append('circle')
-  //   .attr('class', 'median')
-  //   .attr('cx', (d) => x(d.attr))
-  //   .attr('cy', (d) => y[d.attr](d.median))
-  //   .attr('r', BOX_WIDTH / 16)
-  //   .attr('fill', MEDIAN_COLOR)
-  //   .attr('stroke', MEDIAN_COLOR)
 
   // Draw the axis:
   svg
@@ -259,7 +158,7 @@ const renderCohortPlot = (pt, data) => {
     .append('g')
     .attr('transform', (d) => `translate(${x(d) - BOX_WIDTH / 2}, 0)`)
     // Build the axis with the call function
-    .each(function (d) {
+    .each(function(d) {
       d3.select(this).call(d3.axisLeft().scale(y[d]))
     })
     // Add axis title
@@ -270,17 +169,6 @@ const renderCohortPlot = (pt, data) => {
     .text((d) => attrsmap[d])
     .style('fill', 'black')
     .style('font-size', 18)
-
-  // // Add Line
-  // svg.append("path")
-  //   .datum(ptdata)
-  //   .attr("d", d3.line()
-  //     .x(function (d) { return x(d.key) })
-  //     .y(function (d) { return y[d.key](d.val) })
-  //   )
-  //   .attr("fill", "none")
-  //   .attr("stroke", PT_COLOR)
-  //   .attr("stroke-width", 2.5)
 
   // Appends a Circle for the patient datapoint
   svg
@@ -295,29 +183,4 @@ const renderCohortPlot = (pt, data) => {
     .attr('fill', PT_COLOR)
     .attr('stroke', 'white')
     .attr('stroke-width', 2)
-
-  // svg.selectAll(".dot")
-  //   .data(ptdata)
-  //   .enter().append("path")
-  //   .attr("class", "dot")
-  //   .attr("d", "M 0.000 5.000 L 8.817 12.135 L 4.755 1.545 L 14.266 -4.635 L 2.939 -4.045 L 0.000 -15.000 L -2.939 -4.045 L -14.266 -4.635 L -4.755 1.545 L -8.817 12.135 L 0.000 5.000")
-  //   .attr("transform", function (d) { return "translate(" + x(d.key) + " " + y[d.key](d.val) + ")"; })
-  //   // .attr("cx", function (d) { return x(d.key) })
-  //   // .attr("cy", function (d) { return y[d.key](d.val) })
-  //   // .attr("r", 10)
-  //   .attr("fill", PT_COLOR)
-  //   .attr("stroke","black")
-
-  // The path function take a row of the csv as input, and return x and y coordinates of the line to draw for this raw.
-  // const linePath = (d) => d3.line()(dimensions.map((p) => [x(p), y[p](d[p])]))
-
-  // // Draw the lines
-  // svg
-  //   .selectAll("myPath")
-  //   .data(data)
-  //   .enter().append("path")
-  //   .attr("d", linePath)
-  //   .style("fill", "none")
-  //   .style("stroke", "#69b3a2")
-  //   .style("opacity", 0.5)
 }

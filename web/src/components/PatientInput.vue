@@ -320,7 +320,7 @@
 import Vue from 'vue'
 import mutations from '@/utils/mutations'
 
-// Form Validation
+// Fields Definition
 const fields = [
   {
     identifier: 'gender',
@@ -416,6 +416,7 @@ export default {
           )
         )
 
+        // TODO: Add the mutations
         // let mutationTypes = Object.keys({}).map((i) => i.toLowerCase())
 
         // mutationTypes.forEach((mutationType) => {
@@ -426,7 +427,7 @@ export default {
         //   delete data[mutationType]
         // })
 
-        console.log(formData)
+        this.$emit('compute-outcome', formData)
       }
     },
     validateFields() {

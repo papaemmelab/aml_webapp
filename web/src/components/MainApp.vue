@@ -8,7 +8,7 @@
       width="wide"
       vertical
     >
-      <patient-input />
+      <patient-input @compute-outcome="computeOutcome" />
       <p>
         Made with
         <span class="redheart" style="font-size:100%;">&hearts;</span>
@@ -24,110 +24,14 @@
     </sui-menu>
 
     <sui-sidebar-pusher>
+      <cohort-plots :patientData="patientData" />
       <patient-outcome />
     </sui-sidebar-pusher>
   </sui-sidebar-pushable>
 </template>
 
 <script>
-import PatientInput from '@/components/PatientInput'
-import PatientOutcome from '@/components/PatientOutcome'
-
-import {
-  fetchCohort,
-  // elnClassify,
-  // newClassify
-} from '@/utils/api'
-
 // $(document).ready(() => {
-
-//   // UI elements initialization
-//   $('.ui.radio.checkbox').checkbox()
-//   $('.ui.selection.dropdown').dropdown({ clearable: true })
-
-//   // Attach button events
-//   $('.ui.button.calculate').on('click', computeOutcome)
-//   $('.ui.button.reset').on('click', resetForm)
-
-//   // Form Validation
-//   const fields = [
-//     {
-//       identifier: 'gender',
-//       label: 'Gender',
-//     },
-//     {
-//       identifier: 'gender',
-//       label: 'Gender',
-//     },
-//     {
-//       identifier: 'age',
-//       min: 0,
-//       max: 120,
-//       units: 'years',
-//       label: 'Age',
-//       vaidation: true,
-//     },
-//     {
-//       identifier: 'wbc',
-//       min: 0.2,
-//       max: 532.7,
-//       units: '1e-9/l',
-//       label: 'White Cell Count',
-//       vaidation: true,
-//     },
-//     {
-//       identifier: 'plt',
-//       min: 2,
-//       max: 2000,
-//       units: '1e-9/l',
-//       label: 'Platelet Count',
-//       vaidation: true,
-//     },
-//     {
-//       identifier: 'bm_blasts',
-//       min: 0,
-//       max: 100,
-//       units: '%',
-//       label: 'Bone Marrow Blasts',
-//       vaidation: true,
-//     },
-//     {
-//       identifier: 'hb',
-//       min: 2.5,
-//       max: 17.6,
-//       units: 'g/dl',
-//       label: 'Hemoglobin',
-//       vaidation: true,
-//     },
-//   ]
-
-//   const validationFields = fields
-//     .filter((i) => i.validation)
-//     .reduce((dict, { identifier, age, min, max, units, label }) => {
-//       dict[identifier] = {
-//         identifier,
-//         optional: true,
-//         rules: [
-//           {
-//             type: `range[${min},${max}]`,
-//             prompt: `Please select a value between ${min} and ${max} (${units}) for ${label}.`,
-//           },
-//         ],
-//       }
-//       return dict
-//     }, {})
-
-//   $.fn.form.settings.rules.range = (value, args) => {
-//     const [min, max] = args.split(',')
-//     return value >= Number(min) && value <= Number(max)
-//   }
-//   $('.ui.form').form({ fields: validationFields })
-// })
-
-// const resetForm = () => {
-//   $('.ui.form').form('reset')
-//   $('.ui.form').form('validate form')
-// }
 
 // const setLoading = (value) => {
 //   if (value) {
@@ -179,10 +83,6 @@ import {
 //         'eln-classification-label'
 //       ).innerHTML = eln_classification
 //     })
-
-//   fetch('/cohort')
-//     .then((response) => response.json())
-//     .then(({ cohort }) => renderCohortPlot(data, cohort))
 
 //   fetch('/predict', {
 //     method: 'post',
@@ -263,20 +163,33 @@ import {
 //   evt.currentTarget.classList.add('active')
 // }
 
+import PatientInput from '@/components/PatientInput'
+import PatientOutcome from '@/components/PatientOutcome'
+import CohortPlots from '@/components/CohortPlots'
+
+import {
+  newClassify,
+  // elnClassify,
+} from '@/utils/api'
+
 export default {
   name: 'MainApp',
   components: {
     PatientInput,
     PatientOutcome,
+    CohortPlots,
   },
   data() {
     return {
       showSidebar: true,
+      patientData: {},
     }
   },
-  mounted() {
-    fetchCohort().then(() => console.log('it works!'))
-    // .then(({ cohort }) => renderCohortPlot({}, cohort))
+  methods: {
+    computeOutcome(formData) {
+      this.patientData = formData
+      newClassify(formData).then((response) => console.log(response))
+    },
   },
 }
 </script>
