@@ -3,7 +3,7 @@ import axios from 'axios'
 const apiHost =
   process.env.NODE_ENV === 'production'
     ? ''
-    : `http://localhost:${process.env.API_PORT || 5100}`
+    : `http://localhost:${process.env.API_PORT || 5000}`
 
 export async function callApi(endpoint, method, data, headers = {}) {
   const options = {

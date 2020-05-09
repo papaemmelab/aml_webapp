@@ -1,5 +1,5 @@
 <template>
-  <sui-sidebar-pushable>
+  <sui-sidebar-pushable style="height: 100vh">
     <!-- @click="showSidebar = !showSidebar" -->
     <sui-menu
       is="sui-sidebar"
@@ -9,23 +9,15 @@
       vertical
     >
       <patient-input @compute-outcome="computeOutcome" />
-      <p>
-        Made with
-        <span class="redheart" style="font-size:100%;">&hearts;</span>
-        by
-        <a
-          href="https://www.mskcc.org/research-areas/labs/elli-papaemmanuil"
-          target="_blank"
-        >
-          Papaemmanuil Lab
-        </a>
-        @ MSKCC
-      </p>
+      <input-footer />
     </sui-menu>
 
     <sui-sidebar-pusher>
-      <cohort-plots :patientData="patientData" />
-      <patient-outcome />
+      <patient-outcome
+        :patient-data="patientData"
+        :new-classification="newClassification"
+        :eln-classification="elnClassification"
+      />
     </sui-sidebar-pusher>
   </sui-sidebar-pushable>
 </template>
@@ -165,32 +157,36 @@
 
 import PatientInput from '@/components/PatientInput'
 import PatientOutcome from '@/components/PatientOutcome'
-import CohortPlots from '@/components/CohortPlots'
+import InputFooter from '@/components/InputFooter'
 
-import {
-  newClassify,
-  // elnClassify,
-} from '@/utils/api'
+import { newClassify, elnClassify } from '@/utils/api'
 
 export default {
   name: 'MainApp',
   components: {
     PatientInput,
     PatientOutcome,
-    CohortPlots,
+    InputFooter
   },
   data() {
     return {
       showSidebar: true,
       patientData: {},
+      newClassification: {},
+      elnClassification: {}
     }
   },
   methods: {
     computeOutcome(formData) {
       this.patientData = formData
-      newClassify(formData).then((response) => console.log(response))
-    },
-  },
+      newClassify(formData).then(
+        response => (this.newClassification = response)
+      )
+      elnClassify(formData).then(
+        response => (this.elnClassification = response)
+      )
+    }
+  }
 }
 </script>
 
