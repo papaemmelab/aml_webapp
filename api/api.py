@@ -9,7 +9,7 @@ from random import choice
 
 import boto3
 import flask
-from flask_cors import CORS, cross_origin
+from flask_cors import CORS
 import matplotlib.pyplot as plt
 import pandas as pd
 from dotenv import load_dotenv

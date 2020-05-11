@@ -4,6 +4,7 @@
 
 <script>
 import { fetchCohort } from '@/utils/api'
+import _ from 'lodash'
 
 export default {
   name: 'CohortPlots',
@@ -11,6 +12,10 @@ export default {
     patientData: {
       type: Object,
       default: () => ({}),
+    },
+    fields: {
+      type: Object,
+      required: true,
     },
   },
   mounted() {
@@ -28,13 +33,7 @@ export default {
     return {
       svg: null,
       cohortData: null,
-      attrs: {
-        bm_blasts: 'Bone Marrow Blasts',
-        wbc: 'White Cell Count',
-        hb: 'Hemoglobin',
-        plt: 'Platelet Count',
-        age: 'Age',
-      },
+      fieldsToPlot: _.pickBy(this.fields, (i) => i.validation),
     }
   },
   methods: {
@@ -70,18 +69,10 @@ export default {
 
       const data = this.cohortData
 
-      data.forEach((d) => {
-        d.bm_blasts = +d.bm_blasts
-        d.wbc = +d.wbc
-        d.hb = +d.hb
-        d.plt = +d.plt
-        d.age = +d.age
-      })
-
       // Extract the list of dimensions we want to keep in the plot
       const dimensions = this.$d3
         .keys(data[0])
-        .filter((d) => Object.keys(this.attrs).includes(d))
+        .filter((d) => Object.keys(this.fieldsToPlot).includes(d))
 
       // For each dimension build a linear scale and store all in y object
       const y = {}
@@ -113,6 +104,7 @@ export default {
           .scaleLinear()
           .range([0, boxWidth])
           .domain([-maxNum, maxNum])
+        // .domain([-maxNum, maxNum])
 
         return {
           attr: dimension,
@@ -195,7 +187,7 @@ export default {
         .style('text-anchor', 'middle')
         .attr('y', -9)
         .attr('x', boxWidth / 2)
-        .text((d) => this.attrs[d])
+        .text((d) => this.fields[d].label)
         .style('fill', 'black')
         .style('font-size', 18)
 
@@ -208,7 +200,7 @@ export default {
       const ptColor = '#f18900'
 
       const patientData = Object.entries(this.patientData)
-        .filter(([key]) => Object.keys(this.attrs).includes(key))
+        .filter(([key]) => Object.keys(this.fieldsToPlot).includes(key))
         .map(([key, value]) => ({ key: key, val: value }))
 
       this.svg.selectAll('#cohort_distribution .dot').remove()

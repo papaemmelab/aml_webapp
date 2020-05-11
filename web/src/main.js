@@ -1,7 +1,7 @@
 import Vue from 'vue'
-import VueD3 from 'vue-d3'
 import App from './App.vue'
 import './registerServiceWorker'
+import VueD3 from 'vue-d3'
 import SuiVue from 'semantic-ui-vue'
 
 Vue.config.productionTip = false

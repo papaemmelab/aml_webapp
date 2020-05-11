@@ -20,7 +20,9 @@
                   </h4>
                 </td>
                 <td>
-                  <div :class="['ui', 'label', categoryClass[newCategory]]">{{ newCategory }}</div>
+                  <div :class="['ui', 'label', categoryClass[newCategory]]">
+                    {{ newCategory }}
+                  </div>
                 </td>
               </tr>
               <tr>
@@ -33,7 +35,9 @@
                   </h4>
                 </td>
                 <td>
-                  <div :class="['ui', 'label', categoryClass[elnCategory]]">{{ elnCategory }}</div>
+                  <div :class="['ui', 'label', categoryClass[elnCategory]]">
+                    {{ elnCategory }}
+                  </div>
                 </td>
               </tr>
 
@@ -44,24 +48,12 @@
                 <td>
                   <h4 class="ui image header">
                     <div class="content">
-                      {{ fieldName }}
+                      {{ fields[fieldName].label }}
                       <div class="sub header"></div>
                     </div>
                   </h4>
                 </td>
-                <td>{{ fieldValue }} years-old</td>
-              </tr>
-
-              <tr>
-                <td>
-                  <h4 class="ui image header">
-                    <div class="content">
-                      Bone Marrow Blasts
-                      <div class="sub header"></div>
-                    </div>
-                  </h4>
-                </td>
-                <td>25%</td>
+                <td>{{ fieldValue }} {{ fields[fieldName].units }}</td>
               </tr>
             </tbody>
           </table>
@@ -72,7 +64,7 @@
       </div>
     </div>
 
-    <cohort-plots :patientData="patientData" />
+    <cohort-plots :patientData="patientData" :fields="fields" />
 
     <!-- Classification Info Tabs-->
 
@@ -147,30 +139,36 @@
 
 <script>
 import CohortPlots from '@/components/CohortPlots'
+import StatePlots from '@/components/StatePlots'
 
 const categoryClass = {
   FAVORABLE: 'green',
   INTERMEDIATE: 'yellow',
-  ADVERSE: 'red'
+  ADVERSE: 'red',
 }
 export default {
   name: 'PatientOutcome',
   components: {
-    CohortPlots
+    CohortPlots,
+    StatePlots,
   },
   props: {
     patientData: {
       type: Object,
-      default: () => ({})
+      default: () => ({}),
+    },
+    fields: {
+      type: Object,
+      required: true,
     },
     newClassification: {
       type: Object,
-      default: () => ({})
+      default: () => ({}),
     },
     elnClassification: {
       type: Object,
-      default: () => ({})
-    }
+      default: () => ({}),
+    },
   },
   computed: {
     newCategory() {
@@ -180,12 +178,12 @@ export default {
     elnCategory() {
       const value = this.elnClassification.eln_classification
       return value ? value.toUpperCase() : ''
-    }
+    },
   },
   data() {
     return {
-      categoryClass
+      categoryClass,
     }
-  }
+  },
 }
 </script>

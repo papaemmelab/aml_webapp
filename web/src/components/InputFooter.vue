@@ -1,21 +1,26 @@
 <template>
   <p>
     Made with
-    <span
-      class="redheart"
-      style="font-size:100%;"
-    >&hearts;</span>
+    <span class="red heart">&hearts;</span>
     by
     <a
       href="https://www.mskcc.org/research-areas/labs/elli-papaemmanuil"
       target="_blank"
-    >Papaemmanuil Lab</a>
+      >Papaemmanuil Lab</a
+    >
     @ MSKCC
   </p>
 </template>
 
 <script>
 export default {
-  name: 'InputFooter'
+  name: 'InputFooter',
 }
 </script>
+
+<style lang="scss">
+.red.heart {
+  font-size: 100%;
+  color: red;
+}
+</style>

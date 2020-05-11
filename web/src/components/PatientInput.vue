@@ -298,10 +298,10 @@
 
       <sui-message error :visible="hasErrors">
         <p
-          v-for="{ identifier, label, min, max, units } in validationErrors"
-          :key="identifier"
+          v-for="({ label, min, max, units }, fieldName) in validationErrors"
+          :key="fieldName"
         >
-          <b>Invalid {{ label }}: {{ data[identifier] }} {{ units }}. </b>
+          <b>Invalid {{ label }}: {{ data[fieldName] }} {{ units }}. </b>
           Please select a value between {{ min }} and {{ max }} {{ units }}.
         </p>
       </sui-message>
@@ -318,79 +318,23 @@
 
 <script>
 import Vue from 'vue'
+import _ from 'lodash'
 import mutations from '@/utils/mutations'
-
-// Fields Definition
-const fields = [
-  {
-    identifier: 'gender',
-    label: 'Gender',
-    default: 'NA',
-  },
-  {
-    identifier: 'secondary',
-    label: 'AML Type',
-    default: 'NA',
-  },
-  {
-    identifier: 'ahd',
-    label: 'Antecedent of Hematological Disorder (ex. MDS)',
-    default: 'NA',
-  },
-  {
-    identifier: 'age',
-    min: 0,
-    max: 120,
-    units: 'years',
-    label: 'Age',
-    validation: true,
-    default: null,
-  },
-  {
-    identifier: 'wbc',
-    min: 0.2,
-    max: 532.7,
-    units: '1e-9/l',
-    label: 'White Cell Count',
-    validation: true,
-    default: null,
-  },
-  {
-    identifier: 'plt',
-    min: 2,
-    max: 2000,
-    units: '1e-9/l',
-    label: 'Platelet Count',
-    validation: true,
-    default: null,
-  },
-  {
-    identifier: 'bm_blasts',
-    min: 0,
-    max: 100,
-    units: '%',
-    label: 'Bone Marrow Blasts',
-    validation: true,
-    default: null,
-  },
-  {
-    identifier: 'hb',
-    min: 2.5,
-    max: 17.6,
-    units: 'g/dl',
-    label: 'Hemoglobin',
-    validation: true,
-    default: null,
-  },
-]
 
 export default {
   name: 'PatientInput',
+  props: {
+    fields: {
+      type: Object,
+      required: true,
+    },
+  },
   data() {
     return {
       mutations,
       data: this.getDefaults(),
       validationErrors: {},
+      fieldsToValidate: _.pickBy(this.fields, (i) => i.validation),
     }
   },
   computed: {
@@ -400,7 +344,12 @@ export default {
   },
   methods: {
     getDefaults() {
-      return Object.fromEntries(fields.map((i) => [i.identifier, i.default]))
+      return Object.fromEntries(
+        Object.entries(this.fields).map(([fieldName, prop]) => [
+          fieldName,
+          prop.default,
+        ])
+      )
     },
     resetForm() {
       this.data = this.getDefaults()
@@ -432,15 +381,16 @@ export default {
     },
     validateFields() {
       this.validationErrors = {}
-      fields
-        .filter((i) => i.validation)
-        .forEach((field) => {
-          const { identifier, min, max } = field
-          const value = Number(this.data[identifier])
+      Object.entries(this.fieldsToValidate).forEach(
+        ([fieldName, fieldValues]) => {
+          console.log(fieldName, fieldValues, this.data, this.data[fieldName])
+          const { min, max } = fieldValues
+          const value = Number(this.data[fieldName])
           if (value && (value < min || value > max)) {
-            Vue.set(this.validationErrors, identifier, field)
+            Vue.set(this.validationErrors, fieldName, fieldValues)
           }
-        })
+        }
+      )
     },
   },
 }
