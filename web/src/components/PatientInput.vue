@@ -383,7 +383,6 @@ export default {
       this.validationErrors = {}
       Object.entries(this.fieldsToValidate).forEach(
         ([fieldName, fieldValues]) => {
-          console.log(fieldName, fieldValues, this.data, this.data[fieldName])
           const { min, max } = fieldValues
           const value = Number(this.data[fieldName])
           if (value && (value < min || value > max)) {

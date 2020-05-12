@@ -20,7 +20,10 @@
                   </h4>
                 </td>
                 <td>
-                  <div :class="['ui', 'label', categoryClass[newCategory]]">
+                  <div
+                    v-if="newCategory"
+                    :class="['ui', 'label', categoryClass[newCategory]]"
+                  >
                     {{ newCategory }}
                   </div>
                 </td>
@@ -35,9 +38,26 @@
                   </h4>
                 </td>
                 <td>
-                  <div :class="['ui', 'label', categoryClass[elnCategory]]">
+                  <div
+                    v-if="elnCategory"
+                    :class="['ui', 'label', categoryClass[elnCategory]]"
+                  >
                     {{ elnCategory }}
                   </div>
+                </td>
+              </tr>
+
+              <tr v-if="Object.keys(newClassification).length">
+                <td>
+                  <h4 class="ui image header">
+                    <div class="content">
+                      Components
+                      <div class="sub header"></div>
+                    </div>
+                  </h4>
+                </td>
+                <td>
+                  {{ newClassification.components.join(', ') }}
                 </td>
               </tr>
 
@@ -64,7 +84,7 @@
       </div>
     </div>
 
-    <cohort-plots :patientData="patientData" :fields="fields" />
+    <!-- <cohort-plots :patientData="patientData" :fields="fields" /> -->
 
     <!-- Classification Info Tabs-->
 
@@ -74,7 +94,7 @@
           Loading Patient Model
           <br />Research Only...
         </div>-->
-        <div id="patient-diagnosis-chart">
+        <!-- <div id="patient-diagnosis-chart">
           <h2 class="title"></h2>
         </div>
         <div id="patient-CR-chart">
@@ -86,7 +106,8 @@
         </div>
         <div id="average-CR-chart">
           <h2 class="title"></h2>
-        </div>
+        </div> -->
+        <state-plots :plots="plots" />
       </sui-tab-pane>
 
       <sui-tab-pane title="Contributing Factors">
@@ -178,6 +199,39 @@ export default {
     elnCategory() {
       const value = this.elnClassification.eln_classification
       return value ? value.toUpperCase() : ''
+    },
+    plots() {
+      const data = this.newClassification
+      return data
+        ? [
+            // This patient
+            {
+              data: data['ptA_diagnosis'],
+              title: data['summary_title'],
+              selector: '#patient-diagnosis-chart',
+              xlabel: 'Diagnosis',
+            },
+            {
+              data: data['ptA_CR'],
+              title: data['summary_title'],
+              selector: '#patient-CR-chart',
+              xlabel: 'CR',
+            },
+            // average patient in NEW classification
+            {
+              data: data['average_NEW_ptA_diagnosis'],
+              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
+              selector: '#NEW_average-diagnosis-chart',
+              xlabel: 'Diagnosis',
+            },
+            {
+              data: data['average_NEW_ptA_CR'],
+              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
+              selector: '#NEW_average-CR-chart',
+              xlabel: 'CR',
+            },
+          ]
+        : []
     },
   },
   data() {
