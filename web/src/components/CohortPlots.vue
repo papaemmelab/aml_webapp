@@ -46,6 +46,19 @@ export default {
       return (v) => (Math.abs((v /= k)) <= 1 ? (0.75 * (1 - v * v)) / k : 0)
     },
 
+    closest_density(num, arr) {
+      var curr = arr[0][1]
+      var diff = Math.abs(num - arr[0][0])
+      for (var val = 0; val < arr.length; val++) {
+        var newdiff = Math.abs(num - arr[val][0])
+        if (newdiff < diff) {
+          diff = newdiff
+          curr = arr[val][1]
+        }
+      }
+      return curr
+    },
+
     renderCohortPlot() {
       const boxWidth = 70
       const violinColor = '#A0A0A066'
@@ -98,6 +111,9 @@ export default {
           y[dimension].ticks(50)
         )
         const density = kde(vals)
+        const q1den = this.closest_density(q1, density)
+        const medianden = this.closest_density(median, density)
+        const q3den = this.closest_density(q3, density)
         const maxNum = this.$d3.max(density.map((a) => a[1]))
 
         vx[dimension] = this.$d3
@@ -109,8 +125,11 @@ export default {
         return {
           attr: dimension,
           q1,
+          q1den,
           median,
+          medianden,
           q3,
+          q3den,
           min,
           max,
           density,
@@ -124,31 +143,45 @@ export default {
         .padding(0.5)
         .domain(dimensions)
 
-      // Rectangle for the quartiles
+      // Show for the q1
       this.svg
-        .selectAll('boxes')
+        .selectAll('q1lines')
         .data(ys)
         .enter()
-        .append('rect')
-        .attr('x', (d) => x(d.attr) - boxWidth / 2)
-        .attr('y', (d) => y[d.attr](d.q3))
-        .attr('height', (d) => y[d.attr](d.median) - y[d.attr](d.q3))
-        .attr('width', boxWidth + 5)
+        .append('line')
+        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
+        .attr('x1', (d) => vx[d.attr](-d.q1den))
+        .attr('x2', (d) => vx[d.attr](d.q1den))
+        .attr('y1', (d) => y[d.attr](d.q1))
+        .attr('y2', (d) => y[d.attr](d.q1))
         .attr('stroke', 'black')
         .attr('stroke-dasharray', 4)
         .style('fill', 'white')
 
       this.svg
-        .selectAll('boxes')
+        .selectAll('medianLines')
         .data(ys)
         .enter()
-        .append('rect')
-        .attr('x', (d) => x(d.attr) - boxWidth / 2)
-        .attr('y', (d) => y[d.attr](d.median))
-        .attr('height', (d) => y[d.attr](d.q1) - y[d.attr](d.median))
-        .attr('width', boxWidth + 5)
+        .append('line')
+        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
+        .attr('x1', (d) => vx[d.attr](-d.medianden))
+        .attr('x2', (d) => vx[d.attr](d.medianden))
+        .attr('y1', (d) => y[d.attr](d.median))
+        .attr('y2', (d) => y[d.attr](d.median))
         .attr('stroke', 'black')
-        .style('fill', 'white')
+
+      // Show the q3
+      this.svg
+        .selectAll('q3Lines')
+        .data(ys)
+        .enter()
+        .append('line')
+        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
+        .attr('x1', (d) => vx[d.attr](-d.q3den))
+        .attr('x2', (d) => vx[d.attr](d.q3den))
+        .attr('y1', (d) => y[d.attr](d.q3))
+        .attr('y2', (d) => y[d.attr](d.q3))
+        .attr('stroke', 'black')
         .attr('stroke-dasharray', 4)
 
       // Violin
