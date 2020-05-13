@@ -1,22 +1,48 @@
 <template>
   <div>
-    <div id="patient-diagnosis-chart">
-      <h2 class="title"></h2>
+    <sui-button-group>
+      <sui-button
+        @click="timeFromDiagnosis = true"
+        :color="timeFromDiagnosis ? 'blue' : ''"
+      >
+        from Diagnosis
+      </sui-button>
+      <sui-button-or />
+      <sui-button
+        @click="timeFromDiagnosis = false"
+        :color="!timeFromDiagnosis ? 'blue' : ''"
+      >
+        from CR
+      </sui-button>
+    </sui-button-group>
+
+    <div id="patient-chart">
+      <h2 class="title">{{ data.summary_title }}</h2>
     </div>
-    <div id="patient-CR-chart">
-      <h2 class="title"></h2>
-    </div>
-    <div id="NEW_average-diagnosis-chart">
-      <h2 class="title"></h2>
-    </div>
-    <div id="NEW_average-CR-chart">
-      <h2 class="title"></h2>
-    </div>
-    <div id="ELN_average-diagnosis-chart">
-      <h2 class="title"></h2>
-    </div>
-    <div id="ELN_average-CR-chart">
-      <h2 class="title"></h2>
+
+    <sui-button-group>
+      <sui-button
+        @click="newProposal = true"
+        :color="newProposal ? 'blue' : ''"
+      >
+        New Proposal
+      </sui-button>
+      <sui-button-or />
+      <sui-button
+        @click="newProposal = false"
+        :color="!newProposal ? 'blue' : ''"
+      >
+        ELN
+      </sui-button>
+    </sui-button-group>
+
+    <div id="new-average-chart">
+      <h2 class="title">
+        Average <span>{{ data.NEW_classification }}</span> patient in ({{
+          newProposal ? 'New' : 'ELN'
+        }}
+        classification)
+      </h2>
     </div>
   </div>
 </template>
@@ -60,6 +86,8 @@ export default {
   data() {
     return {
       d3: this.$d3,
+      timeFromDiagnosis: true,
+      newProposal: true,
     }
   },
   watch: {
@@ -69,42 +97,34 @@ export default {
   },
   computed: {
     plots() {
-      const { data } = this
-      return data
-        ? [
-            // This patient
-            {
-              data: data['ptA_diagnosis'],
-              title: data['summary_title'],
-              selector: '#patient-diagnosis-chart',
-              xlabel: 'Diagnosis',
-            },
-            {
-              data: data['ptA_CR'],
-              title: data['summary_title'],
-              selector: '#patient-CR-chart',
-              xlabel: 'CR',
-            },
-            // average patient in NEW classification
-            {
-              data: data['average_NEW_ptA_diagnosis'],
-              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
-              selector: '#NEW_average-diagnosis-chart',
-              xlabel: 'Diagnosis',
-            },
-            {
-              data: data['average_NEW_ptA_CR'],
-              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
-              selector: '#NEW_average-CR-chart',
-              xlabel: 'CR',
-            },
-          ]
-        : []
+      const { data, timeFromDiagnosis } = this
+      const xlabel = timeFromDiagnosis ? 'Diagnosis' : 'CR'
+      const patientData =
+        xlabel === 'Diagnosis' ? data['ptA_diagnosis'] : data['ptA_CR']
+      const averageData =
+        xlabel === 'Diagnosis'
+          ? data['average_NEW_ptA_diagnosis']
+          : data['average_NEW_ptA_CR']
+      const plots = [
+        // This patient
+        {
+          data: patientData,
+          selector: '#patient-chart',
+          xlabel,
+        },
+        // Average patient in NEW classification
+        {
+          data: averageData,
+          selector: '#new-average-chart',
+          xlabel,
+        },
+      ]
+      return data ? plots : []
     },
   },
   methods: {
     renderCurvePlot(plot) {
-      const { data, title, selector, xlabel } = plot
+      const { data, selector, xlabel } = plot
       // Validate data is not empty
       if (!data || !Object.keys(data).length) return
 
@@ -219,16 +239,6 @@ export default {
         .attr('x', () => width - 20)
         .text((d) => d)
 
-      // // Hover tooltip
-      // const tooltip = this.d3
-      //   .select('body')
-      //   .append('div')
-      //   .attr('class', 'remove')
-      //   .style('position', 'absolute')
-      //   .style('z-index', '20')
-      //   .style('visibility', 'hidden')
-      //   .style('left', '55px')
-
       // Create the black vertical line to follow mouse
       this.d3
         .selectAll('.curves-plot')
@@ -245,8 +255,8 @@ export default {
           // Show Areas Opacity
           curvesSvg
             .selectAll('.layer')
-            // .transition()
-            // .duration(150)
+            .transition()
+            .duration(150)
             .attr('opacity', (_, j) => (j != i ? 0.4 : 1))
 
           // Show areas borders
@@ -273,8 +283,8 @@ export default {
           // Show Areas Normal Opacity
           curvesSvg
             .selectAll('.layer')
-            // .transition()
-            // .duration(150)
+            .transition()
+            .duration(150)
             .attr('opacity', '1')
 
           this.d3
@@ -295,9 +305,6 @@ export default {
 
       // Initialize bar plots in 1 year
       this.createBarPlot(chartDiv, plot)
-
-      // Set title Text
-      document.querySelector(`${selector} .title`).innerHTML = title
     },
     createBarPlot(chartDiv, plot) {
       const states = statesMap[plot.xlabel]
@@ -419,6 +426,7 @@ export default {
           .selectAll(`${plot.selector} .bar rect`)
           .data(timeStates)
           .transition()
+          .duration(500)
           .attr('x', () => 0)
           .attr('y', (d) => barsY(d.state) - barWidth / 2)
           .attr('width', (d) => barsX(d.value / 100))
@@ -428,6 +436,7 @@ export default {
           .selectAll(`${plot.selector} .bar-labels text`)
           .data(timeStates)
           .transition()
+          .duration(500)
           .attr('x', (d) => barsX(d.value / 100) + 10)
           .text((d) => `${d.value}% `)
 
