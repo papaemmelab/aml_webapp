@@ -200,7 +200,7 @@ const renderCurvePlot = ({ data, title, selector, xlabel }, plots) => {
 
       // d is a time point; given the time point,
       let stateValues = plot.data.filter((row) => row.time >= d)[0]
-      if (plot.xlabel == 'CR') {
+      if (plot.xlabel === 'CR') {
         delete stateValues['Alive']
         delete stateValues['Death without CR']
       }

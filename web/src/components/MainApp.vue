@@ -15,6 +15,7 @@
     <sui-sidebar-pusher>
       <patient-outcome
         :patient-data="patientData"
+        :selected-mutations="selectedMutations"
         :fields="fields"
         :new-classification="newClassification"
         :eln-classification="elnClassification"
@@ -144,18 +145,6 @@
 //     })
 // }
 
-// // Tabs
-// const openTab = (evt, tabId) => {
-//   document
-//     .querySelectorAll('.tabcontent')
-//     .forEach((el) => (el.style.display = 'none'))
-//   document
-//     .querySelectorAll('.tablinks')
-//     .forEach((el) => el.classList.remove('active'))
-//   document.getElementById(tabId).style.display = 'block'
-//   evt.currentTarget.classList.add('active')
-// }
-
 import PatientInput from '@/components/PatientInput'
 import PatientOutcome from '@/components/PatientOutcome'
 import InputFooter from '@/components/InputFooter'
@@ -231,13 +220,15 @@ export default {
       fields,
       showSidebar: true,
       patientData: {},
+      selectedMutations: {},
       newClassification: {},
       elnClassification: {},
     }
   },
   methods: {
-    computeOutcome(formData) {
+    computeOutcome(formData, selectedMutations) {
       this.patientData = formData
+      this.selectedMutations = selectedMutations
       newClassify(formData).then(
         (response) => (this.newClassification = response)
       )

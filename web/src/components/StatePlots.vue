@@ -1,16 +1,16 @@
 <template>
-  <div>
+  <div id="state-plots">
     <sui-button-group>
       <sui-button
         @click="timeFromDiagnosis = true"
-        :color="timeFromDiagnosis ? 'blue' : ''"
+        :class="[timeFromDiagnosis ? 'blue' : '']"
       >
         from Diagnosis
       </sui-button>
       <sui-button-or />
       <sui-button
         @click="timeFromDiagnosis = false"
-        :color="!timeFromDiagnosis ? 'blue' : ''"
+        :class="[!timeFromDiagnosis ? 'blue' : '']"
       >
         from CR
       </sui-button>
@@ -23,20 +23,20 @@
     <sui-button-group>
       <sui-button
         @click="newProposal = true"
-        :color="newProposal ? 'blue' : ''"
+        :class="[newProposal ? 'blue' : '']"
       >
         New Proposal
       </sui-button>
       <sui-button-or />
       <sui-button
         @click="newProposal = false"
-        :color="!newProposal ? 'blue' : ''"
+        :class="[!newProposal ? 'blue' : '']"
       >
         ELN
       </sui-button>
     </sui-button-group>
 
-    <div id="new-average-chart">
+    <div id="average-chart">
       <h2 class="title">
         Average <span>{{ data.NEW_classification }}</span> patient in ({{
           newProposal ? 'New' : 'ELN'
@@ -70,6 +70,11 @@ const colorMap = {
   'Death without CR': '#B30000',
 }
 
+const selectorsMap = {
+  patient: '#patient-chart',
+  average: '#average-chart',
+}
+
 // set the dimensions and margins of the graph
 const margin = { top: 20, right: 40, bottom: 60, left: 120 }
 const width = 500 - margin.left - margin.right
@@ -88,11 +93,19 @@ export default {
       d3: this.$d3,
       timeFromDiagnosis: true,
       newProposal: true,
+      elements: {
+        patient: {},
+        average: {},
+      },
     }
   },
   watch: {
     plots(newValue) {
-      newValue.forEach((plot) => this.renderCurvePlot(plot))
+      if (this.d3.selectAll('#state-plots svg').empty()) {
+        newValue.forEach((plot) => this.createCurvePlot(plot))
+      } else {
+        this.updateCurvePlots()
+      }
     },
   },
   computed: {
@@ -109,13 +122,13 @@ export default {
         // This patient
         {
           data: patientData,
-          selector: '#patient-chart',
+          type: 'patient',
           xlabel,
         },
         // Average patient in NEW classification
         {
           data: averageData,
-          selector: '#new-average-chart',
+          type: 'average',
           xlabel,
         },
       ]
@@ -123,8 +136,10 @@ export default {
     },
   },
   methods: {
-    renderCurvePlot(plot) {
-      const { data, selector, xlabel } = plot
+    createCurvePlot(plot) {
+      const { data, type, xlabel } = plot
+      const selector = selectorsMap[type]
+
       // Validate data is not empty
       if (!data || !Object.keys(data).length) return
 
@@ -166,7 +181,7 @@ export default {
         .append('text')
         .attr(
           'transform',
-          `translate(${width / 2},${height + margin.top + 20})`
+          `translate(${width / 2}, ${height + margin.top + 20})`
         )
         .style('text-anchor', 'middle')
         .text(`Time from ${xlabel} (Years)`)
@@ -212,7 +227,6 @@ export default {
         .y((d) => curvesY(d[0]))
         .curve(this.d3.curveBasis)
 
-      // add the line
       curvesSvg
         .append('path')
         .data([stackedData[3]])
@@ -305,6 +319,13 @@ export default {
 
       // Initialize bar plots in 1 year
       this.createBarPlot(chartDiv, plot)
+
+      // Store created elements in component
+      this.elements[type] = {
+        curvesSvg,
+        curvesX,
+        curvesY,
+      }
     },
     createBarPlot(chartDiv, plot) {
       const states = statesMap[plot.xlabel]
@@ -411,7 +432,7 @@ export default {
 
         // d is a time point; given the time point,
         let stateValues = plot.data.filter((row) => row.time >= d)[0]
-        if (plot.xlabel == 'CR') {
+        if (plot.xlabel === 'CR') {
           delete stateValues['Alive']
           delete stateValues['Death without CR']
         }
@@ -443,6 +464,76 @@ export default {
         this.d3
           .select(`${plot.selector} .bar-title text`)
           .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
+      })
+    },
+
+    updateCurvePlots() {
+      const updatedStatesMap = {
+        Diagnosis: [
+          'Alive',
+          'Alive in CR',
+          'Alive in Relapse',
+          'Death in CR',
+          'Death in Relapse',
+          'Death without CR',
+        ],
+        CR: [
+          '',
+          'Alive in CR',
+          'Alive in Relapse',
+          'Death in CR',
+          'Death in Relapse',
+          '',
+        ],
+      }
+
+      this.plots.forEach((plot) => {
+        const { data, type, xlabel } = plot
+        const { curvesSvg, curvesX, curvesY } = this.elements[type]
+        const selector = selectorsMap[type]
+
+        // Stack the data
+        const states = updatedStatesMap[xlabel]
+        // const updatedStates = updatedStatesMap[xlabel]
+        const stackedData = this.d3.stack().keys(states)(data)
+
+        // Show the areas
+        const area = this.d3
+          .area()
+          .x((d) => curvesX(d.data.time))
+          .y0((d) => curvesY(d[0]))
+          .y1((d) => curvesY(d[1]))
+          .curve(this.d3.curveBasis)
+
+        curvesSvg
+          .selectAll(`${selector} .area`)
+          .data(stackedData)
+          .transition()
+          .duration(550)
+          .style('fill', (d) => colorMap[d.key])
+          .attr('d', area)
+
+        // Add line between alive and death
+        const lifeCurve = this.d3
+          .line()
+          .x((d) => curvesX(d.data.time))
+          .y((d) => curvesY(d[0]))
+          .curve(this.d3.curveBasis)
+
+        curvesSvg
+          .selectAll(`${selector} .line`)
+          .data(() => {
+            if (xlabel === 'Diagnosis') {
+              return [stackedData[3]] // 3 alive states in time from Diagnosis
+            } else {
+              return [stackedData[3]] // 2 alive states in time from CR
+            }
+          })
+          .transition()
+          .duration(550)
+          .attr('fill', 'none')
+          .attr('stroke', 'black')
+          .attr('d', lifeCurve)
       })
     },
   },

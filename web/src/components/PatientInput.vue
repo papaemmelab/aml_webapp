@@ -275,25 +275,18 @@
       <div
         v-for="mutationType in Object.keys(mutations)"
         :key="mutationType"
-        class="field"
+        class="mutation-fields"
       >
         <label>{{ mutationType }}</label>
-        <div class="ui fluid multiple search selection dropdown mutated">
-          <input type="hidden" :name="mutationType.toLowerCase()" />
-          <i class="dropdown icon"></i>
-          <div class="default text">Select mutation</div>
-          <div class="menu">
-            <div
-              v-for="mutation in mutations[mutationType]"
-              :key="mutation.label"
-              :data-value="mutation.name"
-              :data-text="mutation.label || mutation.name"
-              class="item"
-            >
-              {{ mutation.label || mutation.name }}
-            </div>
-          </div>
-        </div>
+        <sui-dropdown
+          fluid
+          multiple
+          search
+          :options="mutations[mutationType]"
+          :placeholder="`Add ${mutationType}`"
+          selection
+          v-model="selectedMutations[mutationType]"
+        />
       </div>
 
       <sui-message error :visible="hasErrors">
@@ -335,6 +328,7 @@ export default {
       data: this.getDefaults(),
       validationErrors: {},
       fieldsToValidate: _.pickBy(this.fields, (i) => i.validation),
+      selectedMutations: {},
     }
   },
   computed: {
@@ -365,18 +359,11 @@ export default {
           )
         )
 
-        // TODO: Add the mutations
-        // let mutationTypes = Object.keys({}).map((i) => i.toLowerCase())
+        _.flatten(Object.values(this.selectedMutations)).forEach((mutation) => {
+          formData[mutation] = 1
+        })
 
-        // mutationTypes.forEach((mutationType) => {
-        //   data[mutationType] &&
-        //     data[mutationType]
-        //       .split(',')
-        //       .forEach((mutation) => (data[mutation] = 1))
-        //   delete data[mutationType]
-        // })
-
-        this.$emit('compute-outcome', formData)
+        this.$emit('compute-outcome', formData, this.selectedMutations)
       }
     },
     validateFields() {
@@ -394,3 +381,11 @@ export default {
   },
 }
 </script>
+
+<style lang="scss">
+.mutation-fields .ui.label {
+  font-weight: 200;
+  color: white;
+  background: #db2828;
+}
+</style>

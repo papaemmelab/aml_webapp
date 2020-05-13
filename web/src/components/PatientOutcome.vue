@@ -65,7 +65,7 @@
                 v-for="(fieldValue, fieldName) in patientData"
                 :key="fieldName"
               >
-                <td>
+                <td v-if="fieldName in fields">
                   <h4 class="ui image header">
                     <div class="content">
                       {{ fields[fieldName].label }}
@@ -73,7 +73,26 @@
                     </div>
                   </h4>
                 </td>
-                <td>{{ fieldValue }} {{ fields[fieldName].units }}</td>
+                <td v-if="fieldName in fields">
+                  {{ fieldValue }} {{ fields[fieldName].units }}
+                </td>
+              </tr>
+
+              <tr
+                v-for="(mutationPatientList, mutationType) in selectedMutations"
+                :key="mutationType"
+              >
+                <td>
+                  <h4 class="ui image header">
+                    <div class="content">
+                      {{ mutationType }}
+                      <div class="sub header"></div>
+                    </div>
+                  </h4>
+                </td>
+                <td>
+                  {{ showMutationList(mutationPatientList) }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -161,6 +180,7 @@
 <script>
 import CohortPlots from '@/components/CohortPlots'
 import StatePlots from '@/components/StatePlots'
+import { mutationList } from '@/utils/mutations'
 
 const categoryClass = {
   FAVORABLE: 'green',
@@ -175,6 +195,10 @@ export default {
   },
   props: {
     patientData: {
+      type: Object,
+      default: () => ({}),
+    },
+    selectedMutations: {
       type: Object,
       default: () => ({}),
     },
@@ -205,6 +229,15 @@ export default {
     return {
       categoryClass,
     }
+  },
+  methods: {
+    showMutationList(mutationPatientList) {
+      const mutationTexts = mutationPatientList.map((mutation) => {
+        const match = mutationList.filter((m) => m.key === mutation)
+        return match.length ? match[0].text : ''
+      })
+      return mutationTexts.join(', ')
+    },
   },
 }
 </script>
