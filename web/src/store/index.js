@@ -20,10 +20,10 @@ export default new Vuex.Store({
   },
   mutations: {
     updatePatientData(state, patientData) {
-      state.patientData = patientData
+      state.patientData = { ...patientData }
     },
     updatePatientMutations(state, patientMutations) {
-      state.patientMutations = patientMutations
+      state.patientMutations = { ...patientMutations }
     },
     updateNewClassification(state, response) {
       state.newClassification = response
