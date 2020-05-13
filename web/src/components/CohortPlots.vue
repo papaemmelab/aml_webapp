@@ -3,21 +3,13 @@
 </template>
 
 <script>
-import { fetchCohort } from '@/utils/api'
 import _ from 'lodash'
+import { fetchCohort } from '@/utils/api'
+import fieldDefinitions from '@/utils/fields'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CohortPlots',
-  props: {
-    patientData: {
-      type: Object,
-      default: () => ({}),
-    },
-    fields: {
-      type: Object,
-      required: true,
-    },
-  },
   mounted() {
     fetchCohort().then(({ cohort }) => {
       this.cohortData = cohort
@@ -29,11 +21,14 @@ export default {
       this.plotPatientData()
     },
   },
+  computed: {
+    ...mapGetters(['patientData']),
+  },
   data() {
     return {
       svg: null,
       cohortData: null,
-      fieldsToPlot: _.pickBy(this.fields, (i) => i.validation),
+      fieldsToPlot: _.pickBy(fieldDefinitions, (i) => i.validation),
     }
   },
   methods: {
@@ -220,7 +215,7 @@ export default {
         .style('text-anchor', 'middle')
         .attr('y', -9)
         .attr('x', boxWidth / 2)
-        .text((d) => this.fields[d].label)
+        .text((d) => this.fieldsToPlot[d].label)
         .style('fill', 'black')
         .style('font-size', 18)
 

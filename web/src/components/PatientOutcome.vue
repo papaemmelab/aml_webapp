@@ -65,21 +65,21 @@
                 v-for="(fieldValue, fieldName) in patientData"
                 :key="fieldName"
               >
-                <td v-if="fieldName in fields">
+                <td v-if="fieldName in fieldDefinitions">
                   <h4 class="ui image header">
                     <div class="content">
-                      {{ fields[fieldName].label }}
+                      {{ fieldDefinitions[fieldName].label }}
                       <div class="sub header"></div>
                     </div>
                   </h4>
                 </td>
-                <td v-if="fieldName in fields">
-                  {{ fieldValue }} {{ fields[fieldName].units }}
+                <td v-if="fieldName in fieldDefinitions">
+                  {{ fieldValue }} {{ fieldDefinitions[fieldName].units }}
                 </td>
               </tr>
 
               <tr
-                v-for="(mutationPatientList, mutationType) in selectedMutations"
+                v-for="(mutationTypeList, mutationType) in patientMutations"
                 :key="mutationType"
               >
                 <td>
@@ -91,7 +91,7 @@
                   </h4>
                 </td>
                 <td>
-                  {{ showMutationList(mutationPatientList) }}
+                  {{ displayMutationList(mutationTypeList) }}
                 </td>
               </tr>
             </tbody>
@@ -103,10 +103,9 @@
       </div>
     </div>
 
-    <cohort-plots :patientData="patientData" :fields="fields" />
+    <cohort-plots />
 
     <!-- Classification Info Tabs-->
-
     <sui-tab>
       <sui-tab-pane title="Patient Summary">
         <!-- <div class="ui big text loader">
@@ -180,7 +179,9 @@
 <script>
 import CohortPlots from '@/components/CohortPlots'
 import StatePlots from '@/components/StatePlots'
+import fieldDefinitions from '@/utils/fields'
 import { mutationList } from '@/utils/mutations'
+import { mapGetters } from 'vuex'
 
 const categoryClass = {
   FAVORABLE: 'green',
@@ -193,46 +194,25 @@ export default {
     CohortPlots,
     StatePlots,
   },
-  props: {
-    patientData: {
-      type: Object,
-      default: () => ({}),
-    },
-    selectedMutations: {
-      type: Object,
-      default: () => ({}),
-    },
-    fields: {
-      type: Object,
-      required: true,
-    },
-    newClassification: {
-      type: Object,
-      default: () => ({}),
-    },
-    elnClassification: {
-      type: Object,
-      default: () => ({}),
-    },
-  },
   computed: {
-    newCategory() {
-      const value = this.newClassification.NEW_classification
-      return value ? value.toUpperCase() : ''
-    },
-    elnCategory() {
-      const value = this.elnClassification.eln_classification
-      return value ? value.toUpperCase() : ''
-    },
+    ...mapGetters([
+      'patientData',
+      'patientMutations',
+      'newClassification',
+      'elnClassification',
+      'newCategory',
+      'elnCategory',
+    ]),
   },
   data() {
     return {
       categoryClass,
+      fieldDefinitions,
     }
   },
   methods: {
-    showMutationList(mutationPatientList) {
-      const mutationTexts = mutationPatientList.map((mutation) => {
+    displayMutationList(mutationTypeList) {
+      const mutationTexts = mutationTypeList.map((mutation) => {
         const match = mutationList.filter((m) => m.key === mutation)
         return match.length ? match[0].text : ''
       })

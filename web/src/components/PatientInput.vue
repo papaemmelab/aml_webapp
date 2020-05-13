@@ -312,22 +312,18 @@
 <script>
 import Vue from 'vue'
 import _ from 'lodash'
+import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
+import { newClassify, elnClassify } from '@/utils/api'
 
 export default {
   name: 'PatientInput',
-  props: {
-    fields: {
-      type: Object,
-      required: true,
-    },
-  },
   data() {
     return {
       mutations,
       data: this.getDefaults(),
       validationErrors: {},
-      fieldsToValidate: _.pickBy(this.fields, (i) => i.validation),
+      fieldsToValidate: _.pickBy(fieldDefinitions, (i) => i.validation),
       selectedMutations: {},
     }
   },
@@ -339,7 +335,7 @@ export default {
   methods: {
     getDefaults() {
       return Object.fromEntries(
-        Object.entries(this.fields).map(([fieldName, prop]) => [
+        Object.entries(fieldDefinitions).map(([fieldName, prop]) => [
           fieldName,
           prop.default,
         ])
@@ -352,18 +348,28 @@ export default {
     computeOutcome() {
       this.validateFields()
       if (!this.hasErrors) {
-        // remove empty fields
+        // Clean empty fields
         const formData = Object.fromEntries(
           Object.entries(this.data).filter(
             ([, value]) => value && value !== 'NA'
           )
         )
 
+        // Update objects in store
+        this.$store.commit('updatePatientData', formData)
+        this.$store.commit('updatePatientMutations', this.selectedMutations)
+
         _.flatten(Object.values(this.selectedMutations)).forEach((mutation) => {
           formData[mutation] = 1
         })
 
-        this.$emit('compute-outcome', formData, this.selectedMutations)
+        // Create queries
+        newClassify(formData).then((response) =>
+          this.$store.commit('updateNewClassification', response)
+        )
+        elnClassify(formData).then((response) =>
+          this.$store.commit('updateElnClassification', response)
+        )
       }
     },
     validateFields() {

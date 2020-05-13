@@ -1,6 +1,5 @@
 <template>
   <sui-sidebar-pushable style="height: 100vh">
-    <!-- @click="showSidebar = !showSidebar" -->
     <sui-menu
       is="sui-sidebar"
       :visible="showSidebar"
@@ -8,18 +7,13 @@
       width="wide"
       vertical
     >
-      <patient-input :fields="fields" @compute-outcome="computeOutcome" />
+      <!-- @click="showSidebar = !showSidebar" -->
+      <patient-input />
       <input-footer />
     </sui-menu>
 
     <sui-sidebar-pusher>
-      <patient-outcome
-        :patient-data="patientData"
-        :selected-mutations="selectedMutations"
-        :fields="fields"
-        :new-classification="newClassification"
-        :eln-classification="elnClassification"
-      />
+      <patient-outcome />
     </sui-sidebar-pusher>
   </sui-sidebar-pushable>
 </template>
@@ -149,65 +143,6 @@ import PatientInput from '@/components/PatientInput'
 import PatientOutcome from '@/components/PatientOutcome'
 import InputFooter from '@/components/InputFooter'
 
-import { newClassify, elnClassify } from '@/utils/api'
-
-// Fields Definition
-const fields = {
-  gender: {
-    label: 'Gender',
-    default: 'NA',
-  },
-  secondary: {
-    label: 'AML Type',
-    default: 'NA',
-  },
-  ahd: {
-    label: 'Antecedent',
-    verboseLabel: 'Antecedent of Hematological Disorder (ex. MDS)',
-    default: 'NA',
-  },
-  age: {
-    min: 0,
-    max: 120,
-    units: 'years',
-    label: 'Age',
-    validation: true,
-    default: null,
-  },
-  wbc: {
-    min: 0.2,
-    max: 532.7,
-    units: '1e-9/l',
-    label: 'White Cell Count',
-    validation: true,
-    default: null,
-  },
-  plt: {
-    min: 2,
-    max: 2000,
-    units: '1e-9/l',
-    label: 'Platelet Count',
-    validation: true,
-    default: null,
-  },
-  bm_blasts: {
-    min: 0,
-    max: 100,
-    units: '%',
-    label: 'Bone Marrow Blasts',
-    validation: true,
-    default: null,
-  },
-  hb: {
-    min: 2.5,
-    max: 17.6,
-    units: 'g/dl',
-    label: 'Hemoglobin',
-    validation: true,
-    default: null,
-  },
-}
-
 export default {
   name: 'MainApp',
   components: {
@@ -217,25 +152,8 @@ export default {
   },
   data() {
     return {
-      fields,
       showSidebar: true,
-      patientData: {},
-      selectedMutations: {},
-      newClassification: {},
-      elnClassification: {},
     }
-  },
-  methods: {
-    computeOutcome(formData, selectedMutations) {
-      this.patientData = formData
-      this.selectedMutations = selectedMutations
-      newClassify(formData).then(
-        (response) => (this.newClassification = response)
-      )
-      elnClassify(formData).then(
-        (response) => (this.elnClassification = response)
-      )
-    },
   },
 }
 </script>
