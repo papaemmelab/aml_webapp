@@ -1,12 +1,12 @@
 import Vue from 'vue'
 import App from './App.vue'
 import './registerServiceWorker'
-// import VueD3 from 'vue-d3'
+import VueD3 from 'vue-d3'
 import SuiVue from 'semantic-ui-vue'
 
 Vue.config.productionTip = false
 Vue.use(SuiVue)
-// Vue.use(VueD3)
+Vue.use(VueD3)
 
 new Vue({
   render: (h) => h(App),

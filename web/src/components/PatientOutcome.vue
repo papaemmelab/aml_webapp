@@ -84,7 +84,7 @@
       </div>
     </div>
 
-    <!-- <cohort-plots :patientData="patientData" :fields="fields" /> -->
+    <cohort-plots :patientData="patientData" :fields="fields" />
 
     <!-- Classification Info Tabs-->
 
@@ -107,7 +107,7 @@
         <div id="average-CR-chart">
           <h2 class="title"></h2>
         </div> -->
-        <state-plots :plots="plots" />
+        <state-plots :data="newClassification" />
       </sui-tab-pane>
 
       <sui-tab-pane title="Contributing Factors">
@@ -199,39 +199,6 @@ export default {
     elnCategory() {
       const value = this.elnClassification.eln_classification
       return value ? value.toUpperCase() : ''
-    },
-    plots() {
-      const data = this.newClassification
-      return data
-        ? [
-            // This patient
-            {
-              data: data['ptA_diagnosis'],
-              title: data['summary_title'],
-              selector: '#patient-diagnosis-chart',
-              xlabel: 'Diagnosis',
-            },
-            {
-              data: data['ptA_CR'],
-              title: data['summary_title'],
-              selector: '#patient-CR-chart',
-              xlabel: 'CR',
-            },
-            // average patient in NEW classification
-            {
-              data: data['average_NEW_ptA_diagnosis'],
-              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
-              selector: '#NEW_average-diagnosis-chart',
-              xlabel: 'Diagnosis',
-            },
-            {
-              data: data['average_NEW_ptA_CR'],
-              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
-              selector: '#NEW_average-CR-chart',
-              xlabel: 'CR',
-            },
-          ]
-        : []
     },
   },
   data() {

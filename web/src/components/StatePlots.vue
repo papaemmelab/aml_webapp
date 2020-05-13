@@ -22,29 +22,6 @@
 </template>
 
 <script>
-import { select, selectAll, mouse } from 'd3-selection'
-import { transition } from 'd3-transition'
-import { scaleBand, scaleLinear } from 'd3-scale'
-import { line, area, stack, curveBasis } from 'd3-shape'
-import { dispatch } from 'd3-dispatch'
-import { axisLeft, axisBottom } from 'd3-axis'
-
-const d3 = {
-  select,
-  selectAll,
-  mouse,
-  dispatch,
-  transition,
-  scaleLinear,
-  scaleBand,
-  line,
-  area,
-  stack,
-  curveBasis,
-  axisBottom,
-  axisLeft,
-}
-
 // List of groups = header of the csv files
 const statesMap = {
   Diagnosis: [
@@ -75,18 +52,54 @@ const height = 450 - margin.top - margin.bottom
 export default {
   name: 'StatePlots',
   props: {
-    plots: {
-      type: Array,
-      default: () => [],
+    data: {
+      type: Object,
+      default: () => ({}),
     },
   },
   data() {
-    return { d3 }
+    return {
+      d3: this.$d3,
+    }
   },
   watch: {
     plots(newValue) {
-      console.log(newValue)
       newValue.forEach((plot) => this.renderCurvePlot(plot))
+    },
+  },
+  computed: {
+    plots() {
+      const { data } = this
+      return data
+        ? [
+            // This patient
+            {
+              data: data['ptA_diagnosis'],
+              title: data['summary_title'],
+              selector: '#patient-diagnosis-chart',
+              xlabel: 'Diagnosis',
+            },
+            {
+              data: data['ptA_CR'],
+              title: data['summary_title'],
+              selector: '#patient-CR-chart',
+              xlabel: 'CR',
+            },
+            // average patient in NEW classification
+            {
+              data: data['average_NEW_ptA_diagnosis'],
+              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
+              selector: '#NEW_average-diagnosis-chart',
+              xlabel: 'Diagnosis',
+            },
+            {
+              data: data['average_NEW_ptA_CR'],
+              title: `Average patient in ${data['NEW_classification']} (NEW classification)`,
+              selector: '#NEW_average-CR-chart',
+              xlabel: 'CR',
+            },
+          ]
+        : []
     },
   },
   methods: {
@@ -408,14 +421,14 @@ export default {
           .transition()
           .attr('x', () => 0)
           .attr('y', (d) => barsY(d.state) - barWidth / 2)
-          .attr('width', (d) => barsX(d.value))
+          .attr('width', (d) => barsX(d.value / 100))
           .attr('height', barWidth)
 
         this.d3
           .selectAll(`${plot.selector} .bar-labels text`)
           .data(timeStates)
           .transition()
-          .attr('x', (d) => barsX(d.value) + 10)
+          .attr('x', (d) => barsX(d.value / 100) + 10)
           .text((d) => `${d.value}% `)
 
         this.d3
