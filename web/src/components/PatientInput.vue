@@ -358,18 +358,24 @@ export default {
         // Update objects in store
         this.$store.commit('updatePatientData', formData)
         this.$store.commit('updatePatientMutations', this.selectedMutations)
+        this.$store.commit('setElnLoading', true)
+        this.$store.commit('setNewLoading', true)
 
         _.flatten(Object.values(this.selectedMutations)).forEach((mutation) => {
           formData[mutation] = 1
         })
 
         // Create queries
-        newClassify(formData).then((response) =>
-          this.$store.commit('updateNewClassification', response)
-        )
-        elnClassify(formData).then((response) =>
-          this.$store.commit('updateElnClassification', response)
-        )
+        elnClassify(formData)
+          .then((response) =>
+            this.$store.commit('updateElnClassification', response)
+          )
+          .finally(() => this.$store.commit('setElnLoading', false))
+        newClassify(formData)
+          .then((response) =>
+            this.$store.commit('updateNewClassification', response)
+          )
+          .finally(() => this.$store.commit('setNewLoading', false))
       }
     },
     validateFields() {

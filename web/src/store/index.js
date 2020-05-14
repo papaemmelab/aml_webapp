@@ -9,6 +9,8 @@ export default new Vuex.Store({
     patientMutations: {},
     newClassification: {},
     elnClassification: {},
+    newLoading: false,
+    elnLoading: false,
   },
   getters: {
     patientData: (state) => state.patientData,
@@ -17,6 +19,8 @@ export default new Vuex.Store({
     elnClassification: (state) => state.elnClassification,
     newCategory: (state) => state.newClassification.NEW_classification || '',
     elnCategory: (state) => state.elnClassification.eln_classification || '',
+    newLoading: (state) => state.newLoading,
+    elnLoading: (state) => state.elnLoading,
   },
   mutations: {
     updatePatientData(state, patientData) {
@@ -30,6 +34,12 @@ export default new Vuex.Store({
     },
     updateElnClassification(state, response) {
       state.elnClassification = response
+    },
+    setNewLoading(state, value) {
+      state.newLoading = value
+    },
+    setElnLoading(state, value) {
+      state.elnLoading = value
     },
   },
   actions: {},
