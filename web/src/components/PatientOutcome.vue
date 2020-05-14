@@ -7,11 +7,11 @@
 
     <!-- Classification Info Tabs-->
     <sui-tab :menu="{ tabular: false, pointing: true }">
-      <sui-tab-pane title="Patient Summary" :loading="newLoading || elnLoading">
+      <sui-tab-pane title="Patient Summary" :loading="loading">
         <state-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane title="Contributing Factors">
+      <sui-tab-pane title="Contributing Factors" :loading="loading">
         <p style="text-align:center;">
           <img
             src="https://aml-app.s3.amazonaws.com/static/transition.png"
@@ -21,11 +21,11 @@
           />
         </p>
         <div id="betaZ">
-          <betaZ-plots :data="newClassification" />
+          <beta-z-plots />
         </div>
       </sui-tab-pane>
 
-      <sui-tab-pane title="Forest Plots">
+      <sui-tab-pane title="Forest Plots" :loading="loading">
         <img
           v-for="i in [1, 2, 3, 4, 5]"
           :key="i"
@@ -56,6 +56,9 @@ export default {
   },
   computed: {
     ...mapGetters(['newLoading', 'elnLoading']),
+    loading() {
+      return this.newLoading || this.elnLoading
+    },
   },
 }
 </script>
