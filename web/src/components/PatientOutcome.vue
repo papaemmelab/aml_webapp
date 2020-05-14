@@ -106,26 +106,9 @@
     <cohort-plots />
 
     <!-- Classification Info Tabs-->
-    <sui-tab>
+    <sui-tab :menu="{ tabular: false, pointing: true }">
       <sui-tab-pane title="Patient Summary">
-        <!-- <div class="ui big text loader">
-          Loading Patient Model
-          <br />Research Only...
-        </div>-->
-        <!-- <div id="patient-diagnosis-chart">
-          <h2 class="title"></h2>
-        </div>
-        <div id="patient-CR-chart">
-          <h2 class="title"></h2>
-        </div>
-        <hr style="width:100%;text-align:left;margin-left:0" />
-        <div id="average-diagnosis-chart">
-          <h2 class="title"></h2>
-        </div>
-        <div id="average-CR-chart">
-          <h2 class="title"></h2>
-        </div> -->
-        <state-plots :data="newClassification" />
+        <state-plots />
       </sui-tab-pane>
 
       <sui-tab-pane title="Contributing Factors">

@@ -48,6 +48,8 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
+
 // List of groups = header of the csv files
 const statesMap = {
   Diagnosis: [
@@ -99,19 +101,19 @@ export default {
       },
     }
   },
+  mounted() {
+    this.renderPlots()
+  },
   watch: {
-    plots(newValue) {
-      if (this.d3.selectAll('#state-plots svg').empty()) {
-        newValue.forEach((plot) => this.createCurvePlot(plot))
-      } else {
-        this.updateCurvePlots()
-      }
+    plots() {
+      this.renderPlots()
     },
   },
   computed: {
+    ...mapGetters(['newClassification']),
     plots() {
-      const { data, timeFromDiagnosis } = this
-      const xlabel = timeFromDiagnosis ? 'Diagnosis' : 'CR'
+      const data = this.newClassification
+      const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
       const patientData =
         xlabel === 'Diagnosis' ? data['ptA_diagnosis'] : data['ptA_CR']
       const averageData =
@@ -136,6 +138,13 @@ export default {
     },
   },
   methods: {
+    renderPlots() {
+      if (this.d3.selectAll('#state-plots svg').empty()) {
+        this.plots.forEach((plot) => this.createCurvePlot(plot))
+      } else {
+        this.updateCurvePlots()
+      }
+    },
     createCurvePlot(plot) {
       const { data, type, xlabel } = plot
       const selector = selectorsMap[type]
