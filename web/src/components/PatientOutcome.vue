@@ -137,7 +137,9 @@
             height="200"
           />
         </p>
-        <div id="betaZ"></div>
+        <div id="betaZ">
+          <betaZ-plots :data="newClassification" />
+        </div>
       </sui-tab-pane>
 
       <sui-tab-pane title="Forest Plots">
@@ -179,6 +181,7 @@
 <script>
 import CohortPlots from '@/components/CohortPlots'
 import StatePlots from '@/components/StatePlots'
+import BetaZPlots from '@/components/BetaZPlots'
 import fieldDefinitions from '@/utils/fields'
 import { mutationList } from '@/utils/mutations'
 import { mapGetters } from 'vuex'
@@ -193,6 +196,7 @@ export default {
   components: {
     CohortPlots,
     StatePlots,
+    BetaZPlots
   },
   computed: {
     ...mapGetters([
