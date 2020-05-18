@@ -76,6 +76,7 @@ def predict_outcome(data=None):
             ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
         }
         components = ["NPM1", "ITD"]
+        principle_component = "NPM1_ITD"
     else:
         # Get Computed Data from lambda
         result = CLIENT.invoke(
@@ -90,6 +91,7 @@ def predict_outcome(data=None):
         ptA_CR = pd.DataFrame(json.loads(response["ptA_CR_serialized"]))
         betaZ = json.loads(response["coefficients_list_serialized"])
         components = json.loads(response["components"])
+        principle_component = response["principle_component"]
 
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
@@ -97,6 +99,14 @@ def predict_outcome(data=None):
     )
     average_NEW_ptA_CR = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
+    )
+
+    # Average patient by principle components
+    average_comp_ptA_diagnosis = pd.read_csv(
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv")
+    )
+    average_comp_ptA_CR = pd.read_csv(
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
     )
 
     ptA_diagnosis = rename_states(ptA_diagnosis)
@@ -126,6 +136,7 @@ def predict_outcome(data=None):
         "summary_title": summary_title,
         "betaZ": betaZ,
         "components": components,
+        "principle_component": principle_component
     }
 
 
