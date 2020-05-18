@@ -19,6 +19,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from .utils import (
     MUTATION_LIST,
     PSTATE_MAP,
+    rename_states,
     eln_2017_classification,
 )  # pylint: disable=no-name-in-module, import-error
 
@@ -98,11 +99,6 @@ def predict_outcome(data=None):
         join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
     )
 
-    # Rename States for all dataframes
-    rename_states = lambda df: json.loads(
-        df.rename(PSTATE_MAP, axis="columns").to_json(orient="records")
-    )
-
     ptA_diagnosis = rename_states(ptA_diagnosis)
     ptA_CR = rename_states(ptA_CR)
     average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
@@ -123,8 +119,8 @@ def predict_outcome(data=None):
 
     return {
         "NEW_classification": NEW_classification,
-        "average_NEW_ptA_diagnosis": average_NEW_ptA_diagnosis,
-        "average_NEW_ptA_CR": average_NEW_ptA_CR,
+        "average_ptA_diagnosis": average_NEW_ptA_diagnosis,
+        "average_ptA_CR": average_NEW_ptA_CR,
         "ptA_diagnosis": ptA_diagnosis,
         "ptA_CR": ptA_CR,
         "summary_title": summary_title,
@@ -170,7 +166,25 @@ def eln_classification():
     for mutation, value in input_data.items():
         df.loc["patient", mutation] = value
 
-    return {"eln_classification": eln_2017_classification(df)[0]}
+    ELN_classification = eln_2017_classification(df)[0]
+
+    # get cached df
+    average_ELN_ptA_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")
+    )
+    average_ELN_ptA_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")
+    )
+
+    # change column names
+    average_ELN_ptA_diagnosis = rename_states(average_ELN_ptA_diagnosis)
+    average_ELN_ptA_CR = rename_states(average_ELN_ptA_CR)
+
+    return {
+        "eln_classification": ELN_classification,
+        "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
+        "average_ptA_CR": average_ELN_ptA_CR
+    }
 
 
 @APP.route("/", methods=["GET"])

@@ -1,5 +1,6 @@
 """API Utils."""
 import numpy as np
+import json
 
 PSTATE_MAP = {
     "pstate1": "Alive",
@@ -166,6 +167,19 @@ MUTATION_LIST = [
     {"type": "Fusions", "name": "inv_3", "label": "inv(3)"},
     {"type": "Fusions", "name": "inv_16", "label": "inv(16)"},
 ]
+
+
+# Rename States for all dataframes
+def rename_states(df):
+    PSTATE_MAP = {
+        "pstate1": "Alive",
+        "pstate2": "Alive in CR",
+        "pstate3": "Alive in Relapse",
+        "pstate4": "Death in CR",
+        "pstate5": "Death in Relapse",
+        "pstate6": "Death without CR",
+    }
+    return json.loads(df.rename(PSTATE_MAP, axis='columns').to_json(orient="records"))
 
 
 def eln_2017_classification(df_merge):

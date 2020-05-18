@@ -63,8 +63,27 @@ const statesMap = {
   CR: ['Alive in CR', 'Alive in Relapse', 'Death in CR', 'Death in Relapse'],
 }
 
+const updatedStatesMap = {
+  Diagnosis: [
+    'Alive',
+    'Alive in CR',
+    'Alive in Relapse',
+    'Death in CR',
+    'Death in Relapse',
+    'Death without CR',
+  ],
+  CR: [
+    ' ',
+    'Alive in CR',
+    'Alive in Relapse',
+    'Death in CR',
+    'Death in Relapse',
+    '  ',
+  ],
+}
+
 const colorMap = {
-  Alive: '#dae5af',
+  'Alive': '#dae5af',
   'Alive in CR': '#FDD49E',
   'Alive in Relapse': '#FDBB84',
   'Death in CR': '#FC8D59',
@@ -110,16 +129,28 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(['newClassification']),
+    ...mapGetters(['newClassification', 'elnClassification']),
     plots() {
       const data = this.newClassification
       const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
       const patientData =
         xlabel === 'Diagnosis' ? data['ptA_diagnosis'] : data['ptA_CR']
-      const averageData =
-        xlabel === 'Diagnosis'
-          ? data['average_NEW_ptA_diagnosis']
-          : data['average_NEW_ptA_CR']
+
+      var averageData = null
+      if (this.newProposal){
+        averageData =
+          xlabel === 'Diagnosis'
+            ? this.newClassification['average_ptA_diagnosis']
+            : this.newClassification['average_ptA_CR']
+      } else {
+        averageData =
+          xlabel === 'Diagnosis'
+            ? this.elnClassification['average_ptA_diagnosis']
+            : this.elnClassification['average_ptA_CR']
+      }
+      console.log(this.newProposal)
+      console.log(averageData)
+
       const plots = [
         // This patient
         {
@@ -127,7 +158,7 @@ export default {
           type: 'patient',
           xlabel,
         },
-        // Average patient in NEW classification
+        // Average patient
         {
           data: averageData,
           type: 'average',
@@ -279,7 +310,7 @@ export default {
           curvesSvg
             .selectAll('.layer')
             .transition()
-            .duration(150)
+            .duration(500)
             .attr('opacity', (_, j) => (j != i ? 0.4 : 1))
 
           // Show areas borders
@@ -307,7 +338,7 @@ export default {
           curvesSvg
             .selectAll('.layer')
             .transition()
-            .duration(150)
+            .duration(500)
             .attr('opacity', '1')
 
           this.d3
@@ -354,7 +385,6 @@ export default {
 
       barsY.domain(states)
       barsX.domain([0, 100])
-
       barsSvg
         .selectAll('.bar')
         .data(states)
@@ -393,6 +423,7 @@ export default {
 
       barsSvg
         .append('g')
+        .attr('class', 'barYlabel')
         .call(
           this.d3
             .axisLeft(barsY)
@@ -435,9 +466,17 @@ export default {
         .padding(10)
 
       this.plots.forEach((plot) => {
+
         // depends on where user clicks, number of states can be different
-        const states = statesMap[plot.xlabel]
+        const states = updatedStatesMap[plot.xlabel]
+        const selector = selectorsMap[plot.type]
         barsY.domain(states)
+
+        this.d3
+          .selectAll(`${selector} .barYlabel`)
+          .call(this.d3.axisLeft(barsY).tickSize(0).tickPadding(5))
+          .selectAll('text')
+          .style('text-anchor', 'end')
 
         // d is a time point; given the time point,
         let stateValues = plot.data.filter((row) => row.time >= d)[0]
@@ -445,15 +484,19 @@ export default {
           delete stateValues['Alive']
           delete stateValues['Death without CR']
         }
-        const timeStates = states.map((state) => ({
+        var timeStates = states.map((state) => ({
           state,
           value: Math.round(stateValues[state] * 100),
         }))
-
+        if (plot.xlabel == 'CR'){
+          var dummy1 = {state: ' ', value: 0}
+          var dummy2 = {state: '  ', value: 0}
+          timeStates = [dummy1, timeStates[1],timeStates[2],timeStates[3],timeStates[4], dummy2]
+        }
         const barWidth = 50
 
         this.d3
-          .selectAll(`${plot.selector} .bar rect`)
+          .selectAll(`${selector} .bar rect`)
           .data(timeStates)
           .transition()
           .duration(500)
@@ -463,38 +506,23 @@ export default {
           .attr('height', barWidth)
 
         this.d3
-          .selectAll(`${plot.selector} .bar-labels text`)
+          .selectAll(`${selector} .bar-labels text`)
           .data(timeStates)
           .transition()
           .duration(500)
           .attr('x', (d) => barsX(d.value / 100) + 10)
-          .text((d) => `${d.value}% `)
+          .text((d) => {
+            if (!(d.state == " " || d.state == "  ")){
+              return `${d.value}%`
+          }})
 
         this.d3
-          .select(`${plot.selector} .bar-title text`)
+          .select(`${selector} .bar-title text`)
           .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
       })
     },
 
     updateCurvePlots() {
-      const updatedStatesMap = {
-        Diagnosis: [
-          'Alive',
-          'Alive in CR',
-          'Alive in Relapse',
-          'Death in CR',
-          'Death in Relapse',
-          'Death without CR',
-        ],
-        CR: [
-          '',
-          'Alive in CR',
-          'Alive in Relapse',
-          'Death in CR',
-          'Death in Relapse',
-          '',
-        ],
-      }
 
       this.plots.forEach((plot) => {
         const { data, type, xlabel } = plot
@@ -503,7 +531,6 @@ export default {
 
         // Stack the data
         const states = updatedStatesMap[xlabel]
-        // const updatedStates = updatedStatesMap[xlabel]
         const stackedData = this.d3.stack().keys(states)(data)
 
         // Show the areas
@@ -518,7 +545,7 @@ export default {
           .selectAll(`${selector} .area`)
           .data(stackedData)
           .transition()
-          .duration(550)
+          .duration(1000)
           .style('fill', (d) => colorMap[d.key])
           .attr('d', area)
 
@@ -539,7 +566,7 @@ export default {
             }
           })
           .transition()
-          .duration(550)
+          .duration(1000)
           .attr('fill', 'none')
           .attr('stroke', 'black')
           .attr('d', lifeCurve)
