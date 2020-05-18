@@ -140,7 +140,7 @@ export default {
 
       // Show for the q1
       this.svg
-        .selectAll('q1lines')
+        .selectAll('q1Lines')
         .data(ys)
         .enter()
         .append('line')
@@ -246,6 +246,15 @@ export default {
         .attr('fill', ptColor)
         .attr('stroke', 'white')
         .attr('stroke-width', 2)
+
+      this.svg
+        .selectAll('.dot-text')
+        .data(patientData)
+        .enter()
+        .append('text')
+        .attr('x', (d) => this.x(d.key) + 12)
+        .attr('y', (d) => this.y[d.key](d.val) + 5)
+        .text((d) => d.val)
     },
   },
 }

@@ -2,7 +2,7 @@
   <div>
     <h1 class="ui header">AML Risk Calculator</h1>
     <div class="ui hidden divider"></div>
-    <div class="ui ordered vertical steps">
+    <!-- <div class="ui ordered vertical steps">
       <a class="step">
         <div class="content">
           <div class="title">Enter Clinical Variables</div>
@@ -21,7 +21,7 @@
           <div class="description">Description</div>
         </div>
       </a>
-    </div>
+    </div> -->
     <sui-form>
       <h4 class="ui dividing header">Clinical Information</h4>
 
