@@ -1,18 +1,23 @@
 <template>
-  <div>
+  <div class="main-container">
     <!-- Navbar -->
     <sui-menu class="navbar">
       <h1>AML Risk Calculator 🎯</h1>
+      <small>by Papaemmanuil Lab</small>
       <msk-logo class="logo" />
     </sui-menu>
 
     <!-- Content and sidebar -->
-    <sui-sidebar-pushable style="height: 100vh">
+    <sui-sidebar-pushable>
       <!-- animation="push" -->
       <!-- @click="showSidebar = !showSidebar" -->
-      <sui-menu is="sui-sidebar" :visible="showSidebar" width="wide" vertical>
+      <sui-menu
+        is="sui-sidebar"
+        :visible="showSidebar"
+        width="wide"
+        vertical
+      >
         <patient-input />
-        <input-footer />
       </sui-menu>
 
       <sui-sidebar-pusher>
@@ -34,44 +39,65 @@ export default {
     PatientInput,
     PatientOutcome,
     InputFooter,
-    MskLogo,
+    MskLogo
   },
   data() {
     return {
-      showSidebar: true,
+      showSidebar: true
     }
-  },
+  }
 }
 </script>
 
 <style lang="scss">
 body {
   margin: 0px;
+  font-family: DM Sans;
+  // background: #e5e5e5 !important;
 }
-.ui.wide.left.sidebar {
-  width: 400px;
-  padding: 24px;
-}
-.ui.menu.navbar {
-  height: 130px;
-  margin: 0px;
-  background: #2e68bd;
-  border: 0px;
-  border-radius: 0px;
-  h1 {
-    font-family: DM Sans;
-    display: flex;
-    color: #ffffff;
-    position: absolute;
-    margin: 0px;
-    top: 44px;
-    left: 70px;
+
+.main-container {
+  height: 100vh;
+  .pushable {
+    height: calc(100vh - 130px);
   }
-  .logo {
-    position: absolute;
-    height: 44px;
-    top: 44px;
-    right: 70px;
+  .ui.wide.left.sidebar {
+    width: 450px !important;
+  }
+  .ui.visible.wide.left.sidebar ~ .pusher {
+    transform: translate3d(450px, 0, 0);
+  }
+  .ui.menu.navbar {
+    height: 130px;
+    margin: 0px;
+    background: #2e68bd;
+    border: 0px;
+    border-radius: 0px;
+    color: #ffffff;
+    h1 {
+      display: flex;
+      position: absolute;
+      margin: 0px;
+      top: 44px;
+      left: 70px;
+    }
+    small {
+      display: flex;
+      position: absolute;
+      margin: 0px;
+      top: 76px;
+      left: 250px;
+    }
+    .logo {
+      position: absolute;
+      height: 44px;
+      top: 44px;
+      right: 70px;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
   }
 }
 </style>
