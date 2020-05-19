@@ -2,14 +2,14 @@
   <div id="state-plots">
     <sui-button-group>
       <sui-button
-        @click="timeFromDiagnosis = true"
+        @click="timeFromDiagnosis = true; updateBarPlots(1)"
         :class="[timeFromDiagnosis ? 'blue' : '']"
       >
         from Diagnosis
       </sui-button>
       <sui-button-or />
       <sui-button
-        @click="timeFromDiagnosis = false"
+        @click="timeFromDiagnosis = false; updateBarPlots(1)"
         :class="[!timeFromDiagnosis ? 'blue' : '']"
       >
         from CR
@@ -22,14 +22,14 @@
 
     <sui-button-group>
       <sui-button
-        @click="newProposal = true"
+        @click="newProposal = true; updateBarPlots(1)"
         :class="[newProposal ? 'blue' : '']"
       >
         New Proposal
       </sui-button>
       <sui-button-or />
       <sui-button
-        @click="newProposal = false"
+        @click="newProposal = false; updateBarPlots(1)"
         :class="[!newProposal ? 'blue' : '']"
       >
         ELN
@@ -49,57 +49,14 @@
 
 <script>
 import { mapGetters } from 'vuex'
-
-// List of groups = header of the csv files
-const statesMap = {
-  Diagnosis: [
-    'Alive',
-    'Alive in CR',
-    'Alive in Relapse',
-    'Death in CR',
-    'Death in Relapse',
-    'Death without CR',
-  ],
-  CR: ['Alive in CR', 'Alive in Relapse', 'Death in CR', 'Death in Relapse'],
-}
-
-const updatedStatesMap = {
-  Diagnosis: [
-    'Alive',
-    'Alive in CR',
-    'Alive in Relapse',
-    'Death in CR',
-    'Death in Relapse',
-    'Death without CR',
-  ],
-  CR: [
-    ' ',
-    'Alive in CR',
-    'Alive in Relapse',
-    'Death in CR',
-    'Death in Relapse',
-    '  ',
-  ],
-}
-
-const colorMap = {
-  Alive: '#dae5af',
-  'Alive in CR': '#FDD49E',
-  'Alive in Relapse': '#FDBB84',
-  'Death in CR': '#FC8D59',
-  'Death in Relapse': '#E34A33',
-  'Death without CR': '#B30000',
-}
+import transitionMixin from '@/mixins/transition'
+import { statesMap, updatedStatesMap, colorMap, margin, width, height } from '@/mixins/constants'
 
 const selectorsMap = {
   patient: '#patient-chart',
   average: '#average-chart',
 }
 
-// set the dimensions and margins of the graph
-const margin = { top: 20, right: 40, bottom: 60, left: 60 }
-const width = 500 - margin.left - margin.right
-const height = 450 - margin.top - margin.bottom
 const barsWidth = width / 2
 const barHeight = 50
 
@@ -114,6 +71,8 @@ export default {
   data() {
     return {
       d3: this.$d3,
+      selectorsMap: selectorsMap,
+      selector: "#state-plots",
       timeFromDiagnosis: true,
       newProposal: true,
       elements: {
@@ -168,422 +127,8 @@ export default {
       return data ? plots : []
     },
   },
-  methods: {
-    renderPlots() {
-      if (this.d3.selectAll('#state-plots svg').empty()) {
-        this.plots.forEach((plot) => this.createCurvePlot(plot))
-      } else {
-        this.updateCurvePlots()
-      }
-    },
-    createCurvePlot(plot) {
-      const { data, type, xlabel } = plot
-      const selector = selectorsMap[type]
-
-      // Validate data is not empty
-      if (!data || !Object.keys(data).length) return
-
-      // append the svg object to the body of the page
-      const chartDiv = this.d3.select(selector)
-
-      // remove previous plots if click calculate more than one times
-      chartDiv.selectAll('svg').remove()
-
-      const curvesSvg = chartDiv
-        .append('svg')
-        .attr('width', width + margin.left)
-        .attr('height', height + margin.top + margin.bottom)
-        .append('g')
-        .attr('class', 'curves-plot')
-        .attr('transform', `translate(${margin.left}, ${margin.top})`)
-
-      // Add X axis
-      const curvesX = this.d3
-        .scaleLinear()
-        .domain([0, 5])
-        .range([0, width])
-
-      curvesSvg
-        .append('g')
-        .attr('transform', `translate(0, ${height})`)
-        .call(this.d3.axisBottom(curvesX).ticks(5))
-
-      // Add Y axis
-      const curvesY = this.d3
-        .scaleLinear()
-        .domain([0, 1])
-        .range([height, 0])
-
-      curvesSvg.append('g').call(this.d3.axisLeft(curvesY))
-
-      // text label for the x axis
-      curvesSvg
-        .append('text')
-        .attr(
-          'transform',
-          `translate(${width / 2}, ${height + margin.top + 20})`
-        )
-        .style('text-anchor', 'middle')
-        .text(`Time from ${xlabel} (Years)`)
-
-      // text label for the y axis
-      curvesSvg
-        .append('text')
-        .attr('transform', 'rotate(-90)')
-        .attr('y', -margin.left)
-        .attr('x', -height / 2)
-        .attr('dy', '1em')
-        .style('text-anchor', 'middle')
-        .text('Probability')
-        .attr('font-family', 'sans-serif')
-
-      // Stack the data
-      const states = statesMap[xlabel]
-      const stackedData = this.d3.stack().keys(states)(data)
-
-      // Show the areas
-      const area = this.d3
-        .area()
-        .x((d) => curvesX(d.data.time))
-        .y0((d) => curvesY(d[0]))
-        .y1((d) => curvesY(d[1]))
-        .curve(this.d3.curveBasis)
-
-      curvesSvg
-        .selectAll('.layer')
-        .data(stackedData)
-        .enter()
-        .append('g')
-        .attr('class', 'layer')
-        .append('path')
-        .attr('class', 'area')
-        .style('fill', (d) => colorMap[d.key])
-        .attr('d', area)
-
-      // Add line between alive and death
-      const lifeCurve = this.d3
-        .line()
-        .x((d) => curvesX(d.data.time))
-        .y((d) => curvesY(d[0]))
-        .curve(this.d3.curveBasis)
-
-      curvesSvg
-        .append('path')
-        .data([stackedData[3]])
-        .attr('class', 'line')
-        .attr('d', lifeCurve)
-        .attr('fill', 'none')
-        .attr('stroke', 'black')
-        .attr('stroke-width', 2.5)
-
-      // Show the labels
-      curvesSvg
-        .selectAll('labels')
-        .data(states)
-        .enter()
-        .append('text')
-        .attr('text-anchor', 'end')
-        .attr('font-family', 'sans-serif')
-        .attr('y', (d, i) => {
-          const lastStateTimePoint = stackedData[i][stackedData[i].length - 100]
-          return (
-            curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
-          )
-        })
-        .attr('x', () => width - 20)
-        .text((d) => d)
-        .attr('class', 'state-plot-label')
-
-      // Create the black vertical line to follow mouse
-      this.d3
-        .selectAll('.curves-plot')
-        .append('path')
-        .attr('class', 'vertical-line')
-        .style('stroke', 'black')
-        .style('stroke-width', '1px')
-        .style('opacity', '1')
-
-      // Area Opacity on hover
-      curvesSvg
-        .selectAll('.layer')
-        .on('mouseenter', (d, i, dim) => {
-          // Show Areas Opacity
-          curvesSvg
-            .selectAll('.layer')
-            .transition()
-            .duration(500)
-            .attr('opacity', (_, j) => (j != i ? 0.4 : 1))
-
-          // Show areas borders
-          this.d3
-            .select(dim[i])
-            .classed('hover', true)
-            .attr('stroke', 'black')
-            .attr('stroke-width', '1px')
-
-          // Show vertical lines
-          this.d3.selectAll('.vertical-line').style('opacity', '1')
-        })
-        .on('mousemove', (d, i, dim) => {
-          // Show Vertical Line
-          const mouseX = this.d3.mouse(dim[i])[0]
-          const offset = 2 // Used so the line doesn't interfere with the layer on hover
-          this.d3
-            .selectAll('.vertical-line')
-            .attr('d', `M${mouseX + offset},${height} ${mouseX + offset},0`)
-        })
-        .on('mouseout', (d, i, dim) => {
-          // Show Areas Normal Opacity
-          curvesSvg
-            .selectAll('.layer')
-            .transition()
-            .duration(500)
-            .attr('opacity', '1')
-
-          this.d3
-            .select(dim[i])
-            .classed('hover', false)
-            .attr('stroke-width', '0px')
-        })
-
-      // Dispatch
-      const dispatch = this.d3.dispatch('timechanged')
-
-      curvesSvg.on('click', (d, i, dim) => {
-        const mouse = this.d3.mouse(dim[i])
-        dispatch.call('timechanged', this, curvesX.invert(mouse[0]))
-      })
-
-      dispatch.on('timechanged.bar', this.updateBarPlots)
-
-      // Initialize bar plots in 1 year
-      this.createBarPlot(chartDiv, plot)
-
-      // Store created elements in component
-      this.elements[type] = {
-        curvesSvg,
-        curvesX,
-        curvesY,
-      }
-    },
-    createBarPlot(chartDiv, plot) {
-      const states = statesMap[plot.xlabel]
-      const barsX = this.d3.scaleLinear().range([0, barsWidth])
-      const barsY = this.d3
-        .scaleBand()
-        .range([height, 0])
-        .padding(10)
-
-      const barsSvg = chartDiv
-        .append('svg')
-        .attr('class', 'bars-svg')
-        .attr('width', barsWidth + 2 * margin.left + margin.right)
-        .attr('height', height + margin.top + margin.bottom)
-        .append('g')
-        .attr('transform', `translate(${2 * margin.left}, ${margin.top})`)
-
-      barsY.domain(states)
-      barsX.domain([0, 100])
-      barsSvg
-        .selectAll('.bar')
-        .data(states)
-        .enter()
-        .append('g')
-        .attr('class', 'bar')
-        .append('rect')
-        .style('fill', (d) => colorMap[d])
-        .attr('y', (d) => barsY(d) - 30)
-        .attr('height', 60)
-        .attr('x', () => barsX(0))
-        .attr('width', () => barsWidth - barsX(0))
-
-      barsSvg
-        .selectAll('.bar-labels')
-        .data(states)
-        .enter()
-        .append('g')
-        .attr('class', 'bar-labels')
-        .append('text')
-        .attr('y', (d) => barsY(d))
-        .attr('x', () => barsX(0))
-        .attr('text-anchor', 'start')
-        .attr('font-size', '15px')
-        .attr('font-family', 'sans-serif')
-        .attr('alignment-baseline', 'central')
-
-      // Add title
-      barsSvg
-        .append('g')
-        .attr('class', 'bar-title')
-        .append('text')
-        .attr('x', barsWidth / 2)
-        .attr('y', 0)
-        .attr('text-anchor', 'middle')
-
-      barsSvg
-        .append('g')
-        .attr('class', 'barYlabel')
-        .call(
-          this.d3
-            .axisLeft(barsY)
-            .tickSize(0)
-            .tickPadding(5)
-        )
-        .selectAll('text')
-        .style('text-anchor', 'end')
-
-      // Text label for the x axis
-      barsSvg
-        .append('text')
-        .attr(
-          'transform',
-          `translate(${barsWidth / 2}, ${height + margin.top + 20})`
-        )
-        .style('text-anchor', 'middle')
-        .attr('font-family', 'sans-serif')
-
-      // text label for the y axis
-      barsSvg
-        .append('text')
-        .attr('y', -margin.left)
-        .attr('x', -height / 2)
-        .attr('dy', '1em')
-        .style('text-anchor', 'start')
-        .text('Probability (in %)')
-        .attr('font-family', 'sans-serif')
-
-      // Initialize in 1st timepoint
-      this.updateBarPlots(1)
-    },
-
-    updateBarPlots(d) {
-      // bars scales
-      const barsX = this.d3.scaleLinear().range([0, barsWidth])
-      const barsY = this.d3
-        .scaleBand()
-        .range([height, 0])
-        .padding(10)
-
-      this.plots.forEach((plot) => {
-        // depends on where user clicks, number of states can be different
-        const states = updatedStatesMap[plot.xlabel]
-        const selector = selectorsMap[plot.type]
-        barsY.domain(states)
-
-        this.d3
-          .selectAll(`${selector} .barYlabel`)
-          .call(
-            this.d3
-              .axisLeft(barsY)
-              .tickSize(0)
-              .tickPadding(5)
-          )
-          .selectAll('text')
-          .style('text-anchor', 'end')
-
-        // d is a time point; given the time point,
-        d = d >= 0 ? d : 0
-        let stateValues = plot.data.filter((row) => row.time >= d)[0]
-        if (plot.xlabel === 'CR') {
-          delete stateValues['Alive']
-          delete stateValues['Death without CR']
-        }
-        const timeStates = states.map((state) => ({
-          state,
-          value: Math.round(stateValues[state] * 100),
-        }))
-        if (plot.xlabel == 'CR') {
-          const dummy1 = { state: ' ', value: 0 }
-          const dummy2 = { state: '  ', value: 0 }
-          timeStates = [
-            dummy1,
-            timeStates[1],
-            timeStates[2],
-            timeStates[3],
-            timeStates[4],
-            dummy2,
-          ]
-        }
-
-        this.d3
-          .selectAll(`${selector} .bar rect`)
-          .data(timeStates)
-          .transition()
-          .duration(500)
-          .attr('x', () => 0)
-          .attr('y', (d) => barsY(d.state) - barHeight / 2)
-          .attr('width', (d) => barsX(d.value / 100))
-          .attr('height', barHeight)
-
-        this.d3
-          .selectAll(`${selector} .bar-labels text`)
-          .data(timeStates)
-          .transition()
-          .duration(500)
-          .attr('x', (d) => barsX(d.value / 100) + 5)
-          .text((d) => {
-            if (!(d.state == ' ' || d.state == '  ')) {
-              return `${d.value}%`
-            }
-          })
-
-        this.d3
-          .select(`${selector} .bar-title text`)
-          .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
-          .style('font-size', '18px')
-      })
-    },
-
-    updateCurvePlots() {
-      this.plots.forEach((plot) => {
-        const { data, type, xlabel } = plot
-        const { curvesSvg, curvesX, curvesY } = this.elements[type]
-        const selector = selectorsMap[type]
-
-        // Stack the data
-        const states = updatedStatesMap[xlabel]
-        const stackedData = this.d3.stack().keys(states)(data)
-
-        // Show the areas
-        const area = this.d3
-          .area()
-          .x((d) => curvesX(d.data.time))
-          .y0((d) => curvesY(d[0]))
-          .y1((d) => curvesY(d[1]))
-          .curve(this.d3.curveBasis)
-
-        curvesSvg
-          .selectAll(`${selector} .area`)
-          .data(stackedData)
-          .transition()
-          .duration(1000)
-          .style('fill', (d) => colorMap[d.key])
-          .attr('d', area)
-
-        // Add line between alive and death
-        const lifeCurve = this.d3
-          .line()
-          .x((d) => curvesX(d.data.time))
-          .y((d) => curvesY(d[0]))
-          .curve(this.d3.curveBasis)
-
-        curvesSvg
-          .selectAll(`${selector} .line`)
-          .data(() => {
-            if (xlabel === 'Diagnosis') {
-              return [stackedData[3]] // 3 alive states in time from Diagnosis
-            } else {
-              return [stackedData[3]] // 2 alive states in time from CR
-            }
-          })
-          .transition()
-          .duration(1000)
-          .attr('fill', 'none')
-          .attr('stroke', 'black')
-          .attr('d', lifeCurve)
-      })
-    },
-  },
+  mixins: [transitionMixin],
+  methods: {},
 }
 </script>
 

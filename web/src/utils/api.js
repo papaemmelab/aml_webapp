@@ -36,3 +36,7 @@ export const elnClassify = (data) => {
 export const newClassify = (data) => {
   return callApi(`/predict`, 'POST', data)
 }
+
+export const averageRisk = () => {
+  return callApi(`/average`, 'GET')
+}

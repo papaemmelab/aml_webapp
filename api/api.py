@@ -198,6 +198,77 @@ def eln_classification():
     }
 
 
+@APP.route("/api/v1/average", methods=["GET"])
+def average():
+    # 6 cached ELN dataframes
+    ELN_favorable_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
+    )
+    ELN_favorable_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv")
+    )
+    ELN_intermediate_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_intermediate_diagnosis.csv")
+    )
+    ELN_intermediate_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_intermediate_CR.csv")
+    )
+    ELN_adverse_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_adverse_diagnosis.csv")
+    )
+    ELN_adverse_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv")
+    )
+
+    # 6 cached NEW dataframes
+    NEW_favorable_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
+    )
+    NEW_favorable_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv")
+    )
+    NEW_intermediate_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_diagnosis.csv")
+    )
+    NEW_intermediate_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_CR.csv")
+    )
+    NEW_adverse_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_diagnosis.csv")
+    )
+    NEW_adverse_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv")
+    )
+
+    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
+    ELN_favorable_CR = rename_states(ELN_favorable_CR)
+    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
+    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
+    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
+    ELN_adverse_CR = rename_states(ELN_adverse_CR)
+    NEW_favorable_diagnosis = rename_states(NEW_favorable_diagnosis)
+    NEW_favorable_CR = rename_states(NEW_favorable_CR)
+    NEW_intermediate_diagnosis = rename_states(NEW_intermediate_diagnosis)
+    NEW_intermediate_CR = rename_states(NEW_intermediate_CR)
+    NEW_adverse_diagnosis = rename_states(NEW_adverse_diagnosis)
+    NEW_adverse_CR = rename_states(NEW_adverse_CR)
+
+    return {
+        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
+        "ELN_favorable_CR": ELN_favorable_CR,
+        "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
+        "ELN_intermediate_CR": ELN_intermediate_CR,
+        "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
+        "ELN_adverse_CR": ELN_adverse_CR,
+        "NEW_favorable_diagnosis": NEW_favorable_diagnosis,
+        "NEW_favorable_CR": NEW_favorable_CR,
+        "NEW_intermediate_diagnosis": NEW_intermediate_diagnosis,
+        "NEW_intermediate_CR": NEW_intermediate_CR,
+        "NEW_adverse_diagnosis": NEW_adverse_diagnosis,
+        "NEW_adverse_CR": NEW_adverse_CR,
+    }
+
+
 @APP.route("/", methods=["GET"])
 def index():
     """Serve the main html."""

@@ -30,7 +30,7 @@
 <script>
 import PatientInput from '@/components/PatientInput'
 import PatientOutcome from '@/components/PatientOutcome'
-import InputFooter from '@/components/InputFooter'
+// import InputFooter from '@/components/InputFooter'
 import MskLogo from '@/assets/MskLogo'
 
 export default {
@@ -38,7 +38,7 @@ export default {
   components: {
     PatientInput,
     PatientOutcome,
-    InputFooter,
+    // InputFooter,
     MskLogo
   },
   data() {

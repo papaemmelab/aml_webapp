@@ -17,6 +17,10 @@
         <state-plots />
       </sui-tab-pane>
 
+      <sui-tab-pane title="Risk Strata" :loading="loading">
+        <risk-plots />
+      </sui-tab-pane>
+
       <sui-tab-pane
         title="Contributing Factors"
         :loading="loading"
@@ -55,6 +59,7 @@
 import PatientSummary from '@/components/PatientSummary'
 import CohortPlots from '@/components/CohortPlots'
 import StatePlots from '@/components/StatePlots'
+import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
 import { mapGetters } from 'vuex'
 
@@ -63,6 +68,7 @@ export default {
   components: {
     CohortPlots,
     StatePlots,
+    RiskPlots,
     BetaZPlots,
     PatientSummary
   },
