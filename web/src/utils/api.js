@@ -37,6 +37,6 @@ export const newClassify = (data) => {
   return callApi(`/predict`, 'POST', data)
 }
 
-export const averageRisk = () => {
+export const fetchAverages = () => {
   return callApi(`/average`, 'GET')
 }

@@ -2,16 +2,18 @@
   <div class="outcome">
     <!-- Patient Summary -->
     <div is="sui-header" class="summary-header">Patient Risk Assesment:</div>
-    <patient-summary />
-    <cohort-plots />
+    <div class="patient-summary">
+      <patient-summary />
+      <cohort-plots />
+    </div>
 
     <!-- Classification Info Tabs-->
-    <sui-tab :menu="{ tabular: false, pointing: true }">
+    <sui-tab :menu="{ tabular: false, attached: true }">
       <sui-tab-pane title="Patient Summary" :loading="loading">
         <state-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane title="Risk Strata" :loading="loading">
+      <sui-tab-pane title="Risk Strata" :loading="averageLoading">
         <risk-plots />
       </sui-tab-pane>
 
@@ -54,6 +56,7 @@ import StatePlots from '@/components/StatePlots'
 import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
 import { mapGetters } from 'vuex'
+import { fetchAverages } from '@/utils/api'
 
 export default {
   name: 'PatientOutcome',
@@ -64,10 +67,21 @@ export default {
     BetaZPlots,
     PatientSummary,
   },
+  created() {
+    this.queryAverageRiskData()
+  },
   computed: {
-    ...mapGetters(['newLoading', 'elnLoading']),
+    ...mapGetters(['newLoading', 'elnLoading', 'averageLoading']),
     loading() {
       return this.newLoading || this.elnLoading
+    },
+  },
+  methods: {
+    queryAverageRiskData() {
+      this.$store.commit('setAverageLoading', true)
+      fetchAverages()
+        .then((response) => this.$store.commit('updateAverageRisk', response))
+        .finally(() => this.$store.commit('setAverageLoading', false))
     },
   },
 }
@@ -76,7 +90,6 @@ export default {
 <style lang="scss">
 .outcome {
   margin: 24px;
-  border: 1px solid #edeffa;
 
   .ui.label {
     border-radius: 2px;
@@ -94,6 +107,7 @@ export default {
       color: white;
     }
   }
+
   .ui.button.blue {
     background-color: #2e68bd;
     &:hover {
@@ -115,6 +129,13 @@ export default {
   .forest-plots img {
     width: 100%;
     height: auto;
+  }
+
+  .patient-summary {
+    display: flex;
+    justify-content: space-between;
+    border: 1px solid #edeffa;
+    margin-bottom: 24px;
   }
 }
 </style>

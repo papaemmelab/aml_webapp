@@ -74,12 +74,6 @@ const selectorsMap = {
 
 export default {
   name: 'RiskPlots',
-  props: {
-    data: {
-      type: Object,
-      default: () => ({}),
-    },
-  },
   data() {
     return {
       d3: this.$d3,

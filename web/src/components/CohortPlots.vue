@@ -1,5 +1,5 @@
 <template>
-  <div id="cohort_distribution"></div>
+  <div id="cohort-distribution"></div>
 </template>
 
 <script>
@@ -66,11 +66,11 @@ export default {
       const boxWidth = 70
 
       // remove previous plots if calculate >1 times
-      this.$d3.selectAll('#cohort_distribution svg').remove()
+      this.$d3.selectAll('#cohort-distribution svg').remove()
 
       // append the svg object to the body of the page
       this.svg = this.$d3
-        .select('#cohort_distribution')
+        .select('#cohort-distribution')
         .append('svg')
         .attr('width', width + margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
@@ -235,8 +235,8 @@ export default {
         .filter(([key]) => Object.keys(this.fieldsToPlot).includes(key))
         .map(([key, value]) => ({ key: key, val: value }))
 
-      this.svg.selectAll('#cohort_distribution .dot').remove()
-      this.svg.selectAll('#cohort_distribution .dot-text').remove()
+      this.svg.selectAll('#cohort-distribution .dot').remove()
+      this.svg.selectAll('#cohort-distribution .dot-text').remove()
 
       // Appends a Circle for the patient datapoint
       this.svg
