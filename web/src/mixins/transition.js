@@ -1,6 +1,13 @@
-import { statesMap, colorMap, updatedStatesMap, margin, width, height } from '@/mixins/constants'
+import {
+  statesMap,
+  colorMap,
+  updatedStatesMap,
+  margin,
+  width,
+  height,
+} from '@/mixins/constants'
 
-export default {  
+export default {
   methods: {
     renderPlots() {
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
@@ -19,9 +26,6 @@ export default {
 
       // append the svg object to the body of the page
       const chartDiv = this.d3.select(selector)
-
-      // remove previous plots if click calculate more than one times
-      // chartDiv.selectAll('svg').remove()
 
       const curvesSvg = chartDiv
         .append('svg')
@@ -345,7 +349,6 @@ export default {
         .padding(10)
 
       this.plots.forEach((plot) => {
-
         // depends on where user clicks, number of states can be different
         const states = updatedStatesMap[plot.xlabel]
         const selector = this.selectorsMap[plot.type]
@@ -353,7 +356,12 @@ export default {
 
         this.d3
           .selectAll(`${selector} .barYlabel`)
-          .call(this.d3.axisLeft(barsY).tickSize(0).tickPadding(5))
+          .call(
+            this.d3
+              .axisLeft(barsY)
+              .tickSize(0)
+              .tickPadding(5)
+          )
           .selectAll('text')
           .style('text-anchor', 'end')
 
@@ -367,10 +375,17 @@ export default {
           state,
           value: Math.round(stateValues[state] * 100),
         }))
-        if (plot.xlabel == 'CR'){
-          var dummy1 = {state: ' ', value: 0}
-          var dummy2 = {state: '  ', value: 0}
-          timeStates = [dummy1, timeStates[1],timeStates[2],timeStates[3],timeStates[4], dummy2]
+        if (plot.xlabel == 'CR') {
+          var dummy1 = { state: ' ', value: 0 }
+          var dummy2 = { state: '  ', value: 0 }
+          timeStates = [
+            dummy1,
+            timeStates[1],
+            timeStates[2],
+            timeStates[3],
+            timeStates[4],
+            dummy2,
+          ]
         }
         const barWidth = 50
 
@@ -391,15 +406,15 @@ export default {
           .duration(500)
           .attr('x', (d) => barsX(d.value / 100) + 10)
           .text((d) => {
-            if (!(d.state == " " || d.state == "  ")){
+            if (!(d.state == ' ' || d.state == '  ')) {
               return `${d.value}%`
-          }})
+            }
+          })
 
         this.d3
           .select(`${selector} .bar-title text`)
           .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
       })
     },
-    
-  }
+  },
 }
