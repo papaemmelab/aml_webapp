@@ -1,13 +1,60 @@
-import {
-  statesMap,
-  colorMap,
-  updatedStatesMap,
-  margin,
-  width,
-  height,
-} from '@/mixins/constants'
+const statesMap = {
+  Diagnosis: [
+    'Alive',
+    'Alive in CR',
+    'Alive in Relapse',
+    'Death in CR',
+    'Death in Relapse',
+    'Death without CR',
+  ],
+  CR: ['Alive in CR', 'Alive in Relapse', 'Death in CR', 'Death in Relapse'],
+}
+
+const updatedStatesMap = {
+  Diagnosis: [
+    'Alive',
+    'Alive in CR',
+    'Alive in Relapse',
+    'Death in CR',
+    'Death in Relapse',
+    'Death without CR',
+  ],
+  CR: [
+    ' ',
+    'Alive in CR',
+    'Alive in Relapse',
+    'Death in CR',
+    'Death in Relapse',
+    '  ',
+  ],
+}
+
+const colorMap = {
+  Alive: '#dae5af',
+  'Alive in CR': '#FDD49E',
+  'Alive in Relapse': '#FDBB84',
+  'Death in CR': '#FC8D59',
+  'Death in Relapse': '#E34A33',
+  'Death without CR': '#B30000',
+}
+
+// set the dimensions and margins of the graph
+const margin = { top: 20, right: 40, bottom: 60, left: 60 }
+const width = 500 - margin.left - margin.right
+const height = 450 - margin.top - margin.bottom
+
+const curvesWidth = width
+const barsWidth = width / 2
+const barWidth = 50
 
 export default {
+  data() {
+    return {
+      colorMap,
+      statesMap,
+      updatedStatesMap,
+    }
+  },
   methods: {
     renderPlots() {
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
@@ -29,20 +76,22 @@ export default {
 
       const curvesSvg = chartDiv
         .append('svg')
-        .attr('width', width + margin.left + margin.right)
+        .attr('width', curvesWidth + margin.left)
         .attr('height', height + margin.top + margin.bottom)
         .append('g')
         .attr('class', 'curves-plot')
         .attr('transform', `translate(${margin.left}, ${margin.top})`)
 
       // Add X axis
+      const maxYears = 5
       const curvesX = this.d3
         .scaleLinear()
-        .domain([0, 5])
-        .range([0, width])
+        .domain([0, maxYears + 0.05])
+        .range([0, curvesWidth])
 
       curvesSvg
         .append('g')
+        .attr('class', 'curves-axis')
         .attr('transform', `translate(0, ${height})`)
         .call(this.d3.axisBottom(curvesX).ticks(5))
 
@@ -52,14 +101,17 @@ export default {
         .domain([0, 1])
         .range([height, 0])
 
-      curvesSvg.append('g').call(this.d3.axisLeft(curvesY))
+      curvesSvg
+        .append('g')
+        .attr('class', 'curves-axis')
+        .call(this.d3.axisLeft(curvesY))
 
       // text label for the x axis
       curvesSvg
         .append('text')
         .attr(
           'transform',
-          `translate(${width / 2}, ${height + margin.top + 20})`
+          `translate(${curvesWidth / 2}, ${height + margin.top + 20})`
         )
         .style('text-anchor', 'middle')
         .text(`Time from ${xlabel} (Years)`)
@@ -128,8 +180,9 @@ export default {
             curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
           )
         })
-        .attr('x', () => width - 20)
+        .attr('x', () => curvesWidth - 20)
         .text((d) => d)
+        .attr('class', 'state-plot-label')
 
       // Create the black vertical line to follow mouse
       this.d3
@@ -162,10 +215,8 @@ export default {
           this.d3.selectAll('.vertical-line').style('opacity', '1')
         })
         .on('mousemove', (d, i, dim) => {
-          const mouseX = this.d3.mouse(dim[i])[0]
-          // const invertedX = curvesX.invert(mouseX)
-
           // Show Vertical Line
+          const mouseX = this.d3.mouse(dim[i])[0]
           const offset = 2 // Used so the line doesn't interfere with the layer on hover
           this.d3
             .selectAll('.vertical-line')
@@ -252,7 +303,7 @@ export default {
 
     createBarPlot(chartDiv, plot) {
       const states = statesMap[plot.xlabel]
-      const barsX = this.d3.scaleLinear().range([0, width])
+      const barsX = this.d3.scaleLinear().range([0, barsWidth])
       const barsY = this.d3
         .scaleBand()
         .range([height, 0])
@@ -261,10 +312,10 @@ export default {
       const barsSvg = chartDiv
         .append('svg')
         .attr('class', 'bars-svg')
-        .attr('width', width + margin.left + margin.right)
+        .attr('width', barsWidth + 2 * margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
         .append('g')
-        .attr('transform', `translate(${margin.left}, ${margin.top})`)
+        .attr('transform', `translate(${2 * margin.left}, ${margin.top})`)
 
       barsY.domain(states)
       barsX.domain([0, 100])
@@ -279,7 +330,7 @@ export default {
         .attr('y', (d) => barsY(d) - 30)
         .attr('height', 60)
         .attr('x', () => barsX(0))
-        .attr('width', () => width - barsX(0))
+        .attr('width', () => barsWidth - barsX(0))
 
       barsSvg
         .selectAll('.bar-labels')
@@ -300,7 +351,7 @@ export default {
         .append('g')
         .attr('class', 'bar-title')
         .append('text')
-        .attr('x', width / 2)
+        .attr('x', barsWidth / 2)
         .attr('y', 0)
         .attr('text-anchor', 'middle')
 
@@ -321,7 +372,7 @@ export default {
         .append('text')
         .attr(
           'transform',
-          `translate(${width / 2}, ${height + margin.top + 20})`
+          `translate(${barsWidth / 2}, ${height + margin.top + 20})`
         )
         .style('text-anchor', 'middle')
         .attr('font-family', 'sans-serif')
@@ -342,7 +393,7 @@ export default {
 
     updateBarPlots(d) {
       // bars scales
-      const barsX = this.d3.scaleLinear().range([0, width])
+      const barsX = this.d3.scaleLinear().range([0, barsWidth])
       const barsY = this.d3
         .scaleBand()
         .range([height, 0])
@@ -366,18 +417,19 @@ export default {
           .style('text-anchor', 'end')
 
         // d is a time point; given the time point,
+        d = d >= 0 ? d : 0
         let stateValues = plot.data.filter((row) => row.time >= d)[0]
         if (plot.xlabel === 'CR') {
           delete stateValues['Alive']
           delete stateValues['Death without CR']
         }
-        var timeStates = states.map((state) => ({
+        let timeStates = states.map((state) => ({
           state,
           value: Math.round(stateValues[state] * 100),
         }))
         if (plot.xlabel == 'CR') {
-          var dummy1 = { state: ' ', value: 0 }
-          var dummy2 = { state: '  ', value: 0 }
+          const dummy1 = { state: ' ', value: 0 }
+          const dummy2 = { state: '  ', value: 0 }
           timeStates = [
             dummy1,
             timeStates[1],
@@ -387,7 +439,6 @@ export default {
             dummy2,
           ]
         }
-        const barWidth = 50
 
         this.d3
           .selectAll(`${selector} .bar rect`)
@@ -414,6 +465,7 @@ export default {
         this.d3
           .select(`${selector} .bar-title text`)
           .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
+          .style('font-size', '18px')
       })
     },
   },

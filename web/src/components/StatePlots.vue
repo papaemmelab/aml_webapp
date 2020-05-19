@@ -1,5 +1,5 @@
 <template>
-  <div ref="statePlots" id="state-plots">
+  <div ref="statePlots" id="state-plots" class="transition-plots">
     <sui-button-group>
       <sui-button
         @click="
@@ -21,9 +21,8 @@
       </sui-button>
     </sui-button-group>
 
-    <div id="patient-chart">
-      <h2 class="title">{{ newClassification.summary_title }}</h2>
-    </div>
+    <h2 class="title">{{ newClassification.summary_title }}</h2>
+    <div id="patient-chart" class="center-flex"></div>
 
     <sui-button-group>
       <sui-button
@@ -46,34 +45,26 @@
       </sui-button>
     </sui-button-group>
 
-    <div id="average-chart">
-      <h2 class="title">
-        Average
-        <span
-          :class="[
-            'ui label title-label',
-            newClassification.NEW_classification,
-          ]"
-          >{{ newClassification.NEW_classification }}</span
-        >
-        patient in {{ newProposal ? 'New' : 'ELN' }}
-        classification
-      </h2>
-    </div>
+    <h2 class="title">
+      Average
+      <span
+        :class="[
+          'ui label title-label',
+          newProposal ? newCategory : elnCategory,
+          ,
+        ]"
+        >{{ newProposal ? newCategory : elnCategory }}</span
+      >
+      Patient in {{ newProposal ? 'New' : 'ELN' }}
+      Classification
+    </h2>
+    <div id="average-chart" class="center-flex"></div>
   </div>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
 import transitionMixin from '@/mixins/transition'
-import {
-  statesMap,
-  updatedStatesMap,
-  colorMap,
-  margin,
-  width,
-  height,
-} from '@/mixins/constants'
 
 const selectorsMap = {
   patient: '#patient-chart',
@@ -110,7 +101,12 @@ export default {
     },
   },
   computed: {
-    ...mapGetters(['newClassification', 'elnClassification']),
+    ...mapGetters([
+      'newClassification',
+      'elnClassification',
+      'newCategory',
+      'elnCategory',
+    ]),
     plots() {
       const data = this.newClassification
       const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
@@ -154,14 +150,14 @@ export default {
     },
   },
   mixins: [transitionMixin],
-  methods: {},
 }
 </script>
 
 <style lang="scss">
-#state-plots {
+.transition-plots {
   .title {
     color: #00113d;
+    margin-left: 12px;
   }
   text {
     font-family: DM Sans;
@@ -178,10 +174,6 @@ export default {
       stroke: #ccc;
     }
   }
-  .ui.label.title-label {
-    line-height: 11px;
-    vertical-align: text-bottom;
-  }
   .ui.buttons {
     border: 1px solid #edeffa;
     border-radius: 5px;
@@ -189,6 +181,7 @@ export default {
     box-shadow: 0px 7px 20px rgba(130, 122, 132, 0.05);
     height: 40px;
     float: right;
+    margin-right: 12px;
     .active {
       color: #1e4781;
       background: white;
@@ -201,6 +194,21 @@ export default {
       color: #a8b1c7;
       background: transparent;
     }
+  }
+  .ui.label.title-label {
+    line-height: 11px;
+    vertical-align: text-bottom;
+    text-transform: uppercase;
+  }
+
+  .center-flex {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+  }
+
+  h2.title {
+    margin-top: 0;
   }
 }
 </style>

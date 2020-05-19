@@ -11,9 +11,9 @@
               </div>
               <div
                 v-else-if="newCategory"
-                :class="['ui', 'label', newCategory]"
+                :class="['ui label upper', newCategory]"
               >
-                {{ newCategory.toUpperCase() }}
+                {{ newCategory }}
               </div>
             </td>
           </tr>
@@ -25,9 +25,9 @@
               </div>
               <div
                 v-else-if="elnCategory"
-                :class="['ui', 'label', elnCategory]"
+                :class="['ui label upper', elnCategory]"
               >
-                {{ elnCategory.toUpperCase() }}
+                {{ elnCategory }}
               </div>
             </td>
           </tr>
@@ -113,6 +113,12 @@ export default {
     &.summary-value {
       font-weight: bold;
     }
+    &.summary-field {
+      min-width: 190px;
+    }
+  }
+  .upper {
+    text-transform: uppercase;
   }
 }
 </style>
