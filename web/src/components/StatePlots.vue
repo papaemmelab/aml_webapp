@@ -187,7 +187,7 @@ export default {
       background: white;
       border-radius: 5px;
       height: 34px;
-      margin: 3px;
+      margin: 2px;
       box-shadow: 0px 7px 20px rgba(130, 122, 132, 0.05);
     }
     .inactive {

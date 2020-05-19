@@ -278,4 +278,7 @@ export default {
     font-family: DM Sans;
   }
 }
+#cohort-distribution {
+  overflow: auto;
+}
 </style>

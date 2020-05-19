@@ -8,7 +8,7 @@
     </div>
 
     <!-- Classification Info Tabs-->
-    <sui-tab :menu="{ tabular: false, attached: true }">
+    <sui-tab :menu="{ tabular: false, attached: true }" class="outcome-tabs">
       <sui-tab-pane title="Patient Summary" :loading="loading">
         <state-plots />
       </sui-tab-pane>
@@ -136,6 +136,27 @@ export default {
     justify-content: space-between;
     border: 1px solid #edeffa;
     margin-bottom: 24px;
+  }
+
+  .outcome-tabs {
+    .ui.menu.attached,
+    .ui.tab {
+      border: 1px solid #edeffa;
+    }
+    .ui.menu .item {
+      color: #a8b1c7;
+      background: #f6f9ff;
+      height: 50px;
+      &.active {
+        color: #1e4781;
+        background: white;
+        font-weight: bold;
+      }
+      span {
+        font-family: DM Sans;
+        font-size: 16px;
+      }
+    }
   }
 }
 </style>

@@ -106,6 +106,7 @@ export default {
     color: #00113d;
     &.summary-value {
       font-weight: bold;
+      min-width: 120px;
     }
     &.summary-field {
       min-width: 190px;

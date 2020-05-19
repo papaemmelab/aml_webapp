@@ -315,7 +315,7 @@ export default {
         .attr('width', barsWidth + 2 * margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
         .append('g')
-        .attr('transform', `translate(${2 * margin.left}, ${margin.top})`)
+        .attr('transform', `translate(${3 * margin.left}, ${margin.top})`)
 
       barsY.domain(states)
       barsX.domain([0, 100])
@@ -415,6 +415,7 @@ export default {
           )
           .selectAll('text')
           .style('text-anchor', 'end')
+          .style('font-size', '14px')
 
         // d is a time point; given the time point,
         d = d >= 0 ? d : 0

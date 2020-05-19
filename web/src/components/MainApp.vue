@@ -59,10 +59,11 @@ body {
   }
   .pushable {
     height: calc(100vh - 130px);
-  }
-  .pusher {
-    height: calc(100vh - 130px);
-    width: calc(100vw - 450px);
+    .pusher {
+      width: calc(100vw - 450px);
+      height: 100%;
+      overflow: scroll;
+    }
   }
   .ui.menu.navbar {
     height: 130px;
