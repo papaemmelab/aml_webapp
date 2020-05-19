@@ -8,6 +8,10 @@ import { fetchCohort } from '@/utils/api'
 import fieldDefinitions from '@/utils/fields'
 import { mapGetters } from 'vuex'
 
+const ptColor = '#F2994A'
+const textColor = '#00113D'
+const violinColor = '#A0A0A066'
+
 export default {
   name: 'CohortPlots',
   mounted() {
@@ -42,10 +46,10 @@ export default {
     },
 
     closest_density(num, arr) {
-      var curr = arr[0][1]
-      var diff = Math.abs(num - arr[0][0])
-      for (var val = 0; val < arr.length; val++) {
-        var newdiff = Math.abs(num - arr[val][0])
+      let curr = arr[0][1]
+      let diff = Math.abs(num - arr[0][0])
+      for (let val = 0; val < arr.length; val++) {
+        let newdiff = Math.abs(num - arr[val][0])
         if (newdiff < diff) {
           diff = newdiff
           curr = arr[val][1]
@@ -55,16 +59,14 @@ export default {
     },
 
     renderCohortPlot() {
+      // set the dimensions and margins of the graph
+      const margin = { top: 30, right: 10, bottom: 10, left: 10 }
+      const width = 700 - margin.left - margin.right
+      const height = 160 - margin.top - margin.bottom
       const boxWidth = 70
-      const violinColor = '#A0A0A066'
 
       // remove previous plots if calculate >1 times
       this.$d3.selectAll('#cohort_distribution svg').remove()
-
-      // set the dimensions and margins of the graph
-      const margin = { top: 30, right: 10, bottom: 10, left: 20 }
-      const width = 800 - margin.left - margin.right
-      const height = 200 - margin.top - margin.bottom
 
       // append the svg object to the body of the page
       this.svg = this.$d3
@@ -115,7 +117,6 @@ export default {
           .scaleLinear()
           .range([0, boxWidth])
           .domain([-maxNum, maxNum])
-        // .domain([-maxNum, maxNum])
 
         return {
           attr: dimension,
@@ -131,7 +132,7 @@ export default {
         }
       })
 
-      // Build the X scale -> it find the best position for each Y axis
+      // Build the X scale -> it finds the best position for each Y axis
       const x = this.$d3
         .scalePoint()
         .range([0, width])
@@ -140,43 +141,46 @@ export default {
 
       // Show for the q1
       this.svg
-        .selectAll('q1lines')
+        .selectAll('q1-lines')
         .data(ys)
         .enter()
         .append('line')
+        .attr('class', 'q1-lines')
         .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
         .attr('x1', (d) => vx[d.attr](-d.q1den))
         .attr('x2', (d) => vx[d.attr](d.q1den))
         .attr('y1', (d) => y[d.attr](d.q1))
         .attr('y2', (d) => y[d.attr](d.q1))
-        .attr('stroke', 'black')
+        .attr('stroke', textColor)
         .attr('stroke-dasharray', 4)
         .style('fill', 'white')
 
       this.svg
-        .selectAll('medianLines')
+        .selectAll('median-lines')
         .data(ys)
         .enter()
         .append('line')
+        .attr('class', 'median-lines')
         .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
         .attr('x1', (d) => vx[d.attr](-d.medianden))
         .attr('x2', (d) => vx[d.attr](d.medianden))
         .attr('y1', (d) => y[d.attr](d.median))
         .attr('y2', (d) => y[d.attr](d.median))
-        .attr('stroke', 'black')
+        .attr('stroke', textColor)
 
       // Show the q3
       this.svg
-        .selectAll('q3Lines')
+        .selectAll('q3-lines')
         .data(ys)
         .enter()
         .append('line')
+        .attr('class', 'q3-lines')
         .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
         .attr('x1', (d) => vx[d.attr](-d.q3den))
         .attr('x2', (d) => vx[d.attr](d.q3den))
         .attr('y1', (d) => y[d.attr](d.q3))
         .attr('y2', (d) => y[d.attr](d.q3))
-        .attr('stroke', 'black')
+        .attr('stroke', textColor)
         .attr('stroke-dasharray', 4)
 
       // Violin
@@ -188,10 +192,11 @@ export default {
         .curve(this.$d3.curveBasis)
 
       this.svg
-        .selectAll('myViolin')
+        .selectAll('violin')
         .data(ys)
         .enter() // So now we are working group per group
         .append('g')
+        .attr('class', 'violin')
         .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
         .append('path')
         .datum((d) => d.density.map((x) => x.concat([d.attr]))) // So now we are working density per density
@@ -201,10 +206,11 @@ export default {
 
       // Draw the axis:
       this.svg
-        .selectAll('myAxis')
+        .selectAll('violin-y-axis')
         .data(dimensions)
         .enter()
         .append('g')
+        .attr('class', 'violin-y-axis')
         .attr('transform', (d) => `translate(${x(d) - boxWidth / 2}, 0)`)
         // Build the axis with the call function
         .each((d, i, dim) => {
@@ -216,8 +222,8 @@ export default {
         .attr('y', -9)
         .attr('x', boxWidth / 2)
         .text((d) => this.fieldsToPlot[d].label)
-        .style('fill', 'black')
-        .style('font-size', 18)
+        .style('fill', textColor)
+        .style('font-size', 16)
 
       // Store in component data
       this.x = x
@@ -225,13 +231,12 @@ export default {
     },
 
     plotPatientData() {
-      const ptColor = '#f18900'
-
       const patientData = Object.entries(this.patientData)
         .filter(([key]) => Object.keys(this.fieldsToPlot).includes(key))
         .map(([key, value]) => ({ key: key, val: value }))
 
       this.svg.selectAll('#cohort_distribution .dot').remove()
+      this.svg.selectAll('#cohort_distribution .dot-text').remove()
 
       // Appends a Circle for the patient datapoint
       this.svg
@@ -246,7 +251,31 @@ export default {
         .attr('fill', ptColor)
         .attr('stroke', 'white')
         .attr('stroke-width', 2)
+
+      this.svg
+        .selectAll('.dot-text')
+        .data(patientData)
+        .enter()
+        .append('text')
+        .attr('x', (d) => this.x(d.key) + 12)
+        .attr('y', (d) => this.y[d.key](d.val) + 5)
+        .text((d) => d.val)
+        .style('fill', textColor)
     },
   },
 }
 </script>
+
+<style lang="scss">
+.violin-y-axis {
+  path {
+    stroke: #ccc;
+  }
+  .tick line {
+    stroke: #ccc;
+  }
+  text {
+    font-family: DM Sans;
+  }
+}
+</style>

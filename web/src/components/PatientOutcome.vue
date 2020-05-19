@@ -1,13 +1,19 @@
 <template>
-  <sui-container fluid>
+  <div class="outcome">
     <!-- Patient Summary -->
-    <h2 class="grey--text">Patient Risk Assesment:</h2>
+    <div
+      is="sui-header"
+      class="summary-header"
+    >Patient Risk Assesment:</div>
     <patient-summary />
     <cohort-plots />
 
     <!-- Classification Info Tabs-->
     <sui-tab :menu="{ tabular: false, pointing: true }">
-      <sui-tab-pane title="Patient Summary" :loading="loading">
+      <sui-tab-pane
+        title="Patient Summary"
+        :loading="loading"
+      >
         <state-plots />
       </sui-tab-pane>
 
@@ -15,7 +21,10 @@
         <risk-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane title="Contributing Factors" :loading="loading">
+      <sui-tab-pane
+        title="Contributing Factors"
+        :loading="loading"
+      >
         <p style="text-align:center;">
           <img
             src="https://aml-app.s3.amazonaws.com/static/transition.png"
@@ -29,7 +38,10 @@
         </div>
       </sui-tab-pane>
 
-      <sui-tab-pane title="Forest Plots" :loading="loading">
+      <sui-tab-pane
+        title="Forest Plots"
+        :loading="loading"
+      >
         <img
           v-for="i in [1, 2, 3, 4, 5]"
           :key="i"
@@ -40,7 +52,7 @@
         />
       </sui-tab-pane>
     </sui-tab>
-  </sui-container>
+  </div>
 </template>
 
 <script>
@@ -58,13 +70,54 @@ export default {
     StatePlots,
     RiskPlots,
     BetaZPlots,
-    PatientSummary,
+    PatientSummary
   },
   computed: {
     ...mapGetters(['newLoading', 'elnLoading']),
     loading() {
       return this.newLoading || this.elnLoading
-    },
-  },
+    }
+  }
 }
 </script>
+
+<style lang="scss">
+.outcome {
+  margin: 24px;
+  border: 1px solid #edeffa;
+
+  .ui.label {
+    border-radius: 2px;
+    border: 1px solid transparent;
+    &.favorable {
+      background-color: #b0ed63;
+      color: white;
+    }
+    &.intermediate {
+      background-color: #f2994a;
+      color: white;
+    }
+    &.adverse {
+      background-color: #eb5757;
+      color: white;
+    }
+  }
+  .ui.button.blue {
+    background-color: #2e68bd;
+    &:hover {
+      background-color: rgba(46, 104, 189, 0.8);
+    }
+  }
+
+  .ui.header.summary-header {
+    background: #f6f9ff;
+    border: 1px solid #edeffa;
+    border-radius: 4px 4px 0px 0px;
+    color: #00113d;
+    font-family: DM Sans;
+    font-size: 22px;
+    padding: 16px;
+    margin: 0px;
+  }
+}
+</style>

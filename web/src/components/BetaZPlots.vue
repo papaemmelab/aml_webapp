@@ -47,6 +47,8 @@ export default {
     renderBarPlot(data, transition) {
       const positiveColor = '#9ee8ff'
       const negativeColor = '#ffe29e'
+      // const positiveColor = '#f2994a88'
+      // const negativeColor = '#2e68bd88'
 
       // Set the dimensions and margins of the graph
       const margin = { top: 30, right: 30, bottom: 50, left: 90 }

@@ -1,8 +1,6 @@
 <template>
-  <div>
-    <h1 class="ui header">AML Risk Calculator</h1>
-    <div class="ui hidden divider"></div>
-    <div class="ui ordered vertical steps">
+  <div class="form-container">
+    <!-- <div class="ui ordered vertical steps">
       <a class="step">
         <div class="content">
           <div class="title">Enter Clinical Variables</div>
@@ -21,9 +19,9 @@
           <div class="description">Description</div>
         </div>
       </a>
-    </div>
+    </div>-->
     <sui-form>
-      <h4 class="ui dividing header">Clinical Information</h4>
+      <div is="sui-header">Clinical Information</div>
 
       <div class="field">
         <label>Gender:</label>
@@ -35,7 +33,7 @@
               name="gender"
               value="male"
             />
-            <label><i class="mars icon"></i>Male</label>
+            <i class="mars icon"></i>Male
           </div>
           <div class="field">
             <sui-checkbox
@@ -44,7 +42,7 @@
               name="gender"
               value="female"
             />
-            <label><i class="venus icon"></i>Female</label>
+            <i class="venus icon"></i>Female
           </div>
           <div class="field">
             <sui-checkbox
@@ -53,7 +51,7 @@
               name="gender"
               value="NA"
             />
-            <label><i class="genderless icon"></i>Unknown</label>
+            <i class="genderless icon"></i>Unknown
           </div>
         </div>
       </div>
@@ -65,37 +63,37 @@
             <sui-checkbox
               radio
               v-model="data.secondary"
+              label="Primary"
               name="secondary"
               value="1"
             />
-            <label>Primary</label>
           </div>
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.secondary"
+              label="Secondary"
               name="secondary"
               value="2"
             />
-            <label>Secondary</label>
           </div>
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.secondary"
+              label="Other"
               name="secondary"
               value="3"
             />
-            <label>Other</label>
           </div>
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.secondary"
+              label="N/A"
               name="secondary"
               value="NA"
             />
-            <label>N/A</label>
           </div>
         </div>
       </div>
@@ -104,16 +102,31 @@
         <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
         <div class="inline fields">
           <div class="field">
-            <sui-checkbox radio v-model="data.ahd" name="ahd" value="1" />
-            <label>Yes</label>
+            <sui-checkbox
+              radio
+              v-model="data.ahd"
+              label="Yes"
+              name="ahd"
+              value="1"
+            />
           </div>
           <div class="field">
-            <sui-checkbox radio v-model="data.ahd" name="ahd" value="0" />
-            <label>No</label>
+            <sui-checkbox
+              radio
+              v-model="data.ahd"
+              label="No"
+              name="ahd"
+              value="0"
+            />
           </div>
           <div class="field">
-            <sui-checkbox radio v-model="data.ahd" name="ahd" value="NA" />
-            <label>Unknown</label>
+            <sui-checkbox
+              radio
+              v-model="data.ahd"
+              label="Unknown"
+              name="ahd"
+              value="NA"
+            />
           </div>
         </div>
       </div>
@@ -130,7 +143,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span><i>years</i> [0-120]</span>
+            <span class="field-units"> <i>years</i> [0-120] </span>
           </div>
         </div>
       </div>
@@ -148,7 +161,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span><i>1e-9/l</i> [0.2-532.7]</span>
+            <span class="field-units"> <i>1e-9/l</i> [0.2-532.7] </span>
           </div>
         </div>
       </div>
@@ -166,13 +179,13 @@
             />
           </div>
           <div class="eight wide field">
-            <span><i>1e-9/l</i> [2-2000]</span>
+            <span class="field-units"> <i>1e-9/l</i> [2-2000] </span>
           </div>
         </div>
       </div>
 
       <div class="field">
-        <label>Bone Marrow Blasts</label>
+        <label>Bone Marrow Blasts:</label>
         <div class="inline fields">
           <div class="eight wide field">
             <input
@@ -184,13 +197,13 @@
             />
           </div>
           <div class="eight wide field">
-            <span><i>%</i> [0-100]</span>
+            <span class="field-units"> <i>%</i> [0-100] </span>
           </div>
         </div>
       </div>
 
       <div class="field">
-        <label>Hemoglobin</label>
+        <label>Hemoglobin:</label>
         <div class="inline fields">
           <div class="eight wide field">
             <input
@@ -202,7 +215,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span><i>g/dl</i> [2.5-17.6]</span>
+            <span class="field-units"> <i>g/dl</i> [2.5-17.6] </span>
           </div>
         </div>
       </div>
@@ -214,70 +227,68 @@
             <sui-checkbox
               radio
               v-model="data.perf_status"
+              label="0"
               name="perf_status"
               value="0"
             />
-            <label>0</label>
           </div>
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.perf_status"
+              label="1"
               name="perf_status"
               value="1"
             />
-            <label>1</label>
           </div>
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.perf_status"
+              label="2"
               name="perf_status"
               value="2"
             />
-            <label>2</label>
           </div>
 
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.perf_status"
+              label="3"
               name="perf_status"
               value="3"
             />
-            <label>3</label>
           </div>
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.perf_status"
+              label="4"
               name="perf_status"
               value="4"
             />
-            <label>4</label>
           </div>
           <div class="field">
             <sui-checkbox
               radio
               v-model="data.perf_status"
+              label="N/A"
               name="perf_status"
               value="NA"
             />
-            <label>N/A</label>
           </div>
         </div>
       </div>
 
-      <h4 class="ui dividing header">
-        Known Driver Mutations
-      </h4>
+      <div is="sui-header">Known Driver Mutations</div>
 
       <div
         v-for="mutationType in Object.keys(mutations)"
         :key="mutationType"
-        class="mutation-fields"
+        class="mutation-fields field"
       >
-        <label>{{ mutationType }}</label>
+        <label>{{ mutationType }}:</label>
         <sui-dropdown
           fluid
           multiple
@@ -294,7 +305,7 @@
           v-for="({ label, min, max, units }, fieldName) in validationErrors"
           :key="fieldName"
         >
-          <b>Invalid {{ label }}: {{ data[fieldName] }} {{ units }}. </b>
+          <b>Invalid {{ label }}: {{ data[fieldName] }} {{ units }}.</b>
           Please select a value between {{ min }} and {{ max }} {{ units }}.
         </p>
       </sui-message>
@@ -302,7 +313,7 @@
       <div is="sui-button" class="ui button calculate" @click="computeOutcome">
         Calculate Patient Outcome
       </div>
-      <div is="sui-button" class="ui button basic reset" @click="resetForm">
+      <div is="sui-button" class="ui button reset" @click="resetForm">
         Reset
       </div>
     </sui-form>
@@ -400,9 +411,122 @@ export default {
 </script>
 
 <style lang="scss">
-.mutation-fields .ui.label {
-  font-weight: 200;
-  color: white;
-  background: #db2828;
+.form-container {
+  border: 1px solid #edeffa;
+  color: #5a6071;
+  margin: 24px;
+
+  .ui.header {
+    background: #f6f9ff;
+    border: 1px solid #edeffa;
+    border-radius: 4px 4px 0px 0px;
+    color: #00113d;
+    font-family: DM Sans;
+    font-size: 22px;
+    padding: 16px;
+  }
+  .ui.form .field {
+    padding-left: 16px;
+    padding-right: 16px;
+    font-family: DM Sans;
+    input {
+      border: 1px solid #dfe3ee;
+      border-radius: 2px;
+      color: #00113d;
+      &:not(.search) {
+        height: 50px;
+      }
+      &::placeholder {
+        color: #c1c8d4;
+        font-family: DM Sans;
+      }
+      &:focus {
+        border-color: #2e68bd;
+        border-radius: 2px;
+      }
+    }
+    i.icon {
+      color: #1e4781;
+      font-size: 18px;
+    }
+    label {
+      color: #00113d;
+      font-family: DM Sans;
+      font-size: 16px;
+    }
+    .inline.fields .field {
+      margin: 16px 0px;
+      label {
+        color: #5a6071;
+        font-family: DM Sans;
+        font-size: 14px;
+        padding-left: 36px;
+      }
+      span {
+        color: #9fa3af;
+      }
+    }
+
+    &.mutation-fields {
+      .dropdown {
+        border: 1px solid #dfe3ee;
+        border-radius: 2px;
+        i {
+          border: 0px;
+        }
+      }
+      .ui.label {
+        font-weight: 200;
+        color: white;
+        background: #2e68bd;
+        border: 1px solid #dfe3ee;
+        border-radius: 2px;
+        i {
+          color: white;
+          font-size: 9px;
+          margin-left: 10px;
+          opacity: 0.7;
+          vertical-align: 2px;
+        }
+      }
+    }
+  }
+  .ui.radio.checkbox label:before {
+    border: 1px solid #dfe3ee;
+    width: 24px;
+    height: 24px;
+    top: -3px;
+  }
+  .ui.radio.checkbox input:checked ~ label:after {
+    background: #2e68bd;
+    width: 30px;
+    height: 30px;
+    top: -6px;
+    left: -3px;
+  }
+  .ui.button {
+    border: 1px solid transparent;
+    padding: 18px 15px;
+    border-radius: 2px;
+    color: white;
+    margin: 16px;
+    &.calculate {
+      background: #f2994a;
+      width: 240px;
+      &:hover {
+        color: white;
+        background: rgba(242, 153, 74, 0.8);
+      }
+    }
+    &.reset {
+      background: white;
+      color: #00113d;
+      float: right;
+      width: 80px;
+      &:hover {
+        border: 1px solid #dfe3ee;
+      }
+    }
+  }
 }
 </style>

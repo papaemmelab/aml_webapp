@@ -1,5 +1,5 @@
-const POSITIVE_COLOR = "#9ee8ff",
-  NEGATIVE_COLOR = "#ffe29e"
+const POSITIVE_COLOR = '#9ee8ff',
+  NEGATIVE_COLOR = '#ffe29e'
 
 const renderBarPlot = (data, transition) => {
   // set the dimensions and margins of the graph
@@ -20,7 +20,7 @@ const renderBarPlot = (data, transition) => {
   const x = d3
     .scaleLinear()
     .domain(
-      d3.extent(data, function (d) {
+      d3.extent(data, function(d) {
         return parseFloat(d.BetaZ)
       })
     )
@@ -39,7 +39,7 @@ const renderBarPlot = (data, transition) => {
     .scaleBand()
     .range([0, height])
     .domain(
-      data.map(function (d) {
+      data.map(function(d) {
         return d.comp
       })
     )
@@ -58,33 +58,33 @@ const renderBarPlot = (data, transition) => {
     .attr('width', (d) => Math.abs(x(d.BetaZ) - x(0)))
     .attr('height', y.bandwidth())
     // .attr('fill', '#69b3a2')
-    .attr('fill', (d) => d.BetaZ < 0 ? NEGATIVE_COLOR : POSITIVE_COLOR)
+    .attr('fill', (d) => (d.BetaZ < 0 ? NEGATIVE_COLOR : POSITIVE_COLOR))
 
   // title
   svg
-    .append("text")
-    .attr("x", (width / 2))
-    .attr("y", -10)
-    .attr("text-anchor", "middle")
-    .attr("font-size", "20px")
+    .append('text')
+    .attr('x', width / 2)
+    .attr('y', -10)
+    .attr('text-anchor', 'middle')
+    .attr('font-size', '20px')
     .text(transition)
 
   // vertical line at 0
   svg
-    .append("line")
-    .attr("x1", x(0))
-    .attr("y1", 0)
-    .attr("x2", x(0))
-    .attr("y2", height)
-    .style("stroke-width", 2)
-    .style("stroke", "black")
-    .style("fill", "none")
+    .append('line')
+    .attr('x1', x(0))
+    .attr('y1', 0)
+    .attr('x2', x(0))
+    .attr('y2', height)
+    .style('stroke-width', 2)
+    .style('stroke', 'black')
+    .style('fill', 'none')
 
   // x label
   svg
     .append('text')
     .attr('transform', `translate(${width / 2},${height + margin.top + 10})`)
     .style('text-anchor', 'middle')
-    .attr("font-size", "10px")
+    .attr('font-size', '10px')
     .text('against transition ⇔ toward transition')
 }

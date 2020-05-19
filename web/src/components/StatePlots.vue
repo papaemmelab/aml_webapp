@@ -57,6 +57,9 @@ const selectorsMap = {
   average: '#average-chart',
 }
 
+const barsWidth = width / 2
+const barHeight = 50
+
 export default {
   name: 'StatePlots',
   props: {
@@ -95,7 +98,7 @@ export default {
         xlabel === 'Diagnosis' ? data['ptA_diagnosis'] : data['ptA_CR']
 
       var averageData = null
-      if (this.newProposal){
+      if (this.newProposal) {
         averageData =
           xlabel === 'Diagnosis'
             ? this.newClassification['average_ptA_diagnosis']
@@ -129,4 +132,14 @@ export default {
 }
 </script>
 
-<style lang="scss"></style>
+<style lang="scss">
+#state-plots {
+  text {
+    font-family: DM Sans;
+    fill: #00113d;
+  }
+  .state-plot-label {
+    fill: #000;
+  }
+}
+</style>
