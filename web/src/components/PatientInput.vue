@@ -314,7 +314,7 @@ import Vue from 'vue'
 import _ from 'lodash'
 import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
-import { newClassify, elnClassify } from '@/utils/api'
+import { newClassify, elnClassify, averageRisk } from '@/utils/api'
 
 export default {
   name: 'PatientInput',
@@ -376,6 +376,11 @@ export default {
             this.$store.commit('updateNewClassification', response)
           )
           .finally(() => this.$store.commit('setNewLoading', false))
+        averageRisk()
+          .then((response) => 
+            this.$store.commit('updateAverageRisk', response)
+          )
+          .finally(() => this.$store.commit('setAverageLoading', false))
       }
     },
     validateFields() {
