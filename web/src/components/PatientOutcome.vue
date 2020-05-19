@@ -1,19 +1,13 @@
 <template>
   <div class="outcome">
     <!-- Patient Summary -->
-    <div
-      is="sui-header"
-      class="summary-header"
-    >Patient Risk Assesment:</div>
+    <div is="sui-header" class="summary-header">Patient Risk Assesment:</div>
     <patient-summary />
     <cohort-plots />
 
     <!-- Classification Info Tabs-->
     <sui-tab :menu="{ tabular: false, pointing: true }">
-      <sui-tab-pane
-        title="Patient Summary"
-        :loading="loading"
-      >
+      <sui-tab-pane title="Patient Summary" :loading="loading">
         <state-plots />
       </sui-tab-pane>
 
@@ -21,10 +15,7 @@
         <risk-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane
-        title="Contributing Factors"
-        :loading="loading"
-      >
+      <sui-tab-pane title="Contributing Factors" :loading="loading">
         <p style="text-align:center;">
           <img
             src="https://aml-app.s3.amazonaws.com/static/transition.png"
@@ -41,6 +32,7 @@
       <sui-tab-pane
         title="Forest Plots"
         :loading="loading"
+        class="forest-plots"
       >
         <img
           v-for="i in [1, 2, 3, 4, 5]"
@@ -70,14 +62,14 @@ export default {
     StatePlots,
     RiskPlots,
     BetaZPlots,
-    PatientSummary
+    PatientSummary,
   },
   computed: {
     ...mapGetters(['newLoading', 'elnLoading']),
     loading() {
       return this.newLoading || this.elnLoading
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -118,6 +110,11 @@ export default {
     font-size: 22px;
     padding: 16px;
     margin: 0px;
+  }
+
+  .forest-plots img {
+    width: 100%;
+    height: auto;
   }
 }
 </style>
