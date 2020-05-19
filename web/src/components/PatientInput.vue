@@ -143,9 +143,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>years</i> [0-120]
-            </span>
+            <span class="field-units"> <i>years</i> [0-120] </span>
           </div>
         </div>
       </div>
@@ -163,9 +161,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>1e-9/l</i> [0.2-532.7]
-            </span>
+            <span class="field-units"> <i>1e-9/l</i> [0.2-532.7] </span>
           </div>
         </div>
       </div>
@@ -183,9 +179,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>1e-9/l</i> [2-2000]
-            </span>
+            <span class="field-units"> <i>1e-9/l</i> [2-2000] </span>
           </div>
         </div>
       </div>
@@ -203,9 +197,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>%</i> [0-100]
-            </span>
+            <span class="field-units"> <i>%</i> [0-100] </span>
           </div>
         </div>
       </div>
@@ -223,9 +215,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>g/dl</i> [2.5-17.6]
-            </span>
+            <span class="field-units"> <i>g/dl</i> [2.5-17.6] </span>
           </div>
         </div>
       </div>
@@ -310,10 +300,7 @@
         />
       </div>
 
-      <sui-message
-        error
-        :visible="hasErrors"
-      >
+      <sui-message error :visible="hasErrors">
         <p
           v-for="({ label, min, max, units }, fieldName) in validationErrors"
           :key="fieldName"
@@ -323,16 +310,12 @@
         </p>
       </sui-message>
 
-      <div
-        is="sui-button"
-        class="ui button calculate"
-        @click="computeOutcome"
-      >Calculate Patient Outcome</div>
-      <div
-        is="sui-button"
-        class="ui button reset"
-        @click="resetForm"
-      >Reset</div>
+      <div is="sui-button" class="ui button calculate" @click="computeOutcome">
+        Calculate Patient Outcome
+      </div>
+      <div is="sui-button" class="ui button reset" @click="resetForm">
+        Reset
+      </div>
     </sui-form>
   </div>
 </template>
@@ -351,21 +334,21 @@ export default {
       mutations,
       data: this.getDefaults(),
       validationErrors: {},
-      fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
-      selectedMutations: {}
+      fieldsToValidate: _.pickBy(fieldDefinitions, (i) => i.validation),
+      selectedMutations: {},
     }
   },
   computed: {
     hasErrors() {
       return !!Object.keys(this.validationErrors).length
-    }
+    },
   },
   methods: {
     getDefaults() {
       return Object.fromEntries(
         Object.entries(fieldDefinitions).map(([fieldName, prop]) => [
           fieldName,
-          prop.default
+          prop.default,
         ])
       )
     },
@@ -389,18 +372,18 @@ export default {
         this.$store.commit('setElnLoading', true)
         this.$store.commit('setNewLoading', true)
 
-        _.flatten(Object.values(this.selectedMutations)).forEach(mutation => {
+        _.flatten(Object.values(this.selectedMutations)).forEach((mutation) => {
           formData[mutation] = 1
         })
 
         // Create queries
         elnClassify(formData)
-          .then(response =>
+          .then((response) =>
             this.$store.commit('updateElnClassification', response)
           )
           .finally(() => this.$store.commit('setElnLoading', false))
         newClassify(formData)
-          .then(response =>
+          .then((response) =>
             this.$store.commit('updateNewClassification', response)
           )
           .finally(() => this.$store.commit('setNewLoading', false))
@@ -417,8 +400,8 @@ export default {
           }
         }
       )
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -459,6 +442,7 @@ export default {
     }
     i.icon {
       color: #1e4781;
+      font-size: 18px;
     }
     label {
       color: #00113d;

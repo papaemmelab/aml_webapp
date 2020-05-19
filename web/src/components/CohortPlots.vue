@@ -46,10 +46,10 @@ export default {
     },
 
     closest_density(num, arr) {
-      var curr = arr[0][1]
-      var diff = Math.abs(num - arr[0][0])
-      for (var val = 0; val < arr.length; val++) {
-        var newdiff = Math.abs(num - arr[val][0])
+      let curr = arr[0][1]
+      let diff = Math.abs(num - arr[0][0])
+      for (let val = 0; val < arr.length; val++) {
+        let newdiff = Math.abs(num - arr[val][0])
         if (newdiff < diff) {
           diff = newdiff
           curr = arr[val][1]
@@ -117,7 +117,6 @@ export default {
           .scaleLinear()
           .range([0, boxWidth])
           .domain([-maxNum, maxNum])
-        // .domain([-maxNum, maxNum])
 
         return {
           attr: dimension,
@@ -133,7 +132,7 @@ export default {
         }
       })
 
-      // Build the X scale -> it find the best position for each Y axis
+      // Build the X scale -> it finds the best position for each Y axis
       const x = this.$d3
         .scalePoint()
         .range([0, width])

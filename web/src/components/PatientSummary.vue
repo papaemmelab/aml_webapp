@@ -12,36 +12,40 @@
               <div
                 v-else-if="newCategory"
                 :class="['ui', 'label', newCategory]"
-              >{{ newCategory.toUpperCase() }}</div>
+              >
+                {{ newCategory.toUpperCase() }}
+              </div>
             </td>
           </tr>
           <tr>
             <td class="summary-field">ELN Classification</td>
             <td class="summary-value">
+              <div v-if="elnLoading">
+                <img src="../assets/loader.gif" />
+              </div>
               <div
-                v-if="elnCategory"
+                v-else-if="elnCategory"
                 :class="['ui', 'label', elnCategory]"
-              >{{ elnCategory.toUpperCase() }}</div>
+              >
+                {{ elnCategory.toUpperCase() }}
+              </div>
             </td>
           </tr>
 
           <tr v-if="Object.keys(newClassification).length">
             <td class="summary-field">Components</td>
-            <td class="summary-value">{{ newClassification.components.join(', ') }}</td>
+            <td class="summary-value">
+              {{ newClassification.components.join(', ') }}
+            </td>
           </tr>
 
-          <tr
-            v-for="(fieldValue, fieldName) in patientData"
-            :key="fieldName"
-          >
-            <td
-              v-if="fieldName in fieldDefinitions"
-              class="summary-field"
-            >{{ fieldDefinitions[fieldName].label }}</td>
-            <td
-              v-if="fieldName in fieldDefinitions"
-              class="summary-value"
-            >{{ fieldValue }} {{ fieldDefinitions[fieldName].units }}</td>
+          <tr v-for="(fieldValue, fieldName) in patientData" :key="fieldName">
+            <td v-if="fieldName in fieldDefinitions" class="summary-field">
+              {{ fieldDefinitions[fieldName].label }}
+            </td>
+            <td v-if="fieldName in fieldDefinitions" class="summary-value">
+              {{ fieldValue }} {{ fieldDefinitions[fieldName].units }}
+            </td>
           </tr>
 
           <tr
@@ -49,7 +53,9 @@
             :key="mutationType"
           >
             <td class="summary-field">{{ mutationType }} Mutations</td>
-            <td class="summary-value">{{ displayMutationList(mutationTypeList) }}</td>
+            <td class="summary-value">
+              {{ displayMutationList(mutationTypeList) }}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -69,7 +75,7 @@ export default {
   name: 'PatientSummary',
   data() {
     return {
-      fieldDefinitions
+      fieldDefinitions,
     }
   },
   computed: {
@@ -81,18 +87,18 @@ export default {
       'newCategory',
       'elnCategory',
       'newLoading',
-      'elnLoading'
-    ])
+      'elnLoading',
+    ]),
   },
   methods: {
     displayMutationList(mutationTypeList) {
-      const mutationTexts = mutationTypeList.map(mutation => {
-        const match = mutationList.filter(m => m.key === mutation)
+      const mutationTexts = mutationTypeList.map((mutation) => {
+        const match = mutationList.filter((m) => m.key === mutation)
         return match.length ? match[0].text : ''
       })
       return mutationTexts.join(', ')
-    }
-  }
+    },
+  },
 }
 </script>
 

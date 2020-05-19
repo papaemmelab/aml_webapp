@@ -12,6 +12,11 @@ const fieldsDefinitions = {
     verboseLabel: 'Antecedent of Hematological Disorder (ex. MDS)',
     default: 'NA',
   },
+  perf_status: {
+    label: 'Performance',
+    verboseLabel: 'Performance (ECOG)',
+    default: 'NA',
+  },
   age: {
     min: 0,
     max: 120,
