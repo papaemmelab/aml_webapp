@@ -11,12 +11,7 @@
     <sui-sidebar-pushable>
       <!-- animation="push" -->
       <!-- @click="showSidebar = !showSidebar" -->
-      <sui-menu
-        is="sui-sidebar"
-        :visible="showSidebar"
-        width="wide"
-        vertical
-      >
+      <sui-menu is="sui-sidebar" :visible="showSidebar" width="wide" vertical>
         <patient-input />
       </sui-menu>
 
@@ -30,7 +25,6 @@
 <script>
 import PatientInput from '@/components/PatientInput'
 import PatientOutcome from '@/components/PatientOutcome'
-// import InputFooter from '@/components/InputFooter'
 import MskLogo from '@/assets/MskLogo'
 
 export default {
@@ -38,14 +32,13 @@ export default {
   components: {
     PatientInput,
     PatientOutcome,
-    // InputFooter,
-    MskLogo
+    MskLogo,
   },
   data() {
     return {
-      showSidebar: true
+      showSidebar: true,
     }
-  }
+  },
 }
 </script>
 
@@ -58,14 +51,18 @@ body {
 
 .main-container {
   height: 100vh;
-  .pushable {
-    height: calc(100vh - 130px);
-  }
   .ui.wide.left.sidebar {
     width: 450px !important;
   }
   .ui.visible.wide.left.sidebar ~ .pusher {
     transform: translate3d(450px, 0, 0);
+  }
+  .pushable {
+    height: calc(100vh - 130px);
+  }
+  .pusher {
+    height: calc(100vh - 130px);
+    width: calc(100vw - 450px);
   }
   .ui.menu.navbar {
     height: 130px;
