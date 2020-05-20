@@ -29,13 +29,22 @@ const updatedStatesMap = {
   ],
 }
 
+// const colorMap = {
+//   Alive: '#dae5af',
+//   'Alive in CR': '#FDD49E',
+//   'Alive in Relapse': '#FDBB84',
+//   'Death in CR': '#FC8D59',
+//   'Death in Relapse': '#E34A33',
+//   'Death without CR': '#B30000',
+// }
+
 const colorMap = {
-  Alive: '#dae5af',
-  'Alive in CR': '#FDD49E',
-  'Alive in Relapse': '#FDBB84',
-  'Death in CR': '#FC8D59',
-  'Death in Relapse': '#E34A33',
-  'Death without CR': '#B30000',
+  Alive: '#B0ED63',
+  'Alive in CR': '#F4FF7B',
+  'Alive in Relapse': '#FFDE68',
+  'Death in CR': '#FFC657',
+  'Death in Relapse': '#FF9356',
+  'Death without CR': '#EB5757',
 }
 
 // set the dimensions and margins of the graph
@@ -45,16 +54,9 @@ const height = 450 - margin.top - margin.bottom
 
 const curvesWidth = width
 const barsWidth = width / 2
-const barWidth = 50
+const barHeight = 40
 
 export default {
-  data() {
-    return {
-      colorMap,
-      statesMap,
-      updatedStatesMap,
-    }
-  },
   methods: {
     renderPlots() {
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
@@ -168,7 +170,7 @@ export default {
 
       // Show the labels
       curvesSvg
-        .selectAll('labels')
+        .selectAll('.state-plot-labels')
         .data(states)
         .enter()
         .append('text')
@@ -264,8 +266,9 @@ export default {
         const selector = this.selectorsMap[type]
 
         // Stack the data
-        const states = updatedStatesMap[xlabel]
-        const stackedData = this.d3.stack().keys(states)(data)
+        const states = statesMap[xlabel]
+        const updateStates = updatedStatesMap[xlabel]
+        const stackedData = this.d3.stack().keys(updateStates)(data)
 
         // Show the areas
         const area = this.d3
@@ -298,6 +301,22 @@ export default {
           .attr('fill', 'none')
           .attr('stroke', 'black')
           .attr('d', lifeCurve)
+
+        // Update the labels
+        curvesSvg
+          .selectAll(`${selector} .state-plot-labels`)
+          .data(states)
+          .transition()
+          .duration(500)
+          .attr('y', (d, i) => {
+            const lastStateTimePoint =
+              stackedData[i][stackedData[i].length - 100]
+            return (
+              curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
+            )
+          })
+          .attr('x', () => curvesWidth - 20)
+          .text((d) => d)
       })
     },
 
@@ -447,9 +466,9 @@ export default {
           .transition()
           .duration(500)
           .attr('x', () => 0)
-          .attr('y', (d) => barsY(d.state) - barWidth / 2)
+          .attr('y', (d) => barsY(d.state) - barHeight / 2)
           .attr('width', (d) => barsX(d.value / 100))
-          .attr('height', barWidth)
+          .attr('height', barHeight)
 
         this.d3
           .selectAll(`${selector} .bar-labels text`)

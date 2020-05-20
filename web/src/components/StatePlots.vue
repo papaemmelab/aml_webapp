@@ -204,7 +204,7 @@ export default {
   .center-flex {
     display: flex;
     justify-content: center;
-    margin-top: 30px;
+    margin: 30px 0px;
   }
 
   h2.title {
