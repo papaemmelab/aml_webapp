@@ -479,7 +479,9 @@ export default {
         )
         this.d3
           .select(`${selector} .bar-title text`)
-          .text(`At time ${year} year(s). Survival ${survivalProbability}%`)
+          .text(
+            `At time ${year} year(s). Survival Prob. ${survivalProbability}%`
+          )
           .style('font-size', '18px')
       })
     },

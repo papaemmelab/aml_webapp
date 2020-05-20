@@ -105,7 +105,7 @@ export default {
         // Features of density estimate
         const kde = this.kernelDensityEstimator(
           this.kernelEpanechnikov((max - min) / 20),
-          y[dimension].ticks(50)
+          y[dimension].ticks(40)
         )
         const density = kde(vals)
         const q1den = this.closest_density(q1, density)
