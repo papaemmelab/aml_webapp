@@ -39,7 +39,7 @@ const colorMap = {
 }
 
 // set the dimensions and margins of the graph
-const margin = { top: 20, right: 40, bottom: 60, left: 60 }
+const margin = { top: 40, right: 60, bottom: 60, left: 60 }
 const width = 500 - margin.left - margin.right
 const height = 450 - margin.top - margin.bottom
 
@@ -111,7 +111,7 @@ export default {
         .append('text')
         .attr(
           'transform',
-          `translate(${curvesWidth / 2}, ${height + margin.top + 20})`
+          `translate(${curvesWidth / 2}, ${height + margin.top})`
         )
         .style('text-anchor', 'middle')
         .text(`Time from ${xlabel} (Years)`)
@@ -312,7 +312,7 @@ export default {
       const barsSvg = chartDiv
         .append('svg')
         .attr('class', 'bars-svg')
-        .attr('width', barsWidth + 2 * margin.left + margin.right)
+        .attr('width', barsWidth + 3 * margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
         .append('g')
         .attr('transform', `translate(${3 * margin.left}, ${margin.top})`)
@@ -352,7 +352,7 @@ export default {
         .attr('class', 'bar-title')
         .append('text')
         .attr('x', barsWidth / 2)
-        .attr('y', 0)
+        .attr('y', -margin.top / 2)
         .attr('text-anchor', 'middle')
 
       barsSvg
@@ -463,9 +463,16 @@ export default {
             }
           })
 
+        // Update Bar Title
+        const year = Math.round((d + Number.EPSILON) * 10) / 10
+        const survivalProbability = timeStates.reduce(
+          (total, { state, value }) =>
+            state.includes('Alive') ? total + value : total,
+          0
+        )
         this.d3
           .select(`${selector} .bar-title text`)
-          .text(`At time ${Math.round((d + Number.EPSILON) * 10) / 10} year(s)`)
+          .text(`At time ${year} year(s). Survival ${survivalProbability}%`)
           .style('font-size', '18px')
       })
     },

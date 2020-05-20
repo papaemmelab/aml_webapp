@@ -280,5 +280,7 @@ export default {
 }
 #cohort-distribution {
   overflow: auto;
+  align-items: center;
+  display: flex;
 }
 </style>
