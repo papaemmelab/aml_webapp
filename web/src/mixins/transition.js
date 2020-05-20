@@ -138,7 +138,7 @@ export default {
         .area()
         .x((d) => curvesX(d.data.time))
         .y0((d) => curvesY(d[0]))
-        .y1((d) => curvesY(d[1]))
+        .y1((d) => curvesY(d[1]) || 0)
         .curve(this.d3.curveBasis)
 
       curvesSvg
@@ -275,7 +275,7 @@ export default {
           .area()
           .x((d) => curvesX(d.data.time))
           .y0((d) => curvesY(d[0]))
-          .y1((d) => curvesY(d[1]))
+          .y1((d) => curvesY(d[1]) || 0)
           .curve(this.d3.curveBasis)
 
         curvesSvg
