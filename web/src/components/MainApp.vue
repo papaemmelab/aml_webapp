@@ -66,7 +66,7 @@ body {
     }
   }
   .ui.menu.navbar {
-    height: 130px;
+    height: 80px;
     margin: 0px;
     background: #2e68bd;
     border: 0px;
@@ -76,20 +76,20 @@ body {
       display: flex;
       position: absolute;
       margin: 0px;
-      top: 44px;
+      top: 15px;
       left: 70px;
     }
     small {
       display: flex;
       position: absolute;
       margin: 0px;
-      top: 76px;
-      left: 250px;
+      top: 45px;
+      left: 240px;
     }
     .logo {
       position: absolute;
       height: 44px;
-      top: 44px;
+      top: 15px;
       right: 70px;
     }
   }

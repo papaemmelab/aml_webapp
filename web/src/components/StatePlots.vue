@@ -183,8 +183,8 @@ export default {
     float: right;
     margin-right: 12px;
     .active {
-      color: #1e4781;
-      background: white;
+      color: white;
+      background: #2e68bd;
       border-radius: 5px;
       height: 34px;
       margin: 2px;

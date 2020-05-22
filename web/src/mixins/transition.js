@@ -29,22 +29,13 @@ const updatedStatesMap = {
   ],
 }
 
-// const colorMap = {
-//   Alive: '#dae5af',
-//   'Alive in CR': '#FDD49E',
-//   'Alive in Relapse': '#FDBB84',
-//   'Death in CR': '#FC8D59',
-//   'Death in Relapse': '#E34A33',
-//   'Death without CR': '#B30000',
-// }
-
 const colorMap = {
-  Alive: '#B0ED63',
-  'Alive in CR': '#F4FF7B',
-  'Alive in Relapse': '#FFDE68',
-  'Death in CR': '#FFC657',
-  'Death in Relapse': '#FF9356',
-  'Death without CR': '#EB5757',
+  Alive: '#dae5af',
+  'Alive in CR': '#FDD49E',
+  'Alive in Relapse': '#FDBB84',
+  'Death in CR': '#FC8D59',
+  'Death in Relapse': '#E34A33',
+  'Death without CR': '#B30000',
 }
 
 // set the dimensions and margins of the graph
@@ -170,7 +161,7 @@ export default {
 
       // Show the labels
       curvesSvg
-        .selectAll('.state-plot-labels')
+        .selectAll('state-plot-labels')
         .data(states)
         .enter()
         .append('text')
@@ -301,19 +292,16 @@ export default {
           .attr('fill', 'none')
           .attr('stroke', 'black')
           .attr('d', lifeCurve)
-
+        
         // Update the labels
         curvesSvg
-          .selectAll(`${selector} .state-plot-labels`)
-          .data(states)
+          .selectAll(`${selector} .state-plot-label`)
+          .data(() => xlabel === "Diagnosis" ? states : updateStates)
           .transition()
           .duration(500)
           .attr('y', (d, i) => {
-            const lastStateTimePoint =
-              stackedData[i][stackedData[i].length - 100]
-            return (
-              curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
-            )
+            const lastStateTimePoint = stackedData[i][stackedData[i].length - 100]
+            return (d==' ' | d=='  ') ? 0 : curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2)
           })
           .attr('x', () => curvesWidth - 20)
           .text((d) => d)

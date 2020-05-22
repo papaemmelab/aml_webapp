@@ -1,7 +1,7 @@
 <template>
   <div class="outcome">
     <!-- Patient Summary -->
-    <div is="sui-header" class="summary-header">Patient Risk Assesment:</div>
+    <div is="sui-header" class="summary-header">Patient Summary:</div>
     <div class="patient-summary">
       <patient-summary />
       <cohort-plots />
@@ -9,7 +9,7 @@
 
     <!-- Classification Info Tabs-->
     <sui-tab :menu="{ tabular: false, attached: true }" class="outcome-tabs">
-      <sui-tab-pane title="Patient Summary" :loading="loading">
+      <sui-tab-pane title="Patient Risk Assessment" :loading="loading">
         <state-plots />
       </sui-tab-pane>
 
@@ -144,7 +144,7 @@ export default {
       border: 1px solid #edeffa;
     }
     .ui.menu .item {
-      color: #a8b1c7;
+      color: #7d859b;
       background: #f6f9ff;
       height: 50px;
       &.active {
