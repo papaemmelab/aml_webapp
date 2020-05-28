@@ -95,7 +95,7 @@ export default {
     border-radius: 2px;
     border: 1px solid transparent;
     &.favorable {
-      background-color: #b0ed63;
+      background-color: #039616;
       color: white;
     }
     &.intermediate {

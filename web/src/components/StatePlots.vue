@@ -191,7 +191,7 @@ export default {
       box-shadow: 0px 7px 20px rgba(130, 122, 132, 0.05);
     }
     .inactive {
-      color: #a8b1c7;
+      color: #7d859b;
       background: transparent;
     }
   }

@@ -30,9 +30,9 @@ const updatedStatesMap = {
 }
 
 const colorMap = {
-  Alive: '#dae5af',
-  'Alive in CR': '#FDD49E',
-  'Alive in Relapse': '#FDBB84',
+  'Alive': '#668c4c',
+  'Alive in CR': '#a0c26e',
+  'Alive in Relapse': '#dae5af',
   'Death in CR': '#FC8D59',
   'Death in Relapse': '#E34A33',
   'Death without CR': '#B30000',

@@ -58,7 +58,7 @@ MOCK_DATA = {
     "NPM1": "1",
 }
 
-MOCK_RESPONSE = True
+MOCK_RESPONSE = False
 
 
 def predict_outcome(data=None):

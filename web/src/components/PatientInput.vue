@@ -458,7 +458,7 @@ export default {
         padding-left: 36px;
       }
       span {
-        color: #9fa3af;
+        color: #5a6071;
       }
     }
 
