@@ -1,6 +1,11 @@
 #! /bin/sh
 
+# Build vue bundle
+# yarn --cwd web build
+
+# Run flask api
 export FLASK_APP=api.api
 export FLASK_ENV=development
+
 flask run "$@"
 

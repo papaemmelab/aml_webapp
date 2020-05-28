@@ -9,20 +9,29 @@ from random import choice
 
 import boto3
 import flask
+from flask_cors import CORS
 import matplotlib.pyplot as plt
 import pandas as pd
 from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from .utils import MUTATION_DICT, MUTATION_LIST, PSTATE_MAP, eln_2017_classification # pylint: disable=no-name-in-module, import-error
+from .utils import (
+    MUTATION_LIST,
+    PSTATE_MAP,
+    rename_states,
+    eln_2017_classification,
+)  # pylint: disable=no-name-in-module, import-error
 
 from flask_s3 import FlaskS3
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
+APP.config["SECRET_KEY"] = os.environ["FLASK_SECRET_KEY"]
+APP.config["CORS_HEADERS"] = "Content-Type"
+CORS(APP, resources={r"/api/v1*": {"origins": "*"}})
 
-APP.config['FLASKS3_BUCKET_NAME'] = 'aml-app'
+APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
 s3.init_app(APP)
 
@@ -40,9 +49,6 @@ PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
 COMP_CACHE_DIR = join(DATA_DIR, "comp")
 
-TRANSITION_PNG = "https://aml-app.s3.amazonaws.com/static/transition.png"
-FOREST_PLOTS = [f"https://aml-app.s3.amazonaws.com/static/forest_plot_{i}.png" for i in range(1, 6)]
-
 MOCK_DATA = {
     "age": "80",
     "bm_blasts": "80",
@@ -52,7 +58,8 @@ MOCK_DATA = {
     "NPM1": "1",
 }
 
-MOCK_RESPONSE = True
+MOCK_RESPONSE = False
+
 
 def predict_outcome(data=None):
     """Run model in lamdba."""
@@ -69,6 +76,7 @@ def predict_outcome(data=None):
             ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
         }
         components = ["NPM1", "ITD"]
+        principle_component = "NPM1_ITD"
     else:
         # Get Computed Data from lambda
         result = CLIENT.invoke(
@@ -83,6 +91,7 @@ def predict_outcome(data=None):
         ptA_CR = pd.DataFrame(json.loads(response["ptA_CR_serialized"]))
         betaZ = json.loads(response["coefficients_list_serialized"])
         components = json.loads(response["components"])
+        principle_component = response["principle_component"]
 
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
@@ -92,9 +101,12 @@ def predict_outcome(data=None):
         join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
     )
 
-    # Rename States for all dataframes
-    rename_states = lambda df: json.loads(
-        df.rename(PSTATE_MAP, axis='columns').to_json(orient="records")
+    # Average patient by principle components
+    average_comp_ptA_diagnosis = pd.read_csv(
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv")
+    )
+    average_comp_ptA_CR = pd.read_csv(
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
     )
 
     ptA_diagnosis = rename_states(ptA_diagnosis)
@@ -113,21 +125,22 @@ def predict_outcome(data=None):
     if components[0] == "no_events":
         summary_title = "This patient with no component"
     else:
-        summary_title = "This patient with components: " + ', '.join(components)
+        summary_title = "This patient with components: " + ", ".join(components)
 
     return {
         "NEW_classification": NEW_classification,
-        "average_NEW_ptA_diagnosis": average_NEW_ptA_diagnosis,
-        "average_NEW_ptA_CR": average_NEW_ptA_CR,
+        "average_ptA_diagnosis": average_NEW_ptA_diagnosis,
+        "average_ptA_CR": average_NEW_ptA_CR,
         "ptA_diagnosis": ptA_diagnosis,
         "ptA_CR": ptA_CR,
-        "summary_title" : summary_title,
+        "summary_title": summary_title,
         "betaZ": betaZ,
-        "components": components
+        "components": components,
+        "principle_component": principle_component
     }
 
 
-@APP.route("/predict", methods=["POST"])
+@APP.route("/api/v1/predict", methods=["POST"])
 def predict():
     """Run computation on patient data submission."""
     if MOCK_RESPONSE:
@@ -137,45 +150,129 @@ def predict():
     return predict_outcome(data={"patient_input_data": input_data})
 
 
-@APP.route("/cohort", methods=["GET"])
+@APP.route("/api/v1/cohort", methods=["GET"])
 def cohort():
     """
-    Returns cohort clinical variables' values.
+    Return cohort clinical variables' values.
 
     ie: white cell count, platelet count, bone marrow blasts, hemoglobin, age.
     """
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
-    cohort_df = pd.read_csv(cohort_tsv, sep='\t')
+    cohort_df = pd.read_csv(cohort_tsv, sep="\t")
     cohort = json.loads(cohort_df.to_json(orient="records"))
     return {"cohort": cohort}
 
 
-@APP.route("/eln_classification", methods=["POST"])
+@APP.route("/api/v1/eln_classification", methods=["POST"])
 def eln_classification():
     if MOCK_RESPONSE:
         input_data = MOCK_DATA
     else:
         input_data = json.loads(request.data)
 
-    column_names = [i['name'] for i in MUTATION_LIST]
-    df = pd.DataFrame(columns = column_names + ['eln_2017'])
-    df = df.append(pd.Series(name='patient'))
+    column_names = [i["name"] for i in MUTATION_LIST]
+    df = pd.DataFrame(columns=column_names + ["eln_2017"])
+    df = df.append(pd.Series(name="patient"))
 
     for mutation, value in input_data.items():
-        df.loc['patient', mutation] = value
+        df.loc["patient", mutation] = value
 
-    return { "eln_classification": eln_2017_classification(df)[0] }
+    ELN_classification = eln_2017_classification(df)[0]
+
+    # get cached df
+    average_ELN_ptA_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")
+    )
+    average_ELN_ptA_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")
+    )
+
+    # change column names
+    average_ELN_ptA_diagnosis = rename_states(average_ELN_ptA_diagnosis)
+    average_ELN_ptA_CR = rename_states(average_ELN_ptA_CR)
+
+    return {
+        "eln_classification": ELN_classification,
+        "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
+        "average_ptA_CR": average_ELN_ptA_CR
+    }
+
+
+@APP.route("/api/v1/average", methods=["GET"])
+def average():
+    # 6 cached ELN dataframes
+    ELN_favorable_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
+    )
+    ELN_favorable_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv")
+    )
+    ELN_intermediate_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_intermediate_diagnosis.csv")
+    )
+    ELN_intermediate_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_intermediate_CR.csv")
+    )
+    ELN_adverse_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_adverse_diagnosis.csv")
+    )
+    ELN_adverse_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv")
+    )
+
+    # 6 cached NEW dataframes
+    NEW_favorable_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
+    )
+    NEW_favorable_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv")
+    )
+    NEW_intermediate_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_diagnosis.csv")
+    )
+    NEW_intermediate_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_CR.csv")
+    )
+    NEW_adverse_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_diagnosis.csv")
+    )
+    NEW_adverse_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv")
+    )
+
+    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
+    ELN_favorable_CR = rename_states(ELN_favorable_CR)
+    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
+    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
+    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
+    ELN_adverse_CR = rename_states(ELN_adverse_CR)
+    NEW_favorable_diagnosis = rename_states(NEW_favorable_diagnosis)
+    NEW_favorable_CR = rename_states(NEW_favorable_CR)
+    NEW_intermediate_diagnosis = rename_states(NEW_intermediate_diagnosis)
+    NEW_intermediate_CR = rename_states(NEW_intermediate_CR)
+    NEW_adverse_diagnosis = rename_states(NEW_adverse_diagnosis)
+    NEW_adverse_CR = rename_states(NEW_adverse_CR)
+
+    return {
+        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
+        "ELN_favorable_CR": ELN_favorable_CR,
+        "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
+        "ELN_intermediate_CR": ELN_intermediate_CR,
+        "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
+        "ELN_adverse_CR": ELN_adverse_CR,
+        "NEW_favorable_diagnosis": NEW_favorable_diagnosis,
+        "NEW_favorable_CR": NEW_favorable_CR,
+        "NEW_intermediate_diagnosis": NEW_intermediate_diagnosis,
+        "NEW_intermediate_CR": NEW_intermediate_CR,
+        "NEW_adverse_diagnosis": NEW_adverse_diagnosis,
+        "NEW_adverse_CR": NEW_adverse_CR,
+    }
 
 
 @APP.route("/", methods=["GET"])
 def index():
     """Serve the main html."""
-    return render_template(
-        "html/index.html",
-        mutations=MUTATION_DICT,
-        transition_png=TRANSITION_PNG,
-        forest_plots=FOREST_PLOTS
-    )
+    return render_template("index.html")
 
 
 if __name__ == "__main__":
