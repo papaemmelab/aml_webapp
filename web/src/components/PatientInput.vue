@@ -1,25 +1,5 @@
 <template>
   <div class="form-container">
-    <!-- <div class="ui ordered vertical steps">
-      <a class="step">
-        <div class="content">
-          <div class="title">Enter Clinical Variables</div>
-          <div class="description">Description</div>
-        </div>
-      </a>
-      <a class="step">
-        <div class="content">
-          <div class="title">Enter Genomic Mutations</div>
-          <div class="description">Description</div>
-        </div>
-      </a>
-      <a class="active step">
-        <div class="content">
-          <div class="title">Compute Outcome</div>
-          <div class="description">Description</div>
-        </div>
-      </a>
-    </div>-->
     <sui-form>
       <div is="sui-header">Clinical Information</div>
 
@@ -143,7 +123,9 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units"> <i>years</i> [0-120] </span>
+            <span class="field-units">
+              <i>years</i> [0-120]
+            </span>
           </div>
         </div>
       </div>
@@ -161,7 +143,9 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units"> <i>1e-9/l</i> [0.2-532.7] </span>
+            <span class="field-units">
+              <i>1e-9/l</i> [0.2-532.7]
+            </span>
           </div>
         </div>
       </div>
@@ -179,7 +163,9 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units"> <i>1e-9/l</i> [2-2000] </span>
+            <span class="field-units">
+              <i>1e-9/l</i> [2-2000]
+            </span>
           </div>
         </div>
       </div>
@@ -197,7 +183,9 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units"> <i>%</i> [0-100] </span>
+            <span class="field-units">
+              <i>%</i> [0-100]
+            </span>
           </div>
         </div>
       </div>
@@ -215,7 +203,9 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units"> <i>g/dl</i> [2.5-17.6] </span>
+            <span class="field-units">
+              <i>g/dl</i> [2.5-17.6]
+            </span>
           </div>
         </div>
       </div>
@@ -300,7 +290,10 @@
         />
       </div>
 
-      <sui-message error :visible="hasErrors">
+      <sui-message
+        error
+        :visible="hasErrors"
+      >
         <p
           v-for="({ label, min, max, units }, fieldName) in validationErrors"
           :key="fieldName"
@@ -310,12 +303,17 @@
         </p>
       </sui-message>
 
-      <div is="sui-button" class="ui button calculate" @click="computeOutcome">
-        Calculate Patient Outcome
-      </div>
-      <div is="sui-button" class="ui button reset" @click="resetForm">
-        Reset
-      </div>
+      <div
+        is="sui-button"
+        :class="['ui button calculate', elnLoading || newLoading ? 'loading' : '']"
+        @click="computeOutcome"
+        :disabled="elnLoading || newLoading"
+      >Calculate Patient Outcome</div>
+      <div
+        is="sui-button"
+        class="ui button reset"
+        @click="resetForm"
+      >Reset</div>
     </sui-form>
   </div>
 </template>
@@ -326,6 +324,7 @@ import _ from 'lodash'
 import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
 import { newClassify, elnClassify } from '@/utils/api'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'PatientInput',
@@ -334,21 +333,22 @@ export default {
       mutations,
       data: this.getDefaults(),
       validationErrors: {},
-      fieldsToValidate: _.pickBy(fieldDefinitions, (i) => i.validation),
-      selectedMutations: {},
+      fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
+      selectedMutations: {}
     }
   },
   computed: {
     hasErrors() {
       return !!Object.keys(this.validationErrors).length
     },
+    ...mapGetters(['newLoading', 'elnLoading'])
   },
   methods: {
     getDefaults() {
       return Object.fromEntries(
         Object.entries(fieldDefinitions).map(([fieldName, prop]) => [
           fieldName,
-          prop.default,
+          prop.default
         ])
       )
     },
@@ -359,31 +359,48 @@ export default {
     computeOutcome() {
       this.validateFields()
       if (!this.hasErrors) {
-        // Clean empty fields
+        this.$store.commit('setElnLoading', true)
+        this.$store.commit('setNewLoading', true)
+
+        // Clean Empty input fields
         const formData = Object.fromEntries(
           Object.entries(this.data).filter(
             ([, value]) => value && value !== 'NA'
           )
         )
 
+        // Clean Non-Valid Mutations from Selection Dropdown
+        Object.entries(this.selectedMutations).forEach(
+          ([mutationType, mutationList]) => {
+            this.selectedMutations[mutationType] = mutationList.filter(
+              mutation => {
+                if (
+                  this.mutations[mutationType]
+                    .map(i => i.key)
+                    .includes(mutation)
+                ) {
+                  formData[mutation] = 1
+                  return true
+                } else {
+                  return false
+                }
+              }
+            )
+          }
+        )
+
         // Update objects in store
         this.$store.commit('updatePatientData', formData)
         this.$store.commit('updatePatientMutations', this.selectedMutations)
-        this.$store.commit('setElnLoading', true)
-        this.$store.commit('setNewLoading', true)
-
-        _.flatten(Object.values(this.selectedMutations)).forEach((mutation) => {
-          formData[mutation] = 1
-        })
 
         // Create queries
         elnClassify(formData)
-          .then((response) =>
+          .then(response =>
             this.$store.commit('updateElnClassification', response)
           )
           .finally(() => this.$store.commit('setElnLoading', false))
         newClassify(formData)
-          .then((response) =>
+          .then(response =>
             this.$store.commit('updateNewClassification', response)
           )
           .finally(() => this.$store.commit('setNewLoading', false))
@@ -400,8 +417,8 @@ export default {
           }
         }
       )
-    },
-  },
+    }
+  }
 }
 </script>
 
@@ -469,6 +486,9 @@ export default {
         i {
           border: 0px;
         }
+      }
+      input.search {
+        width: 80px;
       }
       .ui.label {
         font-weight: 200;
