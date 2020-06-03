@@ -1,5 +1,9 @@
 <template>
-  <div ref="statePlots" id="state-plots" class="transition-plots">
+  <div
+    ref="statePlots"
+    id="state-plots"
+    class="transition-plots"
+  >
     <sui-button-group>
       <sui-button
         @click="
@@ -7,22 +11,21 @@
           updateBarPlots(1)
         "
         :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-      >
-        from Diagnosis
-      </sui-button>
+      >from Diagnosis</sui-button>
       <sui-button
         @click="
           timeFromDiagnosis = false
           updateBarPlots(1)
         "
         :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-      >
-        from CR
-      </sui-button>
+      >from CR</sui-button>
     </sui-button-group>
 
     <h2 class="title">{{ newClassification.summary_title }}</h2>
-    <div id="patient-chart" class="center-flex"></div>
+    <div
+      id="patient-chart"
+      class="center-flex"
+    ></div>
 
     <sui-button-group>
       <sui-button
@@ -31,18 +34,14 @@
           updateBarPlots(1)
         "
         :class="[newProposal ? 'active' : 'inactive']"
-      >
-        New Proposal
-      </sui-button>
+      >New Proposal</sui-button>
       <sui-button
         @click="
           newProposal = false
           updateBarPlots(1)
         "
         :class="[!newProposal ? 'active' : 'inactive']"
-      >
-        ELN
-      </sui-button>
+      >ELN</sui-button>
     </sui-button-group>
 
     <h2 class="title">
@@ -53,12 +52,14 @@
           newProposal ? newCategory : elnCategory,
           ,
         ]"
-        >{{ newProposal ? newCategory : elnCategory }}</span
-      >
+      >{{ newProposal ? newCategory : elnCategory }}</span>
       Patient in {{ newProposal ? 'New' : 'ELN' }}
       Classification
     </h2>
-    <div id="average-chart" class="center-flex"></div>
+    <div
+      id="average-chart"
+      class="center-flex"
+    ></div>
   </div>
 </template>
 
@@ -68,7 +69,7 @@ import transitionMixin from '@/mixins/transition'
 
 const selectorsMap = {
   patient: '#patient-chart',
-  average: '#average-chart',
+  average: '#average-chart'
 }
 
 export default {
@@ -76,8 +77,8 @@ export default {
   props: {
     data: {
       type: Object,
-      default: () => ({}),
-    },
+      default: () => ({})
+    }
   },
   data() {
     return {
@@ -88,8 +89,8 @@ export default {
       newProposal: true,
       elements: {
         patient: {},
-        average: {},
-      },
+        average: {}
+      }
     }
   },
   mounted() {
@@ -98,14 +99,14 @@ export default {
   watch: {
     plots() {
       this.renderPlots()
-    },
+    }
   },
   computed: {
     ...mapGetters([
       'newClassification',
       'elnClassification',
       'newCategory',
-      'elnCategory',
+      'elnCategory'
     ]),
     plots() {
       const data = this.newClassification
@@ -131,14 +132,14 @@ export default {
         {
           data: patientData,
           type: 'patient',
-          xlabel,
+          xlabel
         },
         // Average patient
         {
           data: averageData,
           type: 'average',
-          xlabel,
-        },
+          xlabel
+        }
       ]
       return data ? plots : []
     },
@@ -147,9 +148,9 @@ export default {
     },
     curvesWidth() {
       return Math.floor((this.componentWidth * 2) / 3)
-    },
+    }
   },
-  mixins: [transitionMixin],
+  mixins: [transitionMixin]
 }
 </script>
 
@@ -209,6 +210,10 @@ export default {
 
   h2.title {
     margin-top: 0;
+  }
+  .survival-odds {
+    color: #fff;
+    font-weight: bolder;
   }
 }
 </style>

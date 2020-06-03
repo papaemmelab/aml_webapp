@@ -30,7 +30,7 @@ const updatedStatesMap = {
 }
 
 const colorMap = {
-  'Alive': '#668c4c',
+  Alive: '#668c4c',
   'Alive in CR': '#a0c26e',
   'Alive in Relapse': '#dae5af',
   'Death in CR': '#FC8D59',
@@ -292,16 +292,19 @@ export default {
           .attr('fill', 'none')
           .attr('stroke', 'black')
           .attr('d', lifeCurve)
-        
+
         // Update the labels
         curvesSvg
           .selectAll(`${selector} .state-plot-label`)
-          .data(() => xlabel === "Diagnosis" ? states : updateStates)
+          .data(() => (xlabel === 'Diagnosis' ? states : updateStates))
           .transition()
           .duration(500)
           .attr('y', (d, i) => {
-            const lastStateTimePoint = stackedData[i][stackedData[i].length - 100]
-            return (d==' ' | d=='  ') ? 0 : curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2)
+            const lastStateTimePoint =
+              stackedData[i][stackedData[i].length - 100]
+            return (d == ' ') | (d == '  ')
+              ? 0
+              : curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2)
           })
           .attr('x', () => curvesWidth - 20)
           .text((d) => d)
@@ -479,8 +482,8 @@ export default {
         )
         this.d3
           .select(`${selector} .bar-title text`)
-          .text(
-            `At time ${year} year(s). Survival Prob. ${survivalProbability}%`
+          .html(
+            `At time ${year} year(s). Survival Prob. <tspan class="survival-odds">${survivalProbability}%</tspan>`
           )
           .style('font-size', '18px')
       })
