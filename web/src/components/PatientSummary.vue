@@ -1,67 +1,69 @@
 <template>
-  <div class="ui grid summary">
-    <table class="ui very basic collapsing celled table">
-      <tbody>
-        <tr>
-          <td class="summary-field">New Proposal Classification</td>
-          <td class="summary-value">
-            <div v-if="newLoading">
-              <img src="../assets/loader.gif" />
-            </div>
-            <div
-              v-else-if="newCategory"
-              :class="['ui label upper', newCategory]"
-            >
-              {{ newCategory }}
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td class="summary-field">ELN Classification</td>
-          <td class="summary-value">
-            <div v-if="elnLoading">
-              <img src="../assets/loader.gif" />
-            </div>
-            <div
-              v-else-if="elnCategory"
-              :class="['ui label upper', elnCategory]"
-            >
-              {{ elnCategory }}
-            </div>
-          </td>
-        </tr>
+  <sui-grid class="summary" :columns="3">
+    <sui-grid-row>
+      <!-- Classifications -->
+      <sui-grid-column>
+        <span class="summary-value">New Proposal Classification:</span>
+        <span class="summary-value">
+          <div v-if="newLoading">
+            <img src="../assets/loader.gif" />
+          </div>
+          <div v-else-if="newCategory" :class="['ui label upper', newCategory]">
+            {{ newCategory }}
+          </div>
+        </span>
+      </sui-grid-column>
 
-        <tr v-if="Object.keys(newClassification).length">
-          <td class="summary-field">Components</td>
-          <td class="summary-value">
-            {{ newClassification.components.join(', ') }}
-          </td>
-        </tr>
+      <sui-grid-column>
+        <span class="summary-value">ELN Classification:</span>
+        <span class="summary-value">
+          <div v-if="elnLoading">
+            <img src="../assets/loader.gif" />
+          </div>
+          <div v-else-if="elnCategory" :class="['ui label upper', elnCategory]">
+            {{ elnCategory }}
+          </div>
+        </span>
+      </sui-grid-column>
+      <sui-grid-column></sui-grid-column>
+    </sui-grid-row>
 
-        <tr v-for="(fieldValue, fieldName) in patientData" :key="fieldName">
-          <td v-if="fieldName in fieldDefinitions" class="summary-field">
-            {{ fieldDefinitions[fieldName].label }}
-          </td>
-          <td v-if="fieldName in fieldDefinitions" class="summary-value">
-            {{ fieldValue }} {{ fieldDefinitions[fieldName].units }}
-          </td>
-        </tr>
-
-        <tr
-          v-for="(mutationTypeList, mutationType) in patientMutations"
-          :key="mutationType"
+    <sui-grid-row>
+      <!-- Clinical Fields -->
+      <sui-grid-column
+        v-for="(fieldValue, fieldName) in patientData"
+        :key="fieldName"
+        v-show="fieldName in fieldDefinitions"
+      >
+        <span v-if="fieldName in fieldDefinitions" class="summary-field"
+          >{{ fieldDefinitions[fieldName].label }}:</span
         >
-          <td class="summary-field">{{ mutationType }} Mutations</td>
-          <td class="summary-value">
-            {{ displayMutationList(mutationTypeList) }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+        <span v-if="fieldName in fieldDefinitions" class="summary-value"
+          >{{ fieldValue }} {{ fieldDefinitions[fieldName].units }}</span
+        >
+      </sui-grid-column>
+
+      <!-- Mutations -->
+      <sui-grid-column
+        v-for="(mutationTypeList, mutationType) in patientMutations"
+        :key="mutationType"
+        v-show="mutationTypeList.length"
+      >
+        <span class="summary-field">{{ mutationType }} Mutations:</span>
+        <span class="summary-value">{{
+          displayMutationList(mutationTypeList)
+        }}</span>
+      </sui-grid-column>
+    </sui-grid-row>
+
+    <sui-grid-row>
+      <cohort-plots />
+    </sui-grid-row>
+  </sui-grid>
 </template>
 
 <script>
+import CohortPlots from '@/components/CohortPlots'
 import fieldDefinitions from '@/utils/fields'
 import { mutationList } from '@/utils/mutations'
 import { mapGetters } from 'vuex'
@@ -72,6 +74,9 @@ export default {
     return {
       fieldDefinitions,
     }
+  },
+  components: {
+    CohortPlots,
   },
   computed: {
     ...mapGetters([
@@ -84,6 +89,9 @@ export default {
       'newLoading',
       'elnLoading',
     ]),
+    filteredPatientMutations() {
+      return this.patientMutations
+    },
   },
   methods: {
     displayMutationList(mutationTypeList) {
@@ -100,16 +108,35 @@ export default {
 <style lang="scss">
 .ui.grid.summary {
   font-size: 14px;
-  padding: 16px;
+  padding: 14px;
   font-family: DM Sans;
-  td {
+  td,
+  span {
     color: #00113d;
     &.summary-value {
       font-weight: bold;
       min-width: 120px;
+      margin-right: 8px;
     }
     &.summary-field {
       min-width: 190px;
+      margin-right: 8px;
+    }
+  }
+  .row {
+    padding: 0;
+    .column {
+      margin-top: 0;
+      margin-bottom: 0;
+      border-top: 0px solid #edeffa;
+      border-bottom: 1px solid #edeffa;
+      padding-top: 14px;
+      padding-bottom: 14px;
+      line-height: 28px;
+    }
+    &:last-child {
+      border-top: 1px solid #edeffa;
+      margin: -1px;
     }
   }
   .upper {

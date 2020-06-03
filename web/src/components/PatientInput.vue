@@ -124,9 +124,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>years</i> [0-120]
-            </span>
+            <span class="field-units"> <i>years</i> [0-120] </span>
           </div>
         </div>
       </sui-form-field>
@@ -145,9 +143,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>1e-9/l</i> [0.2-532.7]
-            </span>
+            <span class="field-units"> <i>1e-9/l</i> [0.2-532.7] </span>
           </div>
         </div>
       </sui-form-field>
@@ -166,9 +162,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>1e-9/l</i> [2-2000]
-            </span>
+            <span class="field-units"> <i>1e-9/l</i> [2-2000] </span>
           </div>
         </div>
       </sui-form-field>
@@ -187,9 +181,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>%</i> [0-100]
-            </span>
+            <span class="field-units"> <i>%</i> [0-100] </span>
           </div>
         </div>
       </sui-form-field>
@@ -208,9 +200,7 @@
             />
           </div>
           <div class="eight wide field">
-            <span class="field-units">
-              <i>g/dl</i> [2.5-17.6]
-            </span>
+            <span class="field-units"> <i>g/dl</i> [2.5-17.6] </span>
           </div>
         </div>
       </sui-form-field>
@@ -295,10 +285,7 @@
         />
       </div>
 
-      <sui-message
-        error
-        :visible="hasErrors"
-      >
+      <sui-message error :visible="hasErrors">
         <p
           v-for="({ label, min, max, units }, fieldName) in validationErrors"
           :key="fieldName"
@@ -310,15 +297,18 @@
 
       <div
         is="sui-button"
-        :class="['ui button calculate', elnLoading || newLoading ? 'loading' : '']"
+        :class="[
+          'ui button calculate',
+          elnLoading || newLoading ? 'loading' : '',
+        ]"
         @click="computeOutcome"
-        :disabled="elnLoading || newLoading || !!Object.keys(validationErrors).length"
-      >Calculate Patient Outcome</div>
-      <div
-        is="sui-button"
-        class="ui button reset"
-        @click="resetForm"
-      >Reset</div>
+        :disabled="disabled"
+      >
+        Calculate Patient Outcome
+      </div>
+      <div is="sui-button" class="ui button reset" @click="resetForm">
+        Reset
+      </div>
     </sui-form>
   </div>
 </template>
@@ -338,22 +328,25 @@ export default {
       mutations,
       data: this.getDefaults(),
       validationErrors: {},
-      fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
-      selectedMutations: {}
+      fieldsToValidate: _.pickBy(fieldDefinitions, (i) => i.validation),
+      selectedMutations: {},
     }
   },
   computed: {
+    ...mapGetters(['newLoading', 'elnLoading']),
     hasErrors() {
       return !!Object.keys(this.validationErrors).length
     },
-    ...mapGetters(['newLoading', 'elnLoading'])
+    disabled() {
+      return this.elnLoading || this.newLoading || this.hasErrors
+    },
   },
   methods: {
     getDefaults() {
       return Object.fromEntries(
         Object.entries(fieldDefinitions).map(([fieldName, prop]) => [
           fieldName,
-          prop.default
+          prop.default,
         ])
       )
     },
@@ -362,8 +355,7 @@ export default {
       this.validateFields()
     },
     computeOutcome() {
-      this.validateFields()
-      if (!this.hasErrors) {
+      if (!this.disabled) {
         this.$store.commit('setElnLoading', true)
         this.$store.commit('setNewLoading', true)
 
@@ -378,10 +370,10 @@ export default {
         Object.entries(this.selectedMutations).forEach(
           ([mutationType, mutationList]) => {
             this.selectedMutations[mutationType] = mutationList.filter(
-              mutation => {
+              (mutation) => {
                 if (
                   this.mutations[mutationType]
-                    .map(i => i.key)
+                    .map((i) => i.key)
                     .includes(mutation)
                 ) {
                   formData[mutation] = 1
@@ -400,12 +392,12 @@ export default {
 
         // Create queries
         elnClassify(formData)
-          .then(response =>
+          .then((response) =>
             this.$store.commit('updateElnClassification', response)
           )
           .finally(() => this.$store.commit('setElnLoading', false))
         newClassify(formData)
-          .then(response =>
+          .then((response) =>
             this.$store.commit('updateNewClassification', response)
           )
           .finally(() => this.$store.commit('setNewLoading', false))
@@ -422,8 +414,8 @@ export default {
           }
         }
       )
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -490,6 +482,9 @@ export default {
         border-radius: 2px;
         i {
           border: 0px;
+        }
+        &.icon {
+          padding: 8px;
         }
       }
       input.search {

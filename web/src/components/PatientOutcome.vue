@@ -1,23 +1,37 @@
 <template>
   <div class="outcome">
     <!-- Patient Summary -->
-    <div is="sui-header" class="summary-header">Patient Summary:</div>
+    <div
+      is="sui-header"
+      class="summary-header"
+    >Patient Summary:</div>
     <div class="patient-summary">
       <patient-summary />
-      <cohort-plots />
     </div>
 
     <!-- Classification Info Tabs-->
-    <sui-tab :menu="{ tabular: false, attached: true }" class="outcome-tabs">
-      <sui-tab-pane title="Patient Risk Assessment" :loading="loading">
+    <sui-tab
+      :menu="{ tabular: false, attached: true }"
+      class="outcome-tabs"
+    >
+      <sui-tab-pane
+        title="Patient Risk Assessment"
+        :loading="loading"
+      >
         <state-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane title="Risk Strata" :loading="averageLoading">
+      <sui-tab-pane
+        title="Risk Strata"
+        :loading="averageLoading"
+      >
         <risk-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane title="Contributing Factors" :loading="loading">
+      <sui-tab-pane
+        title="Contributing Factors"
+        :loading="loading"
+      >
         <p style="text-align:center;">
           <img
             src="https://aml-app.s3.amazonaws.com/static/transition.png"
@@ -51,7 +65,6 @@
 
 <script>
 import PatientSummary from '@/components/PatientSummary'
-import CohortPlots from '@/components/CohortPlots'
 import StatePlots from '@/components/StatePlots'
 import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
@@ -61,11 +74,10 @@ import { fetchAverages } from '@/utils/api'
 export default {
   name: 'PatientOutcome',
   components: {
-    CohortPlots,
     StatePlots,
     RiskPlots,
     BetaZPlots,
-    PatientSummary,
+    PatientSummary
   },
   created() {
     this.queryAverageRiskData()
@@ -74,16 +86,16 @@ export default {
     ...mapGetters(['newLoading', 'elnLoading', 'averageLoading']),
     loading() {
       return this.newLoading || this.elnLoading
-    },
+    }
   },
   methods: {
     queryAverageRiskData() {
       this.$store.commit('setAverageLoading', true)
       fetchAverages()
-        .then((response) => this.$store.commit('updateAverageRisk', response))
+        .then(response => this.$store.commit('updateAverageRisk', response))
         .finally(() => this.$store.commit('setAverageLoading', false))
-    },
-  },
+    }
+  }
 }
 </script>
 

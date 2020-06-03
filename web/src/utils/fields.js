@@ -21,7 +21,7 @@ const fieldsDefinitions = {
     min: 0,
     max: 120,
     units: 'years',
-    label: 'Age',
+    label: 'Age at Diagnosis',
     validation: true,
     default: null,
   },

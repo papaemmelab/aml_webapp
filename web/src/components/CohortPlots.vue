@@ -1,5 +1,5 @@
 <template>
-  <div id="cohort-distribution"></div>
+  <div id="cohort-distribution" ref="cohort"></div>
 </template>
 
 <script>
@@ -24,9 +24,20 @@ export default {
     patientData() {
       this.plotPatientData()
     },
+    componentWidth() {
+      this.renderCohortPlot()
+    },
   },
   computed: {
     ...mapGetters(['patientData']),
+    componentWidth() {
+      return (
+        (this.$refs.cohort &&
+          this.$refs.cohort.parentElement &&
+          this.$refs.cohort.parentElement.clientWidth) ||
+        800
+      )
+    },
   },
   data() {
     return {
@@ -60,8 +71,8 @@ export default {
 
     renderCohortPlot() {
       // set the dimensions and margins of the graph
-      const margin = { top: 30, right: 10, bottom: 10, left: 10 }
-      const width = 700 - margin.left - margin.right
+      const margin = { top: 40, right: 10, bottom: 20, left: 10 }
+      const width = this.componentWidth - margin.left - margin.right
       const height = 160 - margin.top - margin.bottom
       const boxWidth = 70
 
@@ -282,5 +293,7 @@ export default {
   overflow: auto;
   align-items: center;
   display: flex;
+  margin: auto;
+  padding: 14px;
 }
 </style>

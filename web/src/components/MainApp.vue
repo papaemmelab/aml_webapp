@@ -58,7 +58,7 @@ body {
     transform: translate3d(450px, 0, 0);
   }
   .pushable {
-    height: calc(100vh - 130px);
+    height: calc(100vh - 80px);
     .pusher {
       width: calc(100vw - 450px);
       height: 100%;
