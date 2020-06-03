@@ -114,6 +114,7 @@ export default {
   span {
     color: #00113d;
     &.summary-value {
+      display: inline-block;
       font-weight: bold;
       min-width: 120px;
       margin-right: 8px;
