@@ -111,7 +111,7 @@
         </div>
       </div>
 
-      <div class="field">
+      <sui-form-field :error="'age' in validationErrors">
         <label>Age at Diagnosis:</label>
         <div class="inline fields">
           <div class="eight wide field">
@@ -120,6 +120,7 @@
               v-model="data.age"
               name="age"
               placeholder="Enter Age"
+              @blur="validateFields"
             />
           </div>
           <div class="eight wide field">
@@ -128,9 +129,9 @@
             </span>
           </div>
         </div>
-      </div>
+      </sui-form-field>
 
-      <div class="field">
+      <sui-form-field :error="'wbc' in validationErrors">
         <label>White Cell Count:</label>
         <div class="inline fields">
           <div class="eight wide field">
@@ -140,6 +141,7 @@
               name="wbc"
               step="0.1"
               placeholder="Enter Value"
+              @blur="validateFields"
             />
           </div>
           <div class="eight wide field">
@@ -148,9 +150,9 @@
             </span>
           </div>
         </div>
-      </div>
+      </sui-form-field>
 
-      <div class="field">
+      <sui-form-field :error="'plt' in validationErrors">
         <label>Platelet Count:</label>
         <div class="inline fields">
           <div class="eight wide field">
@@ -160,6 +162,7 @@
               name="plt"
               step="0.1"
               placeholder="Enter Value"
+              @blur="validateFields"
             />
           </div>
           <div class="eight wide field">
@@ -168,9 +171,9 @@
             </span>
           </div>
         </div>
-      </div>
+      </sui-form-field>
 
-      <div class="field">
+      <sui-form-field :error="'bm_blasts' in validationErrors">
         <label>Bone Marrow Blasts:</label>
         <div class="inline fields">
           <div class="eight wide field">
@@ -180,6 +183,7 @@
               name="bm_blasts"
               step="0.1"
               placeholder="Enter Value"
+              @blur="validateFields"
             />
           </div>
           <div class="eight wide field">
@@ -188,9 +192,9 @@
             </span>
           </div>
         </div>
-      </div>
+      </sui-form-field>
 
-      <div class="field">
+      <sui-form-field :error="'hb' in validationErrors">
         <label>Hemoglobin:</label>
         <div class="inline fields">
           <div class="eight wide field">
@@ -200,6 +204,7 @@
               name="hb"
               step="0.1"
               placeholder="Enter Value"
+              @blur="validateFields"
             />
           </div>
           <div class="eight wide field">
@@ -208,7 +213,7 @@
             </span>
           </div>
         </div>
-      </div>
+      </sui-form-field>
 
       <div class="field">
         <label>Performance (ECOG):</label>
@@ -307,7 +312,7 @@
         is="sui-button"
         :class="['ui button calculate', elnLoading || newLoading ? 'loading' : '']"
         @click="computeOutcome"
-        :disabled="elnLoading || newLoading"
+        :disabled="elnLoading || newLoading || !!Object.keys(validationErrors).length"
       >Calculate Patient Outcome</div>
       <div
         is="sui-button"
@@ -532,6 +537,10 @@ export default {
         color: white;
         background: rgba(242, 153, 74, 0.8);
       }
+      &.disabled {
+        cursor: not-allowed;
+        pointer-events: all !important;
+      }
     }
     &.reset {
       background: white;
@@ -541,6 +550,25 @@ export default {
       &:hover {
         border: 1px solid #dfe3ee;
       }
+    }
+  }
+  .ui.error.message {
+    background-color: #ff252511;
+    color: #ff2525;
+    border: 1px solid #ff2525;
+    border-radius: 0px;
+    box-shadow: none;
+  }
+  .ui.form .field.error label {
+    color: #ff2525;
+    font-weight: 400;
+  }
+  .ui.form .field.error {
+    input[type='number'],
+    input[type='number']:focus {
+      color: #ff2525;
+      background-color: #ff252511;
+      border-color: #ff2525;
     }
   }
 }
