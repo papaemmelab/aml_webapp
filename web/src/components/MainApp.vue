@@ -9,13 +9,17 @@
 
     <!-- Content and sidebar -->
     <sui-sidebar-pushable>
-      <!-- animation="push" -->
-      <!-- @click="showSidebar = !showSidebar" -->
-      <sui-menu is="sui-sidebar" :visible="showSidebar" width="wide" vertical>
+      <sui-menu
+        is="sui-sidebar"
+        :visible="isSidebarVisible"
+        width="wide"
+        vertical
+        animation="push"
+      >
         <patient-input />
       </sui-menu>
 
-      <sui-sidebar-pusher>
+      <sui-sidebar-pusher ref="content">
         <patient-outcome />
       </sui-sidebar-pusher>
     </sui-sidebar-pushable>
@@ -26,6 +30,7 @@
 import PatientInput from '@/components/PatientInput'
 import PatientOutcome from '@/components/PatientOutcome'
 import MskLogo from '@/assets/MskLogo'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'MainApp',
@@ -38,6 +43,14 @@ export default {
     return {
       showSidebar: true,
     }
+  },
+  computed: {
+    ...mapGetters(['isSidebarVisible']),
+  },
+  watch: {
+    isSidebarVisible() {
+      this.$refs.content.$el.classList.toggle('full-width')
+    },
   },
 }
 </script>
@@ -63,6 +76,10 @@ body {
       width: calc(100vw - 450px);
       height: 100%;
       overflow: scroll;
+      transition: width 1s;
+      &.full-width {
+        width: 100%;
+      }
     }
   }
   .ui.menu.navbar {

@@ -12,7 +12,8 @@ export default new Vuex.Store({
     averageRisk: {},
     newLoading: false,
     elnLoading: false,
-    averageLoading: false
+    averageLoading: false,
+    isSidebarVisible: true,
   },
   getters: {
     patientData: (state) => state.patientData,
@@ -25,6 +26,7 @@ export default new Vuex.Store({
     newLoading: (state) => state.newLoading,
     elnLoading: (state) => state.elnLoading,
     averageLoading: (state) => state.averageLoading,
+    isSidebarVisible: (state) => state.isSidebarVisible,
   },
   mutations: {
     updatePatientData(state, patientData) {
@@ -50,6 +52,9 @@ export default new Vuex.Store({
     },
     setAverageLoading(state, value) {
       state.averageLoading = value
+    },
+    toggleSidebar(state) {
+      state.isSidebarVisible = !state.isSidebarVisible
     },
   },
   actions: {},
