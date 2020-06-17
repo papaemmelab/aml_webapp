@@ -33,6 +33,7 @@
 
         <!-- Logo 2-->
         <svg
+          class="app-logo"
           width="41"
           height="43"
           viewBox="0 0 41 43"
@@ -182,6 +183,10 @@ $navbarHeight: 80px;
   ::-webkit-scrollbar {
     width: 4px;
     height: 4px;
+  }
+  .app-logo {
+    height: 32px;
+    margin-top: 5px;
   }
 }
 </style>

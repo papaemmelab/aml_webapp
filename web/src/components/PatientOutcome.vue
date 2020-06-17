@@ -23,8 +23,19 @@
       <sui-tab-pane
         title="Patient Risk Assessment"
         :loading="loading"
+        :disabled="!hasPatientClassification"
       >
-        <state-plots />
+        <state-plots v-if="hasPatientClassification" />
+        <info-home v-else />
+      </sui-tab-pane>
+
+      <sui-tab-pane
+        title="Contributing Factors"
+        :loading="loading"
+        :disabled="!hasPatientClassification"
+      >
+        <transition-plot />
+        <beta-z-plots />
       </sui-tab-pane>
 
       <sui-tab-pane
@@ -32,16 +43,6 @@
         :loading="averageLoading"
       >
         <risk-plots />
-      </sui-tab-pane>
-
-      <sui-tab-pane
-        title="Contributing Factors"
-        :loading="loading"
-      >
-        <transition-plot />
-        <div id="betaZ">
-          <beta-z-plots />
-        </div>
       </sui-tab-pane>
 
       <sui-tab-pane
@@ -69,6 +70,7 @@ import StatePlots from '@/components/StatePlots'
 import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
 import TransitionPlot from '@/components/TransitionPlot'
+import InfoHome from '@/components/InfoHome'
 import { mapGetters } from 'vuex'
 import { fetchAverages } from '@/utils/api'
 
@@ -79,13 +81,19 @@ export default {
     RiskPlots,
     BetaZPlots,
     PatientSummary,
-    TransitionPlot
+    TransitionPlot,
+    InfoHome
   },
   created() {
     this.queryAverageRiskData()
   },
   computed: {
-    ...mapGetters(['newLoading', 'elnLoading', 'averageLoading']),
+    ...mapGetters([
+      'newLoading',
+      'elnLoading',
+      'averageLoading',
+      'hasPatientClassification'
+    ]),
     loading() {
       return this.newLoading || this.elnLoading
     }
