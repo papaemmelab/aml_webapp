@@ -1,5 +1,8 @@
 <template>
-  <div id="cohort-distribution" ref="cohort"></div>
+  <div
+    id="cohort-distribution"
+    ref="cohort"
+  ></div>
 </template>
 
 <script>
@@ -26,7 +29,7 @@ export default {
     },
     componentWidth() {
       this.renderCohortPlot()
-    },
+    }
   },
   computed: {
     ...mapGetters(['patientData']),
@@ -37,23 +40,23 @@ export default {
           this.$refs.cohort.parentElement.clientWidth) ||
         800
       )
-    },
+    }
   },
   data() {
     return {
       svg: null,
       cohortData: null,
-      fieldsToPlot: _.pickBy(fieldDefinitions, (i) => i.validation),
+      fieldsToPlot: _.pickBy(fieldDefinitions, i => i.validation)
     }
   },
   methods: {
     // 2 functions needed for kernel density estimate
     kernelDensityEstimator(kernel, X) {
-      return (V) => X.map((x) => [x, this.$d3.mean(V, (v) => kernel(x - v))])
+      return V => X.map(x => [x, this.$d3.mean(V, v => kernel(x - v))])
     },
 
     kernelEpanechnikov(k) {
-      return (v) => (Math.abs((v /= k)) <= 1 ? (0.75 * (1 - v * v)) / k : 0)
+      return v => (Math.abs((v /= k)) <= 1 ? (0.75 * (1 - v * v)) / k : 0)
     },
 
     closest_density(num, arr) {
@@ -93,13 +96,13 @@ export default {
       // Extract the list of dimensions we want to keep in the plot
       const dimensions = this.$d3
         .keys(data[0])
-        .filter((d) => Object.keys(this.fieldsToPlot).includes(d))
+        .filter(d => Object.keys(this.fieldsToPlot).includes(d))
 
       // For each dimension build a linear scale and store all in y object
       const y = {}
       const vx = {}
-      const ys = dimensions.map((dimension) => {
-        const vals = data.map((d) => d[dimension]).sort(this.$d3.ascending)
+      const ys = dimensions.map(dimension => {
+        const vals = data.map(d => d[dimension]).sort(this.$d3.ascending)
 
         const q1 = this.$d3.quantile(vals, 0.25)
         const median = this.$d3.quantile(vals, 0.5)
@@ -122,7 +125,7 @@ export default {
         const q1den = this.closest_density(q1, density)
         const medianden = this.closest_density(median, density)
         const q3den = this.closest_density(q3, density)
-        const maxNum = this.$d3.max(density.map((a) => a[1]))
+        const maxNum = this.$d3.max(density.map(a => a[1]))
 
         vx[dimension] = this.$d3
           .scaleLinear()
@@ -139,7 +142,7 @@ export default {
           q3den,
           min,
           max,
-          density,
+          density
         }
       })
 
@@ -157,11 +160,11 @@ export default {
         .enter()
         .append('line')
         .attr('class', 'q1-lines')
-        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
-        .attr('x1', (d) => vx[d.attr](-d.q1den))
-        .attr('x2', (d) => vx[d.attr](d.q1den))
-        .attr('y1', (d) => y[d.attr](d.q1))
-        .attr('y2', (d) => y[d.attr](d.q1))
+        .attr('transform', d => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
+        .attr('x1', d => vx[d.attr](-d.q1den))
+        .attr('x2', d => vx[d.attr](d.q1den))
+        .attr('y1', d => y[d.attr](d.q1))
+        .attr('y2', d => y[d.attr](d.q1))
         .attr('stroke', textColor)
         .attr('stroke-dasharray', 4)
         .style('fill', 'white')
@@ -172,11 +175,11 @@ export default {
         .enter()
         .append('line')
         .attr('class', 'median-lines')
-        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
-        .attr('x1', (d) => vx[d.attr](-d.medianden))
-        .attr('x2', (d) => vx[d.attr](d.medianden))
-        .attr('y1', (d) => y[d.attr](d.median))
-        .attr('y2', (d) => y[d.attr](d.median))
+        .attr('transform', d => `translate(${x(d.attr) - boxWidth / 2} ,0)`)
+        .attr('x1', d => vx[d.attr](-d.medianden))
+        .attr('x2', d => vx[d.attr](d.medianden))
+        .attr('y1', d => y[d.attr](d.median))
+        .attr('y2', d => y[d.attr](d.median))
         .attr('stroke', textColor)
 
       // Show the q3
@@ -186,20 +189,20 @@ export default {
         .enter()
         .append('line')
         .attr('class', 'q3-lines')
-        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
-        .attr('x1', (d) => vx[d.attr](-d.q3den))
-        .attr('x2', (d) => vx[d.attr](d.q3den))
-        .attr('y1', (d) => y[d.attr](d.q3))
-        .attr('y2', (d) => y[d.attr](d.q3))
+        .attr('transform', d => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
+        .attr('x1', d => vx[d.attr](-d.q3den))
+        .attr('x2', d => vx[d.attr](d.q3den))
+        .attr('y1', d => y[d.attr](d.q3))
+        .attr('y2', d => y[d.attr](d.q3))
         .attr('stroke', textColor)
         .attr('stroke-dasharray', 4)
 
       // Violin
       const violinPath = this.$d3
         .area()
-        .x0((d) => vx[d[2]](-d[1]))
-        .x1((d) => vx[d[2]](d[1]))
-        .y((d) => y[d[2]](d[0]))
+        .x0(d => vx[d[2]](-d[1]))
+        .x1(d => vx[d[2]](d[1]))
+        .y(d => y[d[2]](d[0]))
         .curve(this.$d3.curveBasis)
 
       this.svg
@@ -208,9 +211,9 @@ export default {
         .enter() // So now we are working group per group
         .append('g')
         .attr('class', 'violin')
-        .attr('transform', (d) => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
+        .attr('transform', d => `translate(${x(d.attr) - boxWidth / 2} ,0)`) // Translation on the right to be at the group position
         .append('path')
-        .datum((d) => d.density.map((x) => x.concat([d.attr]))) // So now we are working density per density
+        .datum(d => d.density.map(x => x.concat([d.attr]))) // So now we are working density per density
         .style('stroke', 'none')
         .style('fill', violinColor)
         .attr('d', violinPath)
@@ -222,7 +225,7 @@ export default {
         .enter()
         .append('g')
         .attr('class', 'violin-y-axis')
-        .attr('transform', (d) => `translate(${x(d) - boxWidth / 2}, 0)`)
+        .attr('transform', d => `translate(${x(d) - boxWidth / 2}, 0)`)
         // Build the axis with the call function
         .each((d, i, dim) => {
           this.$d3.select(dim[i]).call(this.$d3.axisLeft().scale(y[d]))
@@ -232,7 +235,7 @@ export default {
         .style('text-anchor', 'middle')
         .attr('y', -9)
         .attr('x', boxWidth / 2)
-        .text((d) => this.fieldsToPlot[d].label)
+        .text(d => this.fieldsToPlot[d].label)
         .style('fill', textColor)
         .style('font-size', 16)
 
@@ -256,8 +259,8 @@ export default {
         .enter()
         .append('circle')
         .attr('class', 'dot')
-        .attr('cx', (d) => this.x(d.key))
-        .attr('cy', (d) => this.y[d.key](d.val))
+        .attr('cx', d => this.x(d.key))
+        .attr('cy', d => this.y[d.key](d.val))
         .attr('r', 6)
         .attr('fill', ptColor)
         .attr('stroke', 'white')
@@ -268,12 +271,12 @@ export default {
         .data(patientData)
         .enter()
         .append('text')
-        .attr('x', (d) => this.x(d.key) + 12)
-        .attr('y', (d) => this.y[d.key](d.val) + 5)
-        .text((d) => d.val)
+        .attr('x', d => this.x(d.key) + 12)
+        .attr('y', d => this.y[d.key](d.val) + 5)
+        .text(d => d.val)
         .style('fill', textColor)
-    },
-  },
+    }
+  }
 }
 </script>
 
@@ -294,6 +297,5 @@ export default {
   align-items: center;
   display: flex;
   margin: auto;
-  padding: 14px;
 }
 </style>

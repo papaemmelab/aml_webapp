@@ -1,5 +1,8 @@
 <template>
-  <sui-grid class="summary" :columns="3">
+  <sui-grid
+    class="summary"
+    :columns="3"
+  >
     <sui-grid-row>
       <!-- Classifications -->
       <sui-grid-column>
@@ -8,9 +11,10 @@
           <div v-if="newLoading">
             <img src="../assets/loader.gif" />
           </div>
-          <div v-else-if="newCategory" :class="['ui label upper', newCategory]">
-            {{ newCategory }}
-          </div>
+          <div
+            v-else-if="newCategory"
+            :class="['ui label upper', newCategory]"
+          >{{ newCategory }}</div>
         </span>
       </sui-grid-column>
 
@@ -20,9 +24,10 @@
           <div v-if="elnLoading">
             <img src="../assets/loader.gif" />
           </div>
-          <div v-else-if="elnCategory" :class="['ui label upper', elnCategory]">
-            {{ elnCategory }}
-          </div>
+          <div
+            v-else-if="elnCategory"
+            :class="['ui label upper', elnCategory]"
+          >{{ elnCategory }}</div>
         </span>
       </sui-grid-column>
       <sui-grid-column></sui-grid-column>
@@ -35,12 +40,14 @@
         :key="fieldName"
         v-show="fieldName in fieldDefinitions"
       >
-        <span v-if="fieldName in fieldDefinitions" class="summary-field"
-          >{{ fieldDefinitions[fieldName].label }}:</span
-        >
-        <span v-if="fieldName in fieldDefinitions" class="summary-value"
-          >{{ fieldValue }} {{ fieldDefinitions[fieldName].units }}</span
-        >
+        <span
+          v-if="fieldName in fieldDefinitions"
+          class="summary-field"
+        >{{ fieldDefinitions[fieldName].label }}:</span>
+        <span
+          v-if="fieldName in fieldDefinitions"
+          class="summary-value"
+        >{{ fieldValue }} {{ fieldDefinitions[fieldName].units }}</span>
       </sui-grid-column>
 
       <!-- Mutations -->
@@ -50,13 +57,13 @@
         v-show="mutationTypeList.length"
       >
         <span class="summary-field">{{ mutationType }} Mutations:</span>
-        <span class="summary-value">{{
-          displayMutationList(mutationTypeList)
-        }}</span>
+        <span class="summary-value">{{ displayMutationList(mutationTypeList) }}</span>
       </sui-grid-column>
     </sui-grid-row>
 
-    <sui-grid-row>
+    <!-- Cohort Plots -->
+    <sui-grid-row class="cohort-row">
+      <span class="cohort-title">Cohort Distribution (n=3303)</span>
       <cohort-plots />
     </sui-grid-row>
   </sui-grid>
@@ -72,11 +79,11 @@ export default {
   name: 'PatientSummary',
   data() {
     return {
-      fieldDefinitions,
+      fieldDefinitions
     }
   },
   components: {
-    CohortPlots,
+    CohortPlots
   },
   computed: {
     ...mapGetters([
@@ -87,21 +94,21 @@ export default {
       'newCategory',
       'elnCategory',
       'newLoading',
-      'elnLoading',
+      'elnLoading'
     ]),
     filteredPatientMutations() {
       return this.patientMutations
-    },
+    }
   },
   methods: {
     displayMutationList(mutationTypeList) {
-      const mutationTexts = mutationTypeList.map((mutation) => {
-        const match = mutationList.filter((m) => m.key === mutation)
+      const mutationTexts = mutationTypeList.map(mutation => {
+        const match = mutationList.filter(m => m.key === mutation)
         return match.length ? match[0].text : ''
       })
       return mutationTexts.join(', ')
-    },
-  },
+    }
+  }
 }
 </script>
 
@@ -142,6 +149,15 @@ export default {
   }
   .upper {
     text-transform: uppercase;
+  }
+  span.cohort-title {
+    font-weight: bold;
+    min-width: 120px;
+    margin-right: 8px;
+    padding: 14px;
+  }
+  .cohort-row {
+    justify-content: center;
   }
 }
 </style>

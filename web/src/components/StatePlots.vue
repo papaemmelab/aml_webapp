@@ -1,72 +1,78 @@
 <template>
-  <div
-    ref="statePlots"
-    id="state-plots"
-    class="transition-plots"
-  >
-    <sui-button-group>
-      <sui-button
-        @click="
+  <div>
+    <div
+      v-if="hasPatientClassification"
+      ref="statePlots"
+      id="state-plots"
+      class="transition-plots"
+    >
+      <sui-button-group>
+        <sui-button
+          @click="
           timeFromDiagnosis = true
           updateBarPlots(1)
         "
-        :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-      >from Diagnosis</sui-button>
-      <sui-button
-        @click="
+          :class="[timeFromDiagnosis ? 'active' : 'inactive']"
+        >from Diagnosis</sui-button>
+        <sui-button
+          @click="
           timeFromDiagnosis = false
           updateBarPlots(1)
         "
-        :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-      >from CR</sui-button>
-    </sui-button-group>
+          :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
+        >from CR</sui-button>
+      </sui-button-group>
 
-    <h2 class="title">{{ newClassification.summary_title }}</h2>
-    <div
-      id="patient-chart"
-      class="center-flex"
-    ></div>
+      <h2 class="title">{{ newClassification.summary_title }}</h2>
+      <div
+        id="patient-chart"
+        class="center-flex"
+      ></div>
 
-    <sui-button-group>
-      <sui-button
-        @click="
+      <sui-button-group>
+        <sui-button
+          @click="
           newProposal = true
           updateBarPlots(1)
         "
-        :class="[newProposal ? 'active' : 'inactive']"
-      >New Proposal</sui-button>
-      <sui-button
-        @click="
+          :class="[newProposal ? 'active' : 'inactive']"
+        >New Proposal</sui-button>
+        <sui-button
+          @click="
           newProposal = false
           updateBarPlots(1)
         "
-        :class="[!newProposal ? 'active' : 'inactive']"
-      >ELN</sui-button>
-    </sui-button-group>
+          :class="[!newProposal ? 'active' : 'inactive']"
+        >ELN</sui-button>
+      </sui-button-group>
 
-    <h2 class="title">
-      Average
-      <span
-        :class="[
+      <h2 class="title">
+        Average
+        <span
+          :class="[
           'ui label title-label',
           newProposal ? newCategory : elnCategory,
           ,
         ]"
-      >{{ newProposal ? newCategory : elnCategory }}</span>
-      Patient in {{ newProposal ? 'New' : 'ELN' }}
-      Classification
-    </h2>
-    <div
-      id="average-chart"
-      class="center-flex"
-    ></div>
+        >{{ newProposal ? newCategory : elnCategory }}</span>
+        Patient in {{ newProposal ? 'New' : 'ELN' }}
+        Classification
+      </h2>
+      <div
+        id="average-chart"
+        class="center-flex"
+      ></div>
+    </div>
+    <div v-else>
+      <info-home />
+    </div>
   </div>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
 import transitionMixin from '@/mixins/transition'
-
+import InfoHome from '@/components/InfoHome'
 const selectorsMap = {
   patient: '#patient-chart',
   average: '#average-chart'
@@ -74,6 +80,9 @@ const selectorsMap = {
 
 export default {
   name: 'StatePlots',
+  components: {
+    InfoHome
+  },
   props: {
     data: {
       type: Object,
@@ -108,6 +117,11 @@ export default {
       'newCategory',
       'elnCategory'
     ]),
+    hasPatientClassification() {
+      return (
+        this.newClassification && Object.keys(this.newClassification).length
+      )
+    },
     plots() {
       const data = this.newClassification
       const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
@@ -159,6 +173,7 @@ export default {
   .title {
     color: #00113d;
     margin-left: 12px;
+    font-family: DM Sans;
   }
   text {
     font-family: DM Sans;

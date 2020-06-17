@@ -1,5 +1,8 @@
 <template>
-  <div id="beta-z-plots"></div>
+  <div
+    id="beta-z-plots"
+    class="ui grid"
+  ></div>
 </template>
 
 <script>
@@ -10,7 +13,7 @@ const stateTransitions = {
   '.3': '2. Alive in CR &#8594; Alive with Relapse',
   '.2': '3. Alive &#8594; Death without CR',
   '.4': '4. Alive in CR &#8594; Death in CR',
-  '.5': '5. Alive with Relapse &#8594; Death with Relapse',
+  '.5': '5. Alive with Relapse &#8594; Death with Relapse'
 }
 
 export default {
@@ -21,14 +24,14 @@ export default {
   watch: {
     newClassification() {
       this.renderBarPlots()
-    },
+    }
   },
   computed: {
-    ...mapGetters(['newClassification']),
+    ...mapGetters(['newClassification'])
   },
   data() {
     return {
-      svg: null,
+      svg: null
     }
   },
   methods: {
@@ -50,14 +53,25 @@ export default {
       const positiveColor = '#f2994a88'
       const negativeColor = '#2e68bd88'
 
+      // Clean Component Names
+      data = data.map(i => {
+        i.comp = i.comp
+          .toUpperCase()
+          .split('_')
+          .join(' ')
+        return i
+      })
+
       // Set the dimensions and margins of the graph
-      const margin = { top: 30, right: 30, bottom: 50, left: 90 }
+      const margin = { top: 30, right: 30, bottom: 50, left: 100 }
       const width = 460 - margin.left - margin.right
       const height = 350 - margin.top - margin.bottom
 
       // Append to template
       this.svg = this.$d3
         .select('#beta-z-plots')
+        .append('div')
+        .attr('class', 'five wide column')
         .append('svg')
         .attr('width', width + margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
@@ -67,22 +81,23 @@ export default {
       // Add X axis
       const x = this.$d3
         .scaleLinear()
-        .domain(this.$d3.extent(data, (d) => parseFloat(d.BetaZ)))
+        .domain(this.$d3.extent(data, d => parseFloat(d.BetaZ)))
         .nice()
         .range([0, width])
+
       this.svg
         .append('g')
         .attr('transform', `translate(0, ${height})`)
-        .call(this.$d3.axisBottom(x))
+        .call(this.$d3.axisBottom(x).ticks(5))
         .selectAll('text')
-        .attr('transform', 'translate(-10,0)rotate(-45)')
+        .attr('transform', 'translate(-10,0) rotate(-45)')
         .style('text-anchor', 'end')
 
       // Y axis
       const y = this.$d3
         .scaleBand()
         .range([0, height])
-        .domain(data.map((d) => d.comp))
+        .domain(data.map(d => d.comp))
         .padding(0.1)
 
       this.svg.append('g').call(this.$d3.axisLeft(y))
@@ -93,21 +108,19 @@ export default {
         .data(data)
         .enter()
         .append('rect')
-        .attr(
-          'class',
-          (d) => `bar bar--${d.BetaZ < 0 ? 'negative' : 'positive'}`
-        )
-        .attr('x', (d) => x(Math.min(0, d.BetaZ)))
-        .attr('y', (d) => y(d.comp))
-        .attr('width', (d) => Math.abs(x(d.BetaZ) - x(0)))
+        .attr('class', d => `bar bar--${d.BetaZ < 0 ? 'negative' : 'positive'}`)
+        .attr('x', d => x(Math.min(0, d.BetaZ)))
+        .attr('y', d => y(d.comp))
+        .attr('width', d => Math.abs(x(d.BetaZ) - x(0)))
         .attr('height', y.bandwidth())
-        .attr('fill', (d) => (d.BetaZ < 0 ? negativeColor : positiveColor))
+        .attr('fill', d => (d.BetaZ < 0 ? negativeColor : positiveColor))
 
       // Title
       this.svg
         .append('text')
         .attr('x', width / 2)
-        .attr('y', -10)
+        .attr('y', -15)
+        .attr('class', 'title')
         .attr('text-anchor', 'middle')
         .attr('font-size', '20px')
         .html(transition)
@@ -128,12 +141,45 @@ export default {
         .append('text')
         .attr(
           'transform',
-          `translate(${width / 2},${height + margin.top + 10})`
+          `translate(${width / 2},${height + margin.top + 15})`
         )
-        .style('text-anchor', 'middle')
-        .attr('font-size', '10px')
-        .text('against transition ⇔ toward transition')
-    },
-  },
+        .attr('text-anchor', 'middle')
+        .attr('font-size', '14px')
+        .attr('class', 'x-axis-label')
+        .text('Low Transition Risk   →   High Transition Risk')
+    }
+  }
 }
 </script>
+
+<style lang="scss">
+#beta-z-plots {
+  g.tick text {
+    fill: #9fa3af;
+    font-family: DM sans;
+    font-size: 11px;
+  }
+  line,
+  path {
+    stroke: #9fa3af;
+  }
+
+  .five.wide.column {
+    min-width: 460px;
+    margin: auto;
+    margin-top: 50px;
+  }
+  .title {
+    fill: #00113d;
+    font-family: DM Sans;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .x-axis-label {
+    fill: #00113d;
+    font-family: DM sans;
+    font-size: 14px;
+    text-anchor: middle;
+  }
+}
+</style>

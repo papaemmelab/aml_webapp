@@ -3,311 +3,326 @@
     <sui-form>
       <div is="sui-header">Clinical Information</div>
 
-      <div class="field">
-        <label>Gender:</label>
-        <div class="inline fields">
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.gender"
-              name="gender"
-              value="male"
-            />
-            <i class="mars icon"></i>Male
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.gender"
-              name="gender"
-              value="female"
-            />
-            <i class="venus icon"></i>Female
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.gender"
-              name="gender"
-              value="NA"
-            />
-            <i class="genderless icon"></i>Unknown
-          </div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>AML Type:</label>
-        <div class="inline fields">
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.secondary"
-              label="Primary"
-              name="secondary"
-              value="1"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.secondary"
-              label="Secondary"
-              name="secondary"
-              value="2"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.secondary"
-              label="Other"
-              name="secondary"
-              value="3"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.secondary"
-              label="N/A"
-              name="secondary"
-              value="NA"
-            />
+      <div class="input-fields">
+        <div class="field">
+          <label>Gender:</label>
+          <div class="inline fields">
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.gender"
+                name="gender"
+                value="male"
+              />
+              <i class="mars icon"></i>Male
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.gender"
+                name="gender"
+                value="female"
+              />
+              <i class="venus icon"></i>Female
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.gender"
+                name="gender"
+                value="NA"
+              />
+              <i class="genderless icon"></i>Unknown
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
-        <div class="inline fields">
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.ahd"
-              label="Yes"
-              name="ahd"
-              value="1"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.ahd"
-              label="No"
-              name="ahd"
-              value="0"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.ahd"
-              label="Unknown"
-              name="ahd"
-              value="NA"
-            />
+        <div class="field">
+          <label>AML Type:</label>
+          <div class="inline fields">
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="Primary"
+                name="secondary"
+                value="1"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="Secondary"
+                name="secondary"
+                value="2"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="Other"
+                name="secondary"
+                value="3"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="N/A"
+                name="secondary"
+                value="NA"
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      <sui-form-field :error="'age' in validationErrors">
-        <label>Age at Diagnosis:</label>
-        <div class="inline fields">
-          <div class="eight wide field">
-            <input
-              type="number"
-              v-model="data.age"
-              name="age"
-              placeholder="Enter Age"
-              @blur="validateFields"
-            />
-          </div>
-          <div class="eight wide field">
-            <span class="field-units"> <i>years</i> [0-120] </span>
+        <div class="field">
+          <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
+          <div class="inline fields">
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.ahd"
+                label="Yes"
+                name="ahd"
+                value="1"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.ahd"
+                label="No"
+                name="ahd"
+                value="0"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.ahd"
+                label="Unknown"
+                name="ahd"
+                value="NA"
+              />
+            </div>
           </div>
         </div>
-      </sui-form-field>
 
-      <sui-form-field :error="'wbc' in validationErrors">
-        <label>White Cell Count:</label>
-        <div class="inline fields">
-          <div class="eight wide field">
-            <input
-              v-model="data.wbc"
-              type="number"
-              name="wbc"
-              step="0.1"
-              placeholder="Enter Value"
-              @blur="validateFields"
-            />
+        <sui-form-field :error="'age' in validationErrors">
+          <label>Age at Diagnosis:</label>
+          <div class="inline fields">
+            <div class="eight wide field">
+              <input
+                type="number"
+                v-model="data.age"
+                name="age"
+                placeholder="Enter Age"
+                @blur="validateFields"
+              />
+            </div>
+            <div class="eight wide field">
+              <span class="field-units">
+                <i>years</i> [0-120]
+              </span>
+            </div>
           </div>
-          <div class="eight wide field">
-            <span class="field-units"> <i>1e-9/l</i> [0.2-532.7] </span>
+        </sui-form-field>
+
+        <sui-form-field :error="'wbc' in validationErrors">
+          <label>White Cell Count:</label>
+          <div class="inline fields">
+            <div class="eight wide field">
+              <input
+                v-model="data.wbc"
+                type="number"
+                name="wbc"
+                step="0.1"
+                placeholder="Enter Value"
+                @blur="validateFields"
+              />
+            </div>
+            <div class="eight wide field">
+              <span class="field-units">
+                <i>1e-9/l</i> [0.2-532.7]
+              </span>
+            </div>
+          </div>
+        </sui-form-field>
+
+        <sui-form-field :error="'plt' in validationErrors">
+          <label>Platelet Count:</label>
+          <div class="inline fields">
+            <div class="eight wide field">
+              <input
+                v-model="data.plt"
+                type="number"
+                name="plt"
+                step="0.1"
+                placeholder="Enter Value"
+                @blur="validateFields"
+              />
+            </div>
+            <div class="eight wide field">
+              <span class="field-units">
+                <i>1e-9/l</i> [2-2000]
+              </span>
+            </div>
+          </div>
+        </sui-form-field>
+
+        <sui-form-field :error="'bm_blasts' in validationErrors">
+          <label>Bone Marrow Blasts:</label>
+          <div class="inline fields">
+            <div class="eight wide field">
+              <input
+                v-model="data.bm_blasts"
+                type="number"
+                name="bm_blasts"
+                step="0.1"
+                placeholder="Enter Value"
+                @blur="validateFields"
+              />
+            </div>
+            <div class="eight wide field">
+              <span class="field-units">
+                <i>%</i> [0-100]
+              </span>
+            </div>
+          </div>
+        </sui-form-field>
+
+        <sui-form-field :error="'hb' in validationErrors">
+          <label>Hemoglobin:</label>
+          <div class="inline fields">
+            <div class="eight wide field">
+              <input
+                v-model="data.hb"
+                type="number"
+                name="hb"
+                step="0.1"
+                placeholder="Enter Value"
+                @blur="validateFields"
+              />
+            </div>
+            <div class="eight wide field">
+              <span class="field-units">
+                <i>g/dl</i> [2.5-17.6]
+              </span>
+            </div>
+          </div>
+        </sui-form-field>
+
+        <div class="field">
+          <label>Performance (ECOG):</label>
+          <div class="inline fields">
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.perf_status"
+                label="0"
+                name="perf_status"
+                value="0"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.perf_status"
+                label="1"
+                name="perf_status"
+                value="1"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.perf_status"
+                label="2"
+                name="perf_status"
+                value="2"
+              />
+            </div>
+
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.perf_status"
+                label="3"
+                name="perf_status"
+                value="3"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.perf_status"
+                label="4"
+                name="perf_status"
+                value="4"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.perf_status"
+                label="N/A"
+                name="perf_status"
+                value="NA"
+              />
+            </div>
           </div>
         </div>
-      </sui-form-field>
 
-      <sui-form-field :error="'plt' in validationErrors">
-        <label>Platelet Count:</label>
-        <div class="inline fields">
-          <div class="eight wide field">
-            <input
-              v-model="data.plt"
-              type="number"
-              name="plt"
-              step="0.1"
-              placeholder="Enter Value"
-              @blur="validateFields"
-            />
-          </div>
-          <div class="eight wide field">
-            <span class="field-units"> <i>1e-9/l</i> [2-2000] </span>
-          </div>
-        </div>
-      </sui-form-field>
+        <div is="sui-header">Known Driver Mutations</div>
 
-      <sui-form-field :error="'bm_blasts' in validationErrors">
-        <label>Bone Marrow Blasts:</label>
-        <div class="inline fields">
-          <div class="eight wide field">
-            <input
-              v-model="data.bm_blasts"
-              type="number"
-              name="bm_blasts"
-              step="0.1"
-              placeholder="Enter Value"
-              @blur="validateFields"
-            />
-          </div>
-          <div class="eight wide field">
-            <span class="field-units"> <i>%</i> [0-100] </span>
-          </div>
-        </div>
-      </sui-form-field>
-
-      <sui-form-field :error="'hb' in validationErrors">
-        <label>Hemoglobin:</label>
-        <div class="inline fields">
-          <div class="eight wide field">
-            <input
-              v-model="data.hb"
-              type="number"
-              name="hb"
-              step="0.1"
-              placeholder="Enter Value"
-              @blur="validateFields"
-            />
-          </div>
-          <div class="eight wide field">
-            <span class="field-units"> <i>g/dl</i> [2.5-17.6] </span>
-          </div>
-        </div>
-      </sui-form-field>
-
-      <div class="field">
-        <label>Performance (ECOG):</label>
-        <div class="inline fields">
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.perf_status"
-              label="0"
-              name="perf_status"
-              value="0"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.perf_status"
-              label="1"
-              name="perf_status"
-              value="1"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.perf_status"
-              label="2"
-              name="perf_status"
-              value="2"
-            />
-          </div>
-
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.perf_status"
-              label="3"
-              name="perf_status"
-              value="3"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.perf_status"
-              label="4"
-              name="perf_status"
-              value="4"
-            />
-          </div>
-          <div class="field">
-            <sui-checkbox
-              radio
-              v-model="data.perf_status"
-              label="N/A"
-              name="perf_status"
-              value="NA"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div is="sui-header">Known Driver Mutations</div>
-
-      <div
-        v-for="mutationType in Object.keys(mutations)"
-        :key="mutationType"
-        class="mutation-fields field"
-      >
-        <label>{{ mutationType }}:</label>
-        <sui-dropdown
-          fluid
-          multiple
-          search
-          :options="mutations[mutationType]"
-          :placeholder="`Add ${mutationType}`"
-          selection
-          v-model="selectedMutations[mutationType]"
-        />
-      </div>
-
-      <sui-message error :visible="hasErrors">
-        <p
-          v-for="({ label, min, max, units }, fieldName) in validationErrors"
-          :key="fieldName"
+        <div
+          v-for="mutationType in Object.keys(mutations)"
+          :key="mutationType"
+          class="mutation-fields field"
         >
-          <b>Invalid {{ label }}: {{ data[fieldName] }} {{ units }}.</b>
-          Please select a value between {{ min }} and {{ max }} {{ units }}.
-        </p>
-      </sui-message>
+          <label>{{ mutationType }}:</label>
+          <sui-dropdown
+            fluid
+            multiple
+            search
+            :options="mutations[mutationType]"
+            :placeholder="`Add ${mutationType}`"
+            selection
+            v-model="selectedMutations[mutationType]"
+          />
+        </div>
 
-      <div
-        is="sui-button"
-        :class="[
+        <sui-message
+          error
+          :visible="hasErrors"
+        >
+          <p
+            v-for="({ label, min, max, units }, fieldName) in validationErrors"
+            :key="fieldName"
+          >
+            <b>Invalid {{ label }}: {{ data[fieldName] }} {{ units }}.</b>
+            Please select a value between {{ min }} and {{ max }} {{ units }}.
+          </p>
+        </sui-message>
+
+        <div
+          is="sui-button"
+          :class="[
           'ui button calculate',
           elnLoading || newLoading ? 'loading' : '',
         ]"
-        @click="computeOutcome"
-        :disabled="disabled"
-      >
-        Calculate Patient Outcome
-      </div>
-      <div is="sui-button" class="ui button reset" @click="resetForm">
-        Reset
+          @click="computeOutcome"
+          :disabled="disabled"
+        >Calculate Patient Outcome</div>
+        <div
+          is="sui-button"
+          class="ui button reset"
+          @click="resetForm"
+        >Reset</div>
       </div>
     </sui-form>
   </div>
@@ -328,8 +343,8 @@ export default {
       mutations,
       data: this.getDefaults(),
       validationErrors: {},
-      fieldsToValidate: _.pickBy(fieldDefinitions, (i) => i.validation),
-      selectedMutations: {},
+      fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
+      selectedMutations: {}
     }
   },
   computed: {
@@ -339,14 +354,14 @@ export default {
     },
     disabled() {
       return this.elnLoading || this.newLoading || this.hasErrors
-    },
+    }
   },
   methods: {
     getDefaults() {
       return Object.fromEntries(
         Object.entries(fieldDefinitions).map(([fieldName, prop]) => [
           fieldName,
-          prop.default,
+          prop.default
         ])
       )
     },
@@ -370,10 +385,10 @@ export default {
         Object.entries(this.selectedMutations).forEach(
           ([mutationType, mutationList]) => {
             this.selectedMutations[mutationType] = mutationList.filter(
-              (mutation) => {
+              mutation => {
                 if (
                   this.mutations[mutationType]
-                    .map((i) => i.key)
+                    .map(i => i.key)
                     .includes(mutation)
                 ) {
                   formData[mutation] = 1
@@ -392,12 +407,12 @@ export default {
 
         // Create queries
         elnClassify(formData)
-          .then((response) =>
+          .then(response =>
             this.$store.commit('updateElnClassification', response)
           )
           .finally(() => this.$store.commit('setElnLoading', false))
         newClassify(formData)
-          .then((response) =>
+          .then(response =>
             this.$store.commit('updateNewClassification', response)
           )
           .finally(() => this.$store.commit('setNewLoading', false))
@@ -414,8 +429,8 @@ export default {
           }
         }
       )
-    },
-  },
+    }
+  }
 }
 </script>
 
@@ -424,6 +439,10 @@ export default {
   border: 1px solid #edeffa;
   color: #5a6071;
   margin: 24px;
+
+  .input-fields {
+    zoom: 80%; // Change main app width too
+  }
 
   .ui.header {
     background: #f6f9ff;

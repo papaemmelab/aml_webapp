@@ -1,7 +1,10 @@
 <template>
   <div class="outcome">
     <!-- Patient Summary -->
-    <div is="sui-header" class="summary-header">
+    <div
+      is="sui-header"
+      class="summary-header"
+    >
       <i
         class="angle double left icon"
         @click="$store.commit('toggleSidebar')"
@@ -13,24 +16,29 @@
     </div>
 
     <!-- Classification Info Tabs-->
-    <sui-tab :menu="{ tabular: false, attached: true }" class="outcome-tabs">
-      <sui-tab-pane title="Patient Risk Assessment" :loading="loading">
+    <sui-tab
+      :menu="{ tabular: false, attached: true }"
+      class="outcome-tabs"
+    >
+      <sui-tab-pane
+        title="Patient Risk Assessment"
+        :loading="loading"
+      >
         <state-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane title="Risk Strata" :loading="averageLoading">
+      <sui-tab-pane
+        title="Risk Strata"
+        :loading="averageLoading"
+      >
         <risk-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane title="Contributing Factors" :loading="loading">
-        <p style="text-align:center;">
-          <img
-            src="https://aml-app.s3.amazonaws.com/static/transition.png"
-            alt="transition"
-            width="300"
-            height="200"
-          />
-        </p>
+      <sui-tab-pane
+        title="Contributing Factors"
+        :loading="loading"
+      >
+        <transition-plot />
         <div id="betaZ">
           <beta-z-plots />
         </div>
@@ -41,6 +49,7 @@
         :loading="loading"
         class="forest-plots"
       >
+        <transition-plot />
         <img
           v-for="i in [1, 2, 3, 4, 5]"
           :key="i"
@@ -59,6 +68,7 @@ import PatientSummary from '@/components/PatientSummary'
 import StatePlots from '@/components/StatePlots'
 import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
+import TransitionPlot from '@/components/TransitionPlot'
 import { mapGetters } from 'vuex'
 import { fetchAverages } from '@/utils/api'
 
@@ -69,6 +79,7 @@ export default {
     RiskPlots,
     BetaZPlots,
     PatientSummary,
+    TransitionPlot
   },
   created() {
     this.queryAverageRiskData()
@@ -77,16 +88,16 @@ export default {
     ...mapGetters(['newLoading', 'elnLoading', 'averageLoading']),
     loading() {
       return this.newLoading || this.elnLoading
-    },
+    }
   },
   methods: {
     queryAverageRiskData() {
       this.$store.commit('setAverageLoading', true)
       fetchAverages()
-        .then((response) => this.$store.commit('updateAverageRisk', response))
+        .then(response => this.$store.commit('updateAverageRisk', response))
         .finally(() => this.$store.commit('setAverageLoading', false))
-    },
-  },
+    }
+  }
 }
 </script>
 
@@ -130,6 +141,7 @@ export default {
     i {
       cursor: pointer;
       font-size: 16px;
+      vertical-align: baseline;
     }
   }
 
@@ -146,6 +158,7 @@ export default {
   }
 
   .outcome-tabs {
+    zoom: 90%;
     .ui.menu.attached,
     .ui.tab {
       border: 1px solid #edeffa;
