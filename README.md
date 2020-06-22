@@ -10,6 +10,12 @@
     yarn install   # install node dependencies
     yarn serve     # start web development server on port 8080
 
+## Deploy api to AWS Lambda
+    
+    cd api
+    sls deploy     # see config in serverless.yml
+    sls logs -f app # see log if errors
+
 ## Lambda Config
 
 Required arn are in model/update-handler.sh

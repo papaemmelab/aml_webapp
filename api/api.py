@@ -16,18 +16,10 @@ from dotenv import load_dotenv
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from .utils import (
-    MUTATION_LIST,
-    PSTATE_MAP,
-    rename_states,
-    eln_2017_classification,
-)  # pylint: disable=no-name-in-module, import-error
-
 from flask_s3 import FlaskS3
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
-APP.config["SECRET_KEY"] = os.environ["FLASK_SECRET_KEY"]
 APP.config["CORS_HEADERS"] = "Content-Type"
 CORS(APP, resources={r"/api/v1*": {"origins": "*"}})
 
@@ -35,11 +27,22 @@ APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
 s3.init_app(APP)
 
+if os.environ.get('AWS_REGION'): # if running on AWS Lambda
+    from utils import MUTATION_LIST, PSTATE_MAP, rename_states, eln_2017_classification  # pylint: disable=no-name-in-module, import-error
+
+    AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"] # rename from AWS_ACCESS_KEY_ID b/c it is a reserved var in Lambda
+    AWS_SECRET_ACCESS_KEY = os.environ["SECRET_ACCESS"] # rename from AWS_SECRET_ACCESS_KEY b/c it is a reserved var in Lambda
+else: # if running locally
+    from .utils import MUTATION_LIST, PSTATE_MAP, rename_states, eln_2017_classification  # pylint: disable=no-name-in-module, import-error
+
+    AWS_ACCESS_KEY_ID = os.environ['AWS_ACCESS_KEY_ID']
+    AWS_SECRET_ACCESS_KEY = os.environ['AWS_SECRET_ACCESS_KEY']
+
 CLIENT = boto3.client(
     "lambda",
     region_name="us-east-1",
-    aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
-    aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+    aws_access_key_id=AWS_ACCESS_KEY_ID,
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY
 )
 
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)

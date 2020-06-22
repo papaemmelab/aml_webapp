@@ -140,3 +140,8 @@ api/static
 
 # dependencies
 node_modules
+
+# serverless cache
+api/.serverless
+api/.requirements.zip
+api/serverless_sdk

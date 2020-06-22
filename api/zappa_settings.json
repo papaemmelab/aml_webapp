@@ -7,6 +7,6 @@
         "runtime": "python3.7",
         "s3_bucket": "zappa-ajc035ct9",
         "remote_env": "s3://aml-app/.aws/credentials.json",
-        "slim_handler": false
+        "slim_handler": true
     }
 }
