@@ -200,7 +200,7 @@ export default {
   }
   .ui.label.title-label {
     line-height: 11px;
-    vertical-align: text-bottom;
+    vertical-align: top;
     text-transform: uppercase;
   }
 
