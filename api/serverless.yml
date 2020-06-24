@@ -6,8 +6,13 @@ service: serverless-flask
 plugins:
   - serverless-python-requirements
   - serverless-wsgi
+  - serverless-finch
 
 custom:
+  client:
+    bucketName: test-serverless-finch
+    distributionFolder: templates
+    indexDocument: index.html
   wsgi:
     app: api.APP
     packRequirements: false
@@ -36,11 +41,13 @@ provider:
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}
     SECRET_ACCESS: ${env:AWS_SECRET_ACCESS_KEY}
+    NODE_ENV: production
 
 functions:
   app:
     handler: wsgi.handler
     timeout: 20
+    warmup: true
     events:
       - http: ANY /
       - http: 'ANY {proxy+}'

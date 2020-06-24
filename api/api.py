@@ -201,8 +201,8 @@ def eln_classification():
     }
 
 
-@APP.route("/api/v1/average", methods=["GET"])
-def average():
+@APP.route("/api/v1/average_ELN", methods=["GET"])
+def average_ELN():
     # 6 cached ELN dataframes
     ELN_favorable_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
@@ -223,6 +223,24 @@ def average():
         join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv")
     )
 
+    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
+    ELN_favorable_CR = rename_states(ELN_favorable_CR)
+    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
+    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
+    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
+    ELN_adverse_CR = rename_states(ELN_adverse_CR)
+
+    return {
+        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
+        # "ELN_favorable_CR": ELN_favorable_CR,
+        # "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
+        # "ELN_intermediate_CR": ELN_intermediate_CR,
+        # "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
+        # "ELN_adverse_CR": ELN_adverse_CR,
+    }
+
+@APP.route("/api/v1/average_PROPOSAL", methods=["GET"])
+def average_PROPOSAL():
     # 6 cached NEW dataframes
     NEW_favorable_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
@@ -243,12 +261,6 @@ def average():
         join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv")
     )
 
-    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
-    ELN_favorable_CR = rename_states(ELN_favorable_CR)
-    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
-    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
-    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
-    ELN_adverse_CR = rename_states(ELN_adverse_CR)
     NEW_favorable_diagnosis = rename_states(NEW_favorable_diagnosis)
     NEW_favorable_CR = rename_states(NEW_favorable_CR)
     NEW_intermediate_diagnosis = rename_states(NEW_intermediate_diagnosis)
@@ -257,12 +269,6 @@ def average():
     NEW_adverse_CR = rename_states(NEW_adverse_CR)
 
     return {
-        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
-        "ELN_favorable_CR": ELN_favorable_CR,
-        "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
-        "ELN_intermediate_CR": ELN_intermediate_CR,
-        "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
-        "ELN_adverse_CR": ELN_adverse_CR,
         "NEW_favorable_diagnosis": NEW_favorable_diagnosis,
         "NEW_favorable_CR": NEW_favorable_CR,
         "NEW_intermediate_diagnosis": NEW_intermediate_diagnosis,

@@ -16,6 +16,23 @@
     sls deploy     # see config in serverless.yml
     sls logs -f app # see log if errors
 
+## Deploy frontend
+
+    cd web
+    yarn build
+    cd ../api
+    sls client deploy
+
+    # make sure the following is in serverless.yml
+    plugin:
+        - serverless-finch
+
+    custom:
+        client:
+            bucketName: test-serverless-finch
+            distributionFolder: templates
+            indexDocument: index.html
+
 ## Lambda Config
 
 Required arn are in model/update-handler.sh
