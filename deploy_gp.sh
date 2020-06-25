@@ -4,7 +4,9 @@
 set -e
 
 # build
+export GITHUB_PAGES=true
 yarn --cwd web build
+unset GITHUB_PAGES
 
 # navigate into the build output directory
 cd api/templates
