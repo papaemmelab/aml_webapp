@@ -103,7 +103,9 @@ def predict_outcome(data=None):
 
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv")
+        join(
+            COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
+        )
     )
     average_comp_ptA_CR = pd.read_csv(
         join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
@@ -136,7 +138,7 @@ def predict_outcome(data=None):
         "summary_title": summary_title,
         "betaZ": betaZ,
         "components": components,
-        "principle_component": principle_component
+        "principle_component": principle_component,
     }
 
 
@@ -194,7 +196,7 @@ def eln_classification():
     return {
         "eln_classification": ELN_classification,
         "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
-        "average_ptA_CR": average_ELN_ptA_CR
+        "average_ptA_CR": average_ELN_ptA_CR,
     }
 
 
@@ -204,9 +206,7 @@ def average():
     ELN_favorable_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
     )
-    ELN_favorable_CR = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv")
-    )
+    ELN_favorable_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv"))
     ELN_intermediate_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_intermediate_diagnosis.csv")
     )
@@ -216,17 +216,13 @@ def average():
     ELN_adverse_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_adverse_diagnosis.csv")
     )
-    ELN_adverse_CR = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv")
-    )
+    ELN_adverse_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv"))
 
     # 6 cached NEW dataframes
     NEW_favorable_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
     )
-    NEW_favorable_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv")
-    )
+    NEW_favorable_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv"))
     NEW_intermediate_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_diagnosis.csv")
     )
@@ -236,9 +232,7 @@ def average():
     NEW_adverse_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_adverse_diagnosis.csv")
     )
-    NEW_adverse_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv")
-    )
+    NEW_adverse_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv"))
 
     ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
     ELN_favorable_CR = rename_states(ELN_favorable_CR)
