@@ -435,13 +435,18 @@ export default {
 </script>
 
 <style lang="scss">
+/* Variables */
+$sideBarWidth: 400px;
+
 .form-container {
   border: 1px solid #edeffa;
   color: #5a6071;
   margin: 24px;
 
   .input-fields {
-    zoom: 80%; // Change main app width too
+    transform: scale(0.8);
+    transform-origin: 0 0;
+    width: calc((#{$sideBarWidth} - 56px) / 0.8);
   }
 
   .ui.header {

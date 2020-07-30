@@ -1,8 +1,15 @@
 import axios from 'axios'
 
+const apiUrl = window.API_URL
+if (apiUrl) {
+  console.log(`API is running on: ${apiUrl}`)
+} else {
+  console.log(`API is running locally`)
+}
+
 const apiHost =
   process.env.NODE_ENV === 'production'
-    ? ''
+    ? apiUrl || ''
     : `http://localhost:${process.env.API_PORT || 5000}`
 
 export async function callApi(endpoint, method, data, headers = {}) {

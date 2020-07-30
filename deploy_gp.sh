@@ -5,8 +5,10 @@ set -e
 
 # build
 export GITHUB_PAGES=true
+export API_URL=https://6wf76n8qil.execute-api.us-east-1.amazonaws.com/dev/api/v1/cohort
 yarn --cwd web build
 unset GITHUB_PAGES
+unset API_URL
 
 # navigate into the build output directory
 cd api/templates
