@@ -417,6 +417,8 @@ export default {
           )
           .finally(() => this.$store.commit('setNewLoading', false))
       }
+      window.analytics.track('computeOutcome')
+      window.analytics.identify({name: 'anonymous'})
     },
     validateFields() {
       this.validationErrors = {}
