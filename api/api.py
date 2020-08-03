@@ -9,25 +9,40 @@ from random import choice
 
 import boto3
 import flask
-from flask_cors import CORS
 import matplotlib.pyplot as plt
 import pandas as pd
 from dotenv import load_dotenv
+from flask_cors import CORS
+from flask_s3 import FlaskS3
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from .utils import (
-    MUTATION_LIST,
-    PSTATE_MAP,
-    rename_states,
-    eln_2017_classification,
-)  # pylint: disable=no-name-in-module, import-error
+# if running on AWS Lambda
+if os.environ.get("AWS_REGION"):
+    from utils import (  # pylint: disable=no-name-in-module, import-error
+        MUTATION_LIST,
+        PSTATE_MAP,
+        rename_states,
+        eln_2017_classification,
+    )
 
-from flask_s3 import FlaskS3
+    AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"]
+    AWS_SECRET_ACCESS_KEY = os.environ["SECRET_ACCESS"]
+
+# if running locally
+else:
+    from .utils import (  # pylint: disable=no-name-in-module, import-error
+        MUTATION_LIST,
+        PSTATE_MAP,
+        rename_states,
+        eln_2017_classification,
+    )
+
+    AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
+    AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
-APP.config["SECRET_KEY"] = os.environ["FLASK_SECRET_KEY"]
 APP.config["CORS_HEADERS"] = "Content-Type"
 CORS(APP, resources={r"/api/v1*": {"origins": "*"}})
 
@@ -35,11 +50,12 @@ APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
 s3.init_app(APP)
 
+
 CLIENT = boto3.client(
     "lambda",
     region_name="us-east-1",
-    aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
-    aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+    aws_access_key_id=AWS_ACCESS_KEY_ID,
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
 )
 
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
@@ -200,8 +216,8 @@ def eln_classification():
     }
 
 
-@APP.route("/api/v1/average", methods=["GET"])
-def average():
+@APP.route("/api/v1/average_ELN", methods=["GET"])
+def average_ELN():
     # 6 cached ELN dataframes
     ELN_favorable_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
@@ -218,6 +234,25 @@ def average():
     )
     ELN_adverse_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv"))
 
+    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
+    ELN_favorable_CR = rename_states(ELN_favorable_CR)
+    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
+    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
+    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
+    ELN_adverse_CR = rename_states(ELN_adverse_CR)
+
+    return {
+        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
+        # "ELN_favorable_CR": ELN_favorable_CR,
+        # "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
+        # "ELN_intermediate_CR": ELN_intermediate_CR,
+        # "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
+        # "ELN_adverse_CR": ELN_adverse_CR,
+    }
+
+
+@APP.route("/api/v1/average_PROPOSAL", methods=["GET"])
+def average_PROPOSAL():
     # 6 cached NEW dataframes
     NEW_favorable_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
@@ -234,12 +269,6 @@ def average():
     )
     NEW_adverse_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv"))
 
-    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
-    ELN_favorable_CR = rename_states(ELN_favorable_CR)
-    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
-    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
-    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
-    ELN_adverse_CR = rename_states(ELN_adverse_CR)
     NEW_favorable_diagnosis = rename_states(NEW_favorable_diagnosis)
     NEW_favorable_CR = rename_states(NEW_favorable_CR)
     NEW_intermediate_diagnosis = rename_states(NEW_intermediate_diagnosis)
@@ -248,12 +277,6 @@ def average():
     NEW_adverse_CR = rename_states(NEW_adverse_CR)
 
     return {
-        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
-        "ELN_favorable_CR": ELN_favorable_CR,
-        "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
-        "ELN_intermediate_CR": ELN_intermediate_CR,
-        "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
-        "ELN_adverse_CR": ELN_adverse_CR,
         "NEW_favorable_diagnosis": NEW_favorable_diagnosis,
         "NEW_favorable_CR": NEW_favorable_CR,
         "NEW_intermediate_diagnosis": NEW_intermediate_diagnosis,
