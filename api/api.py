@@ -9,14 +9,37 @@ from random import choice
 
 import boto3
 import flask
-from flask_cors import CORS
 import matplotlib.pyplot as plt
 import pandas as pd
 from dotenv import load_dotenv
+from flask_cors import CORS
+from flask_s3 import FlaskS3
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from flask_s3 import FlaskS3
+# if running on AWS Lambda
+if os.environ.get("AWS_REGION"):
+    from utils import (  # pylint: disable=no-name-in-module, import-error
+        MUTATION_LIST,
+        PSTATE_MAP,
+        rename_states,
+        eln_2017_classification,
+    )
+
+    AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"]
+    AWS_SECRET_ACCESS_KEY = os.environ["SECRET_ACCESS"]
+
+# if running locally
+else:
+    from .utils import (  # pylint: disable=no-name-in-module, import-error
+        MUTATION_LIST,
+        PSTATE_MAP,
+        rename_states,
+        eln_2017_classification,
+    )
+
+    AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
+    AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
@@ -27,22 +50,12 @@ APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
 s3.init_app(APP)
 
-if os.environ.get('AWS_REGION'): # if running on AWS Lambda
-    from utils import MUTATION_LIST, PSTATE_MAP, rename_states, eln_2017_classification  # pylint: disable=no-name-in-module, import-error
-
-    AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"] # rename from AWS_ACCESS_KEY_ID b/c it is a reserved var in Lambda
-    AWS_SECRET_ACCESS_KEY = os.environ["SECRET_ACCESS"] # rename from AWS_SECRET_ACCESS_KEY b/c it is a reserved var in Lambda
-else: # if running locally
-    from .utils import MUTATION_LIST, PSTATE_MAP, rename_states, eln_2017_classification  # pylint: disable=no-name-in-module, import-error
-
-    AWS_ACCESS_KEY_ID = os.environ['AWS_ACCESS_KEY_ID']
-    AWS_SECRET_ACCESS_KEY = os.environ['AWS_SECRET_ACCESS_KEY']
 
 CLIENT = boto3.client(
     "lambda",
     region_name="us-east-1",
     aws_access_key_id=AWS_ACCESS_KEY_ID,
-    aws_secret_access_key=AWS_SECRET_ACCESS_KEY
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
 )
 
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
@@ -106,7 +119,9 @@ def predict_outcome(data=None):
 
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv")
+        join(
+            COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
+        )
     )
     average_comp_ptA_CR = pd.read_csv(
         join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
@@ -139,7 +154,7 @@ def predict_outcome(data=None):
         "summary_title": summary_title,
         "betaZ": betaZ,
         "components": components,
-        "principle_component": principle_component
+        "principle_component": principle_component,
     }
 
 
@@ -197,7 +212,7 @@ def eln_classification():
     return {
         "eln_classification": ELN_classification,
         "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
-        "average_ptA_CR": average_ELN_ptA_CR
+        "average_ptA_CR": average_ELN_ptA_CR,
     }
 
 
@@ -207,9 +222,7 @@ def average_ELN():
     ELN_favorable_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
     )
-    ELN_favorable_CR = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv")
-    )
+    ELN_favorable_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv"))
     ELN_intermediate_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_intermediate_diagnosis.csv")
     )
@@ -219,9 +232,7 @@ def average_ELN():
     ELN_adverse_diagnosis = pd.read_csv(
         join(ELN_CACHE_DIR, f"eln_2017_adverse_diagnosis.csv")
     )
-    ELN_adverse_CR = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv")
-    )
+    ELN_adverse_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv"))
 
     ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
     ELN_favorable_CR = rename_states(ELN_favorable_CR)
@@ -239,15 +250,14 @@ def average_ELN():
         # "ELN_adverse_CR": ELN_adverse_CR,
     }
 
+
 @APP.route("/api/v1/average_PROPOSAL", methods=["GET"])
 def average_PROPOSAL():
     # 6 cached NEW dataframes
     NEW_favorable_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
     )
-    NEW_favorable_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv")
-    )
+    NEW_favorable_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv"))
     NEW_intermediate_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_diagnosis.csv")
     )
@@ -257,9 +267,7 @@ def average_PROPOSAL():
     NEW_adverse_diagnosis = pd.read_csv(
         join(PROPOSAL_CACHE_DIR, f"NEW_adverse_diagnosis.csv")
     )
-    NEW_adverse_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv")
-    )
+    NEW_adverse_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv"))
 
     NEW_favorable_diagnosis = rename_states(NEW_favorable_diagnosis)
     NEW_favorable_CR = rename_states(NEW_favorable_CR)

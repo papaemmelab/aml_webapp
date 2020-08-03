@@ -1,4 +1,4 @@
-org: zhouyangyu
+org: leukbot
 app: serverless-flask-app
 
 service: serverless-flask
@@ -7,7 +7,6 @@ plugins:
   - serverless-python-requirements
   - serverless-wsgi
   - serverless-finch
-
 custom:
   client:
     bucketName: test-serverless-finch
