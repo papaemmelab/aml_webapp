@@ -1,4 +1,6 @@
 lambda_handler <- function(patient_input_data) {
+  patient_input_data['gender'] = ifelse((patient_input_data['gender'] == "male"), 1, 0)
+
   start.time <- Sys.time()
   import_libraries()
   time_1 <- Sys.time() - start.time
