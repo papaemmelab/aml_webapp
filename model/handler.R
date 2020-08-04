@@ -29,6 +29,7 @@ lambda_handler <- function(patient_input_data) {
   covariates_median <- with(proposal_model, covariates_median)
   msdata <- with(proposal_model, msdata)
   cfull_proposal <- with(proposal_model, cfull_proposal)
+  cfull <- with(proposal_model, cfull)
 
   start.time <- Sys.time()
   user_data <- compute_user_data(patient_input_data, clin, demo, all_gen, all_cyto, covariates_median)
@@ -51,7 +52,7 @@ lambda_handler <- function(patient_input_data) {
     msdata,
     user_data_simplified,
     tmat_data,
-    cfull_proposal,
+    cfull,
     demo,
     clin,
     comp
@@ -176,16 +177,15 @@ get_proposal_model <- function(tmat_data) {
 
   # Prepare Full Model
   # Cache cfull
-  # covariates <- c(demo,clin,comp[comp!="overlap"], "ITD", "NEW_favorable", "NEW_adverse", "NEW_intermediate")
-  # form <- "Surv(Tstart, Tstop, status) ~ "
-  # for (co in c(covariates)) {
-  # 	for (sub in c(".1",".2",".3",".4",".5")){
-  # 		form <- paste (form,paste(co,sub,sep=""),sep = " + ")
-  # 	}
-  # }
-  # form <- paste(form,"+ strata(trans)")
-  # cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
-  cfull <- NA
+  covariates <- c(demo,clin,comp[comp!="overlap"], "ITD", "NEW_favorable", "NEW_adverse", "NEW_intermediate")
+  form <- "Surv(Tstart, Tstop, status) ~ "
+  for (co in c(covariates)) {
+  	for (sub in c(".1",".2",".3",".4",".5")){
+  		form <- paste (form,paste(co,sub,sep=""),sep = " + ")
+  	}
+  }
+  form <- paste(form,"+ strata(trans)")
+  cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
 
   # Prepare Proposal Model
   form <- "Surv(Tstart, Tstop, status) ~ "
@@ -231,7 +231,7 @@ compute_user_data <- function(patient_input_data, clin, demo, all_gen, all_cyto,
   return(user_data)
 }
 
-calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposal, demo, clin, comp) {
+calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull, demo, clin, comp) {
   characteristics <- rownames(user_data_simplified[c(comp, "ITD", "age"),, F][which(user_data_simplified[c(comp, "ITD", "age"), "value"] > 0),, F])
   components = str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_")
 
@@ -243,7 +243,7 @@ calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull_proposa
 
   patA <- expand.covs(patA, covariates, longnames = FALSE)
   patA$strata <- patA$trans
-  msfA <- msfit(cfull_proposal, patA, trans = tmat_data)
+  msfA <- msfit(cfull, patA, trans = tmat_data)
 
   ptA <- probtrans(msfA, predt = 0)
 
