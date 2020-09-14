@@ -33,7 +33,9 @@ export default new Vuex.Store({
     newLoading: (state) => state.newLoading,
     averageLoading: (state) => state.averageLoading,
     isSidebarVisible: (state) => state.isSidebarVisible,
-    hasPatientClassification: (state) =>
+    hasResults: (state) =>
+      !!Object.keys(state.newClassification).length ||
+      !!Object.keys(state.elnClassification).length ||
       !!Object.keys(state.thisPatient).length,
   },
   mutations: {

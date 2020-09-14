@@ -6,8 +6,8 @@
     <sui-grid-row>
       <!-- Classifications -->
       <sui-grid-column>
-        <span class="summary-value">New Proposal Classification:</span>
-        <span class="summary-value">
+        <h4 class="summary-subheader">New Proposal Classification</h4>
+        <div class="summary-content">
           <div v-if="newLoading">
             <img src="../assets/loader.gif" />
           </div>
@@ -15,12 +15,12 @@
             v-else-if="newCategory"
             :class="['ui label upper', newCategory]"
           >{{ newCategory }}</div>
-        </span>
+        </div>
       </sui-grid-column>
 
       <sui-grid-column>
-        <span class="summary-value">ELN Classification:</span>
-        <span class="summary-value">
+        <h4 class="summary-subheader">ELN Classification</h4>
+        <div class="summary-content">
           <div v-if="elnLoading">
             <img src="../assets/loader.gif" />
           </div>
@@ -28,26 +28,22 @@
             v-else-if="elnCategory"
             :class="['ui label upper', elnCategory]"
           >{{ elnCategory }}</div>
-        </span>
+        </div>
       </sui-grid-column>
-      <sui-grid-column></sui-grid-column>
-    </sui-grid-row>
-
-    <sui-grid-row>
-      <!-- Principle Component -->
       <sui-grid-column>
-        <span class="summary-value">Principle Component:</span>
-        <span class="summary-value">
+        <h4 class="summary-subheader">Principle Component</h4>
+        <div class="summary-content">
           <div v-if="newLoading">
             <img src="../assets/loader.gif" />
           </div>
           <div
             v-else-if="newPrincipleComponent"
             :class="['ui label upper', newPrincipleComponent]"
-          >{{ newPrincipleComponent }}</div>
-        </span>
+          >{{ newPrincipleComponent.replace(/_/g, ' ') }}</div>
+        </div>
       </sui-grid-column>
     </sui-grid-row>
+
 
     <sui-grid-row>
       <!-- Clinical Fields -->
@@ -149,6 +145,13 @@ export default {
       min-width: 190px;
       margin-right: 8px;
     }
+  }
+  h4.summary-subheader, div.summary-content {
+    color: #00113d;
+    font-weight: bold;
+    min-width: 120px;
+    text-align: center;
+    margin-bottom: 4px;
   }
   .row {
     padding: 0;

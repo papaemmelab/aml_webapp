@@ -4,85 +4,75 @@
     id="state-plots"
     class="transition-plots"
   >
-    <sui-button-group>
-      <sui-button
-        @click="
-          timeFromDiagnosis = true
-          updateBarPlots(1)
-        "
-        :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-      >from Diagnosis</sui-button>
-      <sui-button
-        @click="
-          timeFromDiagnosis = false
-          updateBarPlots(1)
-        "
-        :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-      >from CR</sui-button>
-    </sui-button-group>
+    <div v-if="plotPatient">
+      <!-- This Patient Graph -->
+      <sui-button-group>
+        <sui-button
+          @click="toggleDiagnosisCR(true)"
+          :class="[timeFromDiagnosis ? 'active' : 'inactive']"
+        >from Diagnosis</sui-button>
+        <sui-button
+          @click="toggleDiagnosisCR(false)"
+          :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
+        >from CR</sui-button>
+      </sui-button-group>
 
-    <h2 class="title">
-      This Patient with
-      <span
-        :class="[
-          'ui label title-label',
-        ]"
-      >{{ (newPrincipleComponent === "no_events") ? "NO" : newPrincipleComponent }}</span>
-      Component
-    </h2>
-    <div
-      id="patient-chart"
-      class="center-flex"
-    ></div>
+      <h2 class="title">
+        This Patient with
+        <span :class="['ui label title-label']">{{ componentLabel }}</span>
+        Component
+      </h2>
+      <div
+        id="patient-chart"
+        class="center-flex"
+      ></div>
+    </div>
 
-    <sui-button-group>
-      <sui-button
-        @click="
-          newProposal = true
-          updateBarPlots(1)
-        "
-        :class="[newProposal ? 'active' : 'inactive']"
-      >New Proposal</sui-button>
-      <sui-button
-        @click="
-          newProposal = false
-          updateBarPlots(1)
-        "
-        :class="[!newProposal ? 'active' : 'inactive']"
-      >ELN</sui-button>
-    </sui-button-group>
+    <!-- <div v-if="plotNew || plotEln"> -->
+    <div v-if="false">
+      <!-- Classification Graphs NEW/ELN -->
+      <sui-button-group>
+        <sui-button
+          @click="toggleNewELN(true)"
+          :class="[newProposal ? 'active' : 'inactive']"
+        >New Proposal</sui-button>
+        <sui-button
+          @click="toggleNewELN(false)"
+          :class="[!newProposal ? 'active' : 'inactive']"
+        >ELN</sui-button>
+      </sui-button-group>
 
-    <h2 class="title">
-      Average
-      <span
-        :class="[
-          'ui label title-label',
-          newProposal ? newCategory : elnCategory,
-          ,
-        ]"
-      >{{ newProposal ? newCategory : elnCategory }}</span>
-      Patient in {{ newProposal ? 'New' : 'ELN' }}
-      Classification
-    </h2>
-    <div
-      id="average-chart"
-      class="center-flex"
-    ></div>
+      <h2 class="title">
+        Average
+        <span
+          :class="[
+            'ui label title-label',
+            newProposal ? newCategory : elnCategory,
+          ]"
+        >{{ newProposal ? newCategory : elnCategory }}</span>
+        Patient in {{ newProposal ? 'New' : 'ELN' }}
+        Classification
+      </h2>
+      <div
+        id="average-chart"
+        class="center-flex"
+      ></div>
+    </div>
 
-    <h2 class="title">
-      Average
-      Patient in 
-      <span
-        :class="[
-          'ui label title-label',
-        ]"
-      >{{ (newPrincipleComponent === "no_events") ? "NO" : newPrincipleComponent }}</span>
-      Component
-    </h2>
-    <div
-      id="component-chart"
-      class="center-flex"
-    ></div>
+    <div v-if="plotComponent">
+      <!-- Main Component Graph -->
+      <h2 class="title">
+        Average Patient in
+        <span :class="['ui label title-label']">
+          {{ componentLabel }}
+        </span>
+        Component
+      </h2>
+      <div
+        id="component-chart"
+        class="center-flex"
+      ></div>
+    </div>
   </div>
 </template>
 
@@ -122,6 +112,9 @@ export default {
   mounted() {
     this.renderPlots()
   },
+  updated() {
+    this.renderPlots()
+  },
   watch: {
     plots() {
       this.renderPlots()
@@ -136,49 +129,76 @@ export default {
       'elnCategory',
       'newPrincipleComponent'
     ]),
-    plots() {
-      const data = this.thisPatient
-      const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
-      const patientData =
-        xlabel === 'Diagnosis' ? data['ptA_diagnosis'] : data['ptA_CR']
-
-      var averageData = null
-      if (this.newProposal) {
-        averageData =
-          xlabel === 'Diagnosis'
-            ? this.thisPatient['average_ptA_diagnosis']
-            : this.thisPatient['average_ptA_CR']
+    plotPatient() {
+      return Object.keys(this.thisPatient).length
+    },
+    plotNew() {
+      return Object.keys(this.newClassification).length
+    },
+    plotEln() {
+      return Object.keys(this.elnClassification).length
+    },
+    plotComponent() {
+      return Object.keys(this.newClassification).length
+    },
+    componentLabel() {
+      if (this.newPrincipleComponent === 'no_events') {
+        return 'NO'
       } else {
-        averageData =
-          xlabel === 'Diagnosis'
-            ? this.elnClassification['average_ptA_diagnosis']
-            : this.elnClassification['average_ptA_CR']
+        return this.newPrincipleComponent.replace(/_/g, ' ');
       }
+    },
+    plots() {
+      const plots = []
+      const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
 
-      const componentData = 
-        xlabel === 'Diagnosis' ? this.newClassification['average_comp_ptA_diagnosis'] : this.newClassification['average_comp_ptA_CR']
+      // This Patient Plot
+      if (this.plotPatient) {
+        const patientData =
+          xlabel === 'Diagnosis'
+            ? this.thisPatient['ptA_diagnosis']
+            : this.thisPatient['ptA_CR']
 
-      const plots = [
-        // This patient
-        {
+        plots.push({
           data: patientData,
           type: 'patient',
           xlabel
-        },
-        // Average patient
-        {
+        })
+      }
+
+      // Average plot
+      if (this.plotNew || this.plotEln) {
+        const classifier =
+          this.newProposal
+            ? this.newClassification
+            : this.elnClassification
+
+        const averageData =
+          xlabel === 'Diagnosis'
+            ? classifier['average_ptA_diagnosis']
+            : classifier['average_ptA_CR']
+
+        plots.push({
           data: averageData,
           type: 'average',
           xlabel
-        },
-        // By principle component
-        {
+        })
+      }
+
+      // By principle component
+      if (this.plotComponent) {
+        const componentData =
+          xlabel === 'Diagnosis'
+            ? this.newClassification['average_comp_ptA_diagnosis']
+            : this.newClassification['average_comp_ptA_CR']
+
+        plots.push({
           data: componentData,
           type: 'component',
           xlabel
-        }
-      ]
-      return data ? plots : []
+        })
+      }
+      return plots
     },
     componentWidth() {
       return (this.$refs.statePlots && this.$refs.statePlots.clientWidth) || 800
@@ -187,7 +207,17 @@ export default {
       return Math.floor((this.componentWidth * 2) / 3)
     }
   },
-  mixins: [transitionMixin]
+  mixins: [transitionMixin],
+  methods: {
+    toggleDiagnosisCR(timeFromDiagnosis) {
+      this.timeFromDiagnosis = timeFromDiagnosis
+      this.updateBarPlots(1)
+    },
+    toggleNewELN(newProposal) {
+      this.newProposal = newProposal
+      this.updateBarPlots(1)
+    }
+  }
 }
 </script>
 

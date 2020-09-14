@@ -23,16 +23,16 @@
       <sui-tab-pane
         title="Patient Risk Assessment"
         :loading="loading"
-        :disabled="!hasPatientClassification"
+        :disabled="!hasResults"
       >
-        <state-plots v-if="hasPatientClassification" />
+        <state-plots v-if="hasResults" />
         <info-home v-else />
       </sui-tab-pane>
 
       <sui-tab-pane
         title="Contributing Factors"
-        :loading="loading"
-        :disabled="!hasPatientClassification"
+        :loading="thisPatientLoading"
+        :disabled="!hasResults"
       >
         <transition-plot />
         <beta-z-plots />
@@ -47,7 +47,6 @@
 
       <sui-tab-pane
         title="Forest Plots"
-        :loading="loading"
         class="forest-plots"
       >
         <transition-plot />
@@ -93,10 +92,10 @@ export default {
       'elnLoading',
       'newLoading',
       'averageLoading',
-      'hasPatientClassification'
+      'hasResults'
     ]),
     loading() {
-      return this.thisPatientLoading || this.elnLoading || this.newLoading
+      return this.thisPatientLoading && this.elnLoading && this.newLoading
     }
   },
   methods: {

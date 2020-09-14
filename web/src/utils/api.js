@@ -22,9 +22,9 @@ export async function callApi(endpoint, method, data, headers = {}) {
         resolve(response.data)
       })
       .catch((err) => {
-        alert(`
-          We're sorry: There is an error with our API. Please contact an engineer.
-        `)
+        alert(
+          `Oops, there's an error with our API. Please contact an engineer.`
+        )
         reject(err)
       })
   })
