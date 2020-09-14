@@ -2,6 +2,7 @@ boto3==1.12.14
 Click==7.0
 Flask==1.1.1
 Flask-S3==0.3.3
+Flask-Cors==3.0.9
 ipython==7.13.0
 jedi==0.16.0
 Jinja2==2.11.1
