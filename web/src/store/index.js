@@ -9,6 +9,7 @@ export default new Vuex.Store({
     patientMutations: {},
     thisPatient: {},
     elnClassification: {},
+    newClassification: {},
     averageRisk: {},
     thisPatientLoading: false,
     elnLoading: false,
@@ -25,7 +26,8 @@ export default new Vuex.Store({
     elnClassification: (state) => state.elnClassification,
     newCategory: (state) => state.newClassification.NEW_classification || '',
     elnCategory: (state) => state.elnClassification.eln_classification || '',
-    newPrincipleComponent: (state) => state.newClassification.principle_component,
+    newPrincipleComponent: (state) =>
+      state.newClassification.principle_component || '',
     thisPatientLoading: (state) => state.thisPatientLoading,
     elnLoading: (state) => state.elnLoading,
     newLoading: (state) => state.newLoading,

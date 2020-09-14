@@ -21,7 +21,12 @@ export async function callApi(endpoint, method, data, headers = {}) {
       .then((response) => {
         resolve(response.data)
       })
-      .catch((err) => reject(err))
+      .catch((err) => {
+        alert(`
+          We're sorry: There is an error with our API. Please contact an engineer.
+        `)
+        reject(err)
+      })
   })
 }
 
@@ -43,7 +48,7 @@ export const predict = (data) => {
 
 export const fetchAverages = () => {
   var proxyUrl = 'https://cors-anywhere.herokuapp.com/'
-  var targetUrl = "https://aml-app.s3.amazonaws.com/static/data/average.json"
+  var targetUrl = 'https://aml-app.s3.amazonaws.com/static/data/average.json'
 
-  return fetch(proxyUrl + targetUrl).then(response => response.json())
+  return fetch(proxyUrl + targetUrl).then((response) => response.json())
 }
