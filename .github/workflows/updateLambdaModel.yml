@@ -26,5 +26,5 @@ jobs:
       - name: Update R model on Lambda
         run: |
           echo Updating Lambda aml_model handler...
-          bash model/update-handler.sh && echo Lambda handler updated
+          cd model; bash update-handler.sh && echo Lambda handler updated
           
