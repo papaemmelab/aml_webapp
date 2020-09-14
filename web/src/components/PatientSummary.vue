@@ -34,6 +34,22 @@
     </sui-grid-row>
 
     <sui-grid-row>
+      <!-- Principle Component -->
+      <sui-grid-column>
+        <span class="summary-value">Principle Component:</span>
+        <span class="summary-value">
+          <div v-if="newLoading">
+            <img src="../assets/loader.gif" />
+          </div>
+          <div
+            v-else-if="newPrincipleComponent"
+            :class="['ui label upper', newPrincipleComponent]"
+          >{{ newPrincipleComponent }}</div>
+        </span>
+      </sui-grid-column>
+    </sui-grid-row>
+
+    <sui-grid-row>
       <!-- Clinical Fields -->
       <sui-grid-column
         v-for="(fieldValue, fieldName) in patientData"
@@ -94,6 +110,7 @@ export default {
       'elnClassification',
       'newCategory',
       'elnCategory',
+      'newPrincipleComponent',
       'thisPatientLoading',
       'elnLoading',
       'newLoading'
