@@ -22,12 +22,12 @@ export default {
     this.renderBarPlots()
   },
   watch: {
-    newClassification() {
+    thisPatient() {
       this.renderBarPlots()
     }
   },
   computed: {
-    ...mapGetters(['newClassification'])
+    ...mapGetters(['thisPatient'])
   },
   data() {
     return {
@@ -36,7 +36,7 @@ export default {
   },
   methods: {
     renderBarPlots() {
-      const data = this.newClassification
+      const data = this.thisPatient
       if (Object.keys(data).length) {
         // Remove previous plots if click calculate more than one times
         this.$d3.selectAll('#beta-z-plots svg').remove()

@@ -77,8 +77,84 @@ MOCK_DATA = {
 MOCK_RESPONSE = False
 
 
-def predict_outcome(data=None):
-    """Run model in lamdba."""
+def predict_outcome(data=None, full_model=True):
+    if full_model:
+        return run_full_model(data)
+    else:
+        return run_half_model(data)
+
+
+def run_half_model(data=None):
+    """
+    Run a quick model in lamdba.
+    
+    Returns:
+        NEW_classification
+        average_NEW_ptA_diagnosis
+        average_NEW_ptA_CR
+        principle_component
+    """
+    if MOCK_RESPONSE:
+        # Fake Computed Data
+        NEW_classification = "intermediate"
+        principle_component = "NPM1_ITD"
+    else:
+        # Get Computed Data from lambda
+        data["full_model"] = "FALSE"
+        result = CLIENT.invoke(
+            FunctionName="aml_model",
+            InvocationType="RequestResponse",
+            Payload=json.dumps(data),
+        )
+        response = json.loads(result["Payload"].read())
+
+        NEW_classification = response["NEW_classification"]
+        principle_component = response["principle_component"]
+
+    # Average patient
+    average_NEW_ptA_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
+    )
+    average_NEW_ptA_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
+    )
+
+    # Average patient by principle components
+    average_comp_ptA_diagnosis = pd.read_csv(
+        join(
+            COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
+        )
+    )
+    average_comp_ptA_CR = pd.read_csv(
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
+    )
+
+    average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
+    average_NEW_ptA_CR = rename_states(average_NEW_ptA_CR)
+
+    return {
+        "NEW_classification": NEW_classification,
+        "average_ptA_diagnosis": average_NEW_ptA_diagnosis,
+        "average_ptA_CR": average_NEW_ptA_CR,
+        "principle_component": principle_component,
+    }
+
+
+def run_full_model(data=None):
+    """
+    Run the FULL prognosis model in lamdba.
+
+    Returns:
+        NEW_classification
+        average_NEW_ptA_diagnosis
+        average_NEW_ptA_CR
+        ptA_diagnosis
+        ptA_CR
+        summary_title
+        betaZ
+        components
+        principle_component
+    """
     if MOCK_RESPONSE:
         # Fake Computed Data
         NEW_classification = "intermediate"
@@ -103,11 +179,11 @@ def predict_outcome(data=None):
         response = json.loads(result["Payload"].read())
 
         NEW_classification = response["NEW_classification"]
+        principle_component = response["principle_component"]
         ptA_diagnosis = pd.DataFrame(json.loads(response["ptA_diagnosis_serialized"]))
         ptA_CR = pd.DataFrame(json.loads(response["ptA_CR_serialized"]))
         betaZ = json.loads(response["coefficients_list_serialized"])
         components = json.loads(response["components"])
-        principle_component = response["principle_component"]
 
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
@@ -166,6 +242,16 @@ def predict():
     else:
         input_data = json.loads(request.data)
     return predict_outcome(data={"patient_input_data": input_data})
+
+
+@APP.route("/api/v1/new_classification", methods=["POST"])
+def new_classification():
+    """Run computation on patient data submission."""
+    if MOCK_RESPONSE:
+        input_data = MOCK_DATA
+    else:
+        input_data = json.loads(request.data)
+    return predict_outcome(data={"patient_input_data": input_data}, full_model=False)
 
 
 @APP.route("/api/v1/cohort", methods=["GET"])

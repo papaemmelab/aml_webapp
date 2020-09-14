@@ -313,7 +313,7 @@
           is="sui-button"
           :class="[
           'ui button calculate',
-          elnLoading || newLoading ? 'loading' : '',
+          elnLoading || thisPatientLoading ? 'loading' : '',
         ]"
           @click="computeOutcome"
           :disabled="disabled"
@@ -333,7 +333,7 @@ import Vue from 'vue'
 import _ from 'lodash'
 import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
-import { newClassify, elnClassify } from '@/utils/api'
+import { predict, newClassify, elnClassify } from '@/utils/api'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -348,12 +348,12 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['newLoading', 'elnLoading']),
+    ...mapGetters(['thisPatientLoading', 'elnLoading']),
     hasErrors() {
       return !!Object.keys(this.validationErrors).length
     },
     disabled() {
-      return this.elnLoading || this.newLoading || this.hasErrors
+      return this.elnLoading || this.thisPatientLoading || this.hasErrors
     }
   },
   methods: {
@@ -373,6 +373,7 @@ export default {
       if (!this.disabled) {
         this.$store.commit('setElnLoading', true)
         this.$store.commit('setNewLoading', true)
+        this.$store.commit('setThisPatientLoading', true)
 
         // Clean Empty input fields
         const formData = Object.fromEntries(
@@ -416,6 +417,11 @@ export default {
             this.$store.commit('updateNewClassification', response)
           )
           .finally(() => this.$store.commit('setNewLoading', false))
+        predict(formData)
+          .then(response =>
+            this.$store.commit('updateThisPatient', response)
+          )
+          .finally(() => this.$store.commit('setThisPatientLoading', false))
       }
       window.analytics.track('computeOutcome')
       window.analytics.identify({name: 'anonymous'})

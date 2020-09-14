@@ -1,4 +1,4 @@
-lambda_handler <- function(patient_input_data) {
+lambda_handler <- function(patient_input_data, full_model=TRUE) {
   patient_input_data['gender'] = ifelse((patient_input_data['gender'] == "male"), 1, 0)
   
   start.time <- Sys.time()
@@ -52,43 +52,51 @@ lambda_handler <- function(patient_input_data) {
   # find the principle component
   princ_comp_patient <- find_principal_component(user_data_simplified)
   princ_comp_patient <- str_remove(princ_comp_patient,"full_component_")
-  
-  start.time <- Sys.time()
-  results_1_A <- calculate_1_A(
-    msdata,
-    user_data_simplified,
-    tmat_data,
-    cfull,
-    demo,
-    clin,
-    comp
-  )
-  ptA_diagnosis_serialized <- with(results_1_A, ptA_diagnosis_serialized)
-  ptA_CR_serialized <- with(results_1_A, ptA_CR_serialized)
-  components <- with(results_1_A, components)
-  time_5 <- Sys.time() - start.time
+    
+  if(full_model) {
+      start.time <- Sys.time()
+      results_1_A <- calculate_1_A(
+        msdata,
+        user_data_simplified,
+        tmat_data,
+        cfull,
+        demo,
+        clin,
+        comp
+      )
+      ptA_diagnosis_serialized <- with(results_1_A, ptA_diagnosis_serialized)
+      ptA_CR_serialized <- with(results_1_A, ptA_CR_serialized)
+      components <- with(results_1_A, components)
+      time_5 <- Sys.time() - start.time
 
-  start.time <- Sys.time()
-  coefficients_list_serialized <- calculate_2(user_data_simplified, cfull)
-  time_6 <- Sys.time() - start.time
+      start.time <- Sys.time()
+      coefficients_list_serialized <- calculate_2(user_data_simplified, cfull)
+      time_6 <- Sys.time() - start.time
 
-  response = list(
-    statusCode = "200",
-    ptA_diagnosis_serialized = ptA_diagnosis_serialized,
-    ptA_CR_serialized = ptA_CR_serialized,
-    coefficients_list_serialized = coefficients_list_serialized,
-    NEW_classification = patient_risk_classification,
-    components = components,
-    principle_component = princ_comp_patient,
-    time = list(
-      "1" = as.numeric(time_1, units = "secs"),
-      "2" = as.numeric(time_2, units = "secs"),
-      "3" = as.numeric(time_3, units = "secs"),
-      "4" = as.numeric(time_4, units = "secs"),
-      "5" = as.numeric(time_5, units = "secs"),
-      "6" = as.numeric(time_6, units = "secs")
+      response = list(
+        statusCode = "200",
+        ptA_diagnosis_serialized = ptA_diagnosis_serialized,
+        ptA_CR_serialized = ptA_CR_serialized,
+        coefficients_list_serialized = coefficients_list_serialized,
+        components = components,
+        NEW_classification = patient_risk_classification,
+        principle_component = princ_comp_patient,
+        time = list(
+          "1" = as.numeric(time_1, units = "secs"),
+          "2" = as.numeric(time_2, units = "secs"),
+          "3" = as.numeric(time_3, units = "secs"),
+          "4" = as.numeric(time_4, units = "secs"),
+          "5" = as.numeric(time_5, units = "secs"),
+          "6" = as.numeric(time_6, units = "secs")
+        )
+      )
+  } else {
+    response = list(
+      statusCode = "200",
+      NEW_classification = patient_risk_classification,
+      principle_component = princ_comp_patient
     )
-  )
+  }
 
   return(response)
 }

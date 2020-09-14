@@ -7,28 +7,31 @@ export default new Vuex.Store({
   state: {
     patientData: {},
     patientMutations: {},
-    newClassification: {},
+    thisPatient: {},
     elnClassification: {},
     averageRisk: {},
-    newLoading: false,
+    thisPatientLoading: false,
     elnLoading: false,
+    newLoading: false,
     averageLoading: false,
     isSidebarVisible: true,
   },
   getters: {
     patientData: (state) => state.patientData,
     patientMutations: (state) => state.patientMutations,
-    newClassification: (state) => state.newClassification,
+    thisPatient: (state) => state.thisPatient,
     averageRisk: (state) => state.averageRisk,
+    newClassification: (state) => state.newClassification,
     elnClassification: (state) => state.elnClassification,
-    newCategory: (state) => state.newClassification.NEW_classification || '',
+    newCategory: (state) => state.thisPatient.NEW_classification || '',
     elnCategory: (state) => state.elnClassification.eln_classification || '',
-    newLoading: (state) => state.newLoading,
+    thisPatientLoading: (state) => state.thisPatientLoading,
     elnLoading: (state) => state.elnLoading,
+    newLoading: (state) => state.newLoading,
     averageLoading: (state) => state.averageLoading,
     isSidebarVisible: (state) => state.isSidebarVisible,
     hasPatientClassification: (state) =>
-      !!Object.keys(state.newClassification).length,
+      !!Object.keys(state.thisPatient).length,
   },
   mutations: {
     updatePatientData(state, patientData) {
@@ -36,6 +39,9 @@ export default new Vuex.Store({
     },
     updatePatientMutations(state, patientMutations) {
       state.patientMutations = { ...patientMutations }
+    },
+    updateThisPatient(state, response) {
+      state.thisPatient = response
     },
     updateNewClassification(state, response) {
       state.newClassification = response
@@ -46,11 +52,14 @@ export default new Vuex.Store({
     updateAverageRisk(state, response) {
       state.averageRisk = response
     },
-    setNewLoading(state, value) {
-      state.newLoading = value
+    setThisPatientLoading(state, value) {
+      state.thisPatientLoading = value
     },
     setElnLoading(state, value) {
       state.elnLoading = value
+    },
+    setNewLoading(state, value) {
+      state.newLoading = value
     },
     setAverageLoading(state, value) {
       state.averageLoading = value

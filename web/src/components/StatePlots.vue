@@ -21,7 +21,7 @@
       >from CR</sui-button>
     </sui-button-group>
 
-    <h2 class="title">{{ newClassification.summary_title }}</h2>
+    <h2 class="title">{{ thisPatient.summary_title }}</h2>
     <div
       id="patient-chart"
       class="center-flex"
@@ -104,13 +104,14 @@ export default {
   },
   computed: {
     ...mapGetters([
+      'thisPatient',
       'newClassification',
       'elnClassification',
       'newCategory',
       'elnCategory'
     ]),
     plots() {
-      const data = this.newClassification
+      const data = this.thisPatient
       const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
       const patientData =
         xlabel === 'Diagnosis' ? data['ptA_diagnosis'] : data['ptA_CR']
@@ -119,8 +120,8 @@ export default {
       if (this.newProposal) {
         averageData =
           xlabel === 'Diagnosis'
-            ? this.newClassification['average_ptA_diagnosis']
-            : this.newClassification['average_ptA_CR']
+            ? this.thisPatient['average_ptA_diagnosis']
+            : this.thisPatient['average_ptA_CR']
       } else {
         averageData =
           xlabel === 'Diagnosis'

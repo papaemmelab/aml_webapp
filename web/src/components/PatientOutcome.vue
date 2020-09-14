@@ -89,13 +89,14 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'newLoading',
+      'thisPatientLoading',
       'elnLoading',
+      'newLoading',
       'averageLoading',
       'hasPatientClassification'
     ]),
     loading() {
-      return this.newLoading || this.elnLoading
+      return this.thisPatientLoading || this.elnLoading || this.newLoading
     }
   },
   methods: {

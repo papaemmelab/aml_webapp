@@ -34,6 +34,10 @@ export const elnClassify = (data) => {
 }
 
 export const newClassify = (data) => {
+  return callApi(`/new_classification`, 'POST', data)
+}
+
+export const predict = (data) => {
   return callApi(`/predict`, 'POST', data)
 }
 
