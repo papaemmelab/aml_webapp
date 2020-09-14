@@ -21,7 +21,15 @@
       >from CR</sui-button>
     </sui-button-group>
 
-    <h2 class="title">{{ thisPatient.summary_title }}</h2>
+    <h2 class="title">
+      This Patient with
+      <span
+        :class="[
+          'ui label title-label',
+        ]"
+      >{{ (newPrincipleComponent === "no_events") ? "NO" : newPrincipleComponent }}</span>
+      Component
+    </h2>
     <div
       id="patient-chart"
       class="center-flex"
@@ -60,6 +68,21 @@
       id="average-chart"
       class="center-flex"
     ></div>
+
+    <h2 class="title">
+      Average
+      Patient in 
+      <span
+        :class="[
+          'ui label title-label',
+        ]"
+      >{{ (newPrincipleComponent === "no_events") ? "NO" : newPrincipleComponent }}</span>
+      Component
+    </h2>
+    <div
+      id="component-chart"
+      class="center-flex"
+    ></div>
   </div>
 </template>
 
@@ -69,7 +92,8 @@ import transitionMixin from '@/mixins/transition'
 
 const selectorsMap = {
   patient: '#patient-chart',
-  average: '#average-chart'
+  average: '#average-chart',
+  component: '#component-chart',
 }
 
 export default {
@@ -90,7 +114,8 @@ export default {
       newProposal: true,
       elements: {
         patient: {},
-        average: {}
+        average: {},
+        component: {}
       }
     }
   },
@@ -108,7 +133,8 @@ export default {
       'newClassification',
       'elnClassification',
       'newCategory',
-      'elnCategory'
+      'elnCategory',
+      'newPrincipleComponent'
     ]),
     plots() {
       const data = this.thisPatient
@@ -129,6 +155,9 @@ export default {
             : this.elnClassification['average_ptA_CR']
       }
 
+      const componentData = 
+        xlabel === 'Diagnosis' ? this.newClassification['average_comp_ptA_diagnosis'] : this.newClassification['average_comp_ptA_CR']
+
       const plots = [
         // This patient
         {
@@ -140,6 +169,12 @@ export default {
         {
           data: averageData,
           type: 'average',
+          xlabel
+        },
+        // By principle component
+        {
+          data: componentData,
+          type: 'component',
           xlabel
         }
       ]
@@ -200,7 +235,7 @@ export default {
     }
   }
   .ui.label.title-label {
-    line-height: 11px;
+    line-height: 15px;
     vertical-align: top;
     text-transform: uppercase;
   }

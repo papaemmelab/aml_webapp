@@ -129,6 +129,10 @@ export default {
       background-color: #eb5757;
       color: white;
     }
+    & {
+      background-color: #2e68bd;
+      color: white;
+    }
   }
 
   .ui.button.blue {

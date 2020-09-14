@@ -131,11 +131,15 @@ def run_half_model(data=None):
 
     average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
     average_NEW_ptA_CR = rename_states(average_NEW_ptA_CR)
+    average_comp_ptA_diagnosis = rename_states(average_comp_ptA_diagnosis)
+    average_comp_ptA_CR = rename_states(average_comp_ptA_CR)
 
     return {
         "NEW_classification": NEW_classification,
         "average_ptA_diagnosis": average_NEW_ptA_diagnosis,
         "average_ptA_CR": average_NEW_ptA_CR,
+        "average_comp_ptA_diagnosis": average_comp_ptA_diagnosis,
+        "average_comp_ptA_CR": average_comp_ptA_CR,
         "principle_component": principle_component,
     }
 
