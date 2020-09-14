@@ -166,7 +166,7 @@ export default {
   }
 
   .outcome-tabs {
-    zoom: 90%;
+    // zoom: 90%;
     .ui.menu.attached,
     .ui.tab {
       border: 1px solid #edeffa;

@@ -1,6 +1,6 @@
 lambda_handler <- function(patient_input_data) {
   patient_input_data['gender'] = ifelse((patient_input_data['gender'] == "male"), 1, 0)
-
+  
   start.time <- Sys.time()
   import_libraries()
   time_1 <- Sys.time() - start.time
@@ -49,6 +49,10 @@ lambda_handler <- function(patient_input_data) {
     patient_risk_classification = "adverse"
   }
 
+  # find the principle component
+  princ_comp_patient <- find_principal_component(user_data_simplified)
+  princ_comp_patient <- str_remove(princ_comp_patient,"full_component_")
+  
   start.time <- Sys.time()
   results_1_A <- calculate_1_A(
     msdata,
@@ -65,7 +69,7 @@ lambda_handler <- function(patient_input_data) {
   time_5 <- Sys.time() - start.time
 
   start.time <- Sys.time()
-  coefficients_list_serialized <- calculate_2(user_data_simplified)
+  coefficients_list_serialized <- calculate_2(user_data_simplified, cfull)
   time_6 <- Sys.time() - start.time
 
   response = list(
@@ -75,6 +79,7 @@ lambda_handler <- function(patient_input_data) {
     coefficients_list_serialized = coefficients_list_serialized,
     NEW_classification = patient_risk_classification,
     components = components,
+    principle_component = princ_comp_patient,
     time = list(
       "1" = as.numeric(time_1, units = "secs"),
       "2" = as.numeric(time_2, units = "secs"),
@@ -178,8 +183,9 @@ get_proposal_model <- function(tmat_data) {
   expanded_proposal <- colnames(msdata)[175:189]
 
   # Prepare Full Model
-  # Cache cfull
   covariates <- c(demo,clin,comp[comp!="overlap"], "ITD", "NEW_favorable", "NEW_adverse", "NEW_intermediate")
+  
+  # Cache cfull
   form <- "Surv(Tstart, Tstop, status) ~ "
   for (co in c(covariates)) {
   	for (sub in c(".1",".2",".3",".4",".5")){
@@ -188,6 +194,7 @@ get_proposal_model <- function(tmat_data) {
   }
   form <- paste(form,"+ strata(trans)")
   cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
+#   cfull <- readRDS("./data/cfull.rds")
 
   # Prepare Proposal Model
   form <- "Surv(Tstart, Tstop, status) ~ "
@@ -234,6 +241,8 @@ compute_user_data <- function(patient_input_data, clin, demo, all_gen, all_cyto,
 }
 
 calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull, demo, clin, comp) {
+  # user_data_simplified <- na.omit(user_data_simplified)
+
   characteristics <- rownames(user_data_simplified[c(comp, "ITD", "age"),, F][which(user_data_simplified[c(comp, "ITD", "age"), "value"] > 0),, F])
   components = str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_")
 
@@ -242,13 +251,13 @@ calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull, demo, 
   patA <- tmp_data[rep(nrow(tmp_data), each = 5), covariates]
   patA$trans <- 1:5
   attr(patA, "trans") <- tmat_data
-
   patA <- expand.covs(patA, covariates, longnames = FALSE)
   patA$strata <- patA$trans
+  print("3.8")
   msfA <- msfit(cfull, patA, trans = tmat_data)
-
+  print("4")
   ptA <- probtrans(msfA, predt = 0)
-
+  print(5)
   ptA_diagnosis_serialized <- toJSON(ptA[[1]])
   ptA_CR_serialized <- toJSON(ptA[[2]])
 
@@ -260,9 +269,10 @@ calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull, demo, 
   )
 }
 
-calculate_2 <- function(user_data_simplified) {
-  # coef_data <- data.frame(summary(cfull)$coefficients) # cache cfull
-  coef_data <- read.csv("./data/cfull.csv", row.names = 1)
+calculate_2 <- function(user_data_simplified, cfull) {
+  print("5")
+  coef_data <- data.frame(summary(cfull)$coefficients) # cache cfull
+#   coef_data <- read.csv("./data/cfull.csv", row.names = 1)
 
   coefficients_list <- list()
   for (trans in c(".1", ".2", ".3", ".4", ".5")) {
@@ -271,14 +281,47 @@ calculate_2 <- function(user_data_simplified) {
 
     k <- merge(l, user_data_simplified, by = 0)
     k["BetaZ"] <- k$coef * k$value
+    k["BetaZ"] <- k["BetaZ"] / abs(k[k$Row.names=="age","BetaZ"])
     # k <- k %>%slice(match(covariates, Row.names))
     k <- k[(k$BetaZ != 0 & !is.na(k$BetaZ)),]
     k$Row.names <- str_remove(k$Row.names, "full_component_")
-    k <- k[order(k["BetaZ"], decreasing = T),]
+#     k <- k[order(k["BetaZ"], decreasing = T),]
 
     coefficients_list[[trans]] <- k
   }
 
   coefficients_list_serialized <- toJSON(coefficients_list)
   return(coefficients_list_serialized)
+}
+
+find_principal_component <- function(user_data_simplified){
+    comp_order <- c("full_component_NPM1",
+        "full_component_inv_16",
+        "full_component_t_8_21",
+        "full_component_t_15_17",
+        "full_component_chr_splicing_1",
+        "full_component_t_6_9",
+        "full_component_DNMT3A_IDH1_2",
+        "full_component_chr_splicing_multiple",
+        "full_component_TP53_complex",
+        "full_component_inv_3",
+        "full_component_additions",
+        "full_component_t_11",
+        "full_component_WT1",
+        "full_component_not_assigned",
+        "full_component_CEBPA_bi",
+        "full_component_no_events"
+    )
+    
+    # Check if ITD:
+    ITD_mut <- ifelse(
+      user_data_simplified["ITD","value"]==1,
+      "_ITD",
+      ""
+    )
+    
+    tmp <- user_data_simplified
+    princ_component <- paste(comp_order[which(tmp[comp_order,,drop=F]==1)][1],ITD_mut,sep="")
+    
+    return (princ_component)
 }

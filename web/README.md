@@ -40,7 +40,7 @@ yarn lint
 
 See [Configuration Reference](https://cli.vuejs.org/config/).
 
-ELN Adverse: 1258
-ELN Intermediate: 797
-ELN Favorable: 1248
-Total: 3303 Patients
+ELN Adverse: ?
+ELN Intermediate: ?
+ELN Favorable: ?
+Total: 3569 Patients
