@@ -28,8 +28,7 @@
       ></div>
     </div>
 
-    <!-- <div v-if="plotNew || plotEln"> -->
-    <div v-if="false">
+    <div v-if="plotNew || plotEln">
       <!-- Classification Graphs NEW/ELN -->
       <sui-button-group>
         <sui-button
@@ -142,11 +141,11 @@ export default {
       return Object.keys(this.newClassification).length
     },
     componentLabel() {
-      if (this.newPrincipleComponent === 'no_events') {
-        return 'NO'
-      } else {
-        return this.newPrincipleComponent.replace(/_/g, ' ');
-      }
+      // if (this.newPrincipleComponent === 'no_events') {
+      //   return 'NO'
+      // } else {
+      return this.newPrincipleComponent.replace(/_/g, ' ');
+      // }
     },
     plots() {
       const plots = []

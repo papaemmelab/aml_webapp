@@ -163,6 +163,9 @@ export default {
     min-width: 120px;
     text-align: center;
     margin-bottom: 4px;
+    .ui.label {
+      color: white;
+    }
   }
   .row {
     padding: 0;

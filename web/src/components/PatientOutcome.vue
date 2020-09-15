@@ -95,7 +95,7 @@ export default {
       'hasResults'
     ]),
     loading() {
-      return this.thisPatientLoading && this.elnLoading && this.newLoading
+      return this.thisPatientLoading || this.elnLoading || this.newLoading
     }
   },
   methods: {
