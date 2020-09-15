@@ -8,9 +8,14 @@ const fieldsDefinitions = {
     default: 'NA',
   },
   ahd: {
-    label: 'Antecedent',
+    label: 'Has Antecedent',
     verboseLabel: 'Antecedent of Hematological Disorder (ex. MDS)',
     default: 'NA',
+    values: {
+      1: 'YES',
+      0: 'NO',
+      NA: 'UNKOWN',
+    },
   },
   perf_status: {
     label: 'Performance',

@@ -5,18 +5,6 @@
   >
     <sui-grid-row>
       <!-- Classifications -->
-      <sui-grid-column>
-        <h4 class="summary-subheader">New Proposal Classification</h4>
-        <div class="summary-content">
-          <div v-if="newLoading">
-            <img src="../assets/loader.gif" />
-          </div>
-          <div
-            v-else-if="newCategory"
-            :class="['ui label upper', newCategory]"
-          >{{ newCategory }}</div>
-        </div>
-      </sui-grid-column>
 
       <sui-grid-column>
         <h4 class="summary-subheader">ELN Classification</h4>
@@ -30,6 +18,20 @@
           >{{ elnCategory }}</div>
         </div>
       </sui-grid-column>
+
+      <sui-grid-column>
+        <h4 class="summary-subheader">New Proposal Classification</h4>
+        <div class="summary-content">
+          <div v-if="newLoading">
+            <img src="../assets/loader.gif" />
+          </div>
+          <div
+            v-else-if="newCategory"
+            :class="['ui label upper', newCategory]"
+          >{{ newCategory }}</div>
+        </div>
+      </sui-grid-column>
+
       <sui-grid-column>
         <h4 class="summary-subheader">Principle Component</h4>
         <div class="summary-content">
@@ -52,14 +54,14 @@
         :key="fieldName"
         v-show="fieldName in fieldDefinitions"
       >
-        <span
+        <div
           v-if="fieldName in fieldDefinitions"
           class="summary-field"
-        >{{ fieldDefinitions[fieldName].label }}:</span>
-        <span
+        >{{ fieldDefinitions[fieldName].label }}:</div>
+        <div
           v-if="fieldName in fieldDefinitions"
           class="summary-value"
-        >{{ fieldValue }} {{ fieldDefinitions[fieldName].units }}</span>
+        >{{ getValue(fieldName, fieldValue) }}</div>
       </sui-grid-column>
 
       <!-- Mutations -->
@@ -68,8 +70,8 @@
         :key="mutationType"
         v-show="mutationTypeList.length"
       >
-        <span class="summary-field">{{ mutationType }} Mutations:</span>
-        <span class="summary-value">{{ displayMutationList(mutationTypeList) }}</span>
+        <div class="summary-field">{{ mutationType }} Mutations:</div>
+        <div class="summary-value">{{ displayMutationList(mutationTypeList) }}</div>
       </sui-grid-column>
     </sui-grid-row>
 
@@ -122,6 +124,13 @@ export default {
         return match.length ? match[0].text : ''
       })
       return mutationTexts.join(', ')
+    },
+    getValue(fieldName, fieldValue) {
+      let value = 'values' in fieldDefinitions[fieldName]
+        ? fieldDefinitions[fieldName].values[fieldValue]
+        : fieldValue
+      let units = fieldDefinitions[fieldName].units || ''
+      return `${value} ${units}`
     }
   }
 }
@@ -133,8 +142,9 @@ export default {
   padding: 14px;
   font-family: DM Sans;
   td,
-  span {
+  div {
     color: #00113d;
+    text-align: center;
     &.summary-value {
       display: inline-block;
       font-weight: bold;
@@ -144,6 +154,7 @@ export default {
     &.summary-field {
       min-width: 190px;
       margin-right: 8px;
+      line-height: 18px;
     }
   }
   h4.summary-subheader, div.summary-content {
