@@ -271,6 +271,7 @@ export default {
         .data(patientData)
         .enter()
         .append('text')
+        .attr('class', 'dot-text')
         .attr('x', d => this.x(d.key) + 12)
         .attr('y', d => this.y[d.key](d.val) + 5)
         .text(d => d.val)
