@@ -7,13 +7,14 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import fieldDefinitions from '@/utils/fields'
 
 const stateTransitions = {
-  '.1': '1. Alive &#8594; Alive in CR',
-  '.3': '2. Alive in CR &#8594; Alive with Relapse',
-  '.2': '3. Alive &#8594; Death without CR',
-  '.4': '4. Alive in CR &#8594; Death in CR',
-  '.5': '5. Alive with Relapse &#8594; Death with Relapse'
+  '.1': '1. Alive &#8594; Alive in CR, 76.6%', // (n=2733)
+  '.3': '2. Alive in CR &#8594; Alive with Relapse, 49.9%', // (n=1365)
+  '.2': '3. Alive &#8594; Death without CR, 22.8%', // (n=813)
+  '.4': '4. Alive in CR &#8594; Death in CR, 12.8%', // (n=350)
+  '.5': '5. Alive with Relapse &#8594; Death with Relapse, 77.2%' // (n=1054)
 }
 
 export default {
@@ -27,7 +28,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['thisPatient'])
+    ...mapGetters(['thisPatient', 'patientData'])
   },
   data() {
     return {
@@ -54,13 +55,21 @@ export default {
       const negativeColor = '#2e68bd88'
 
       // Clean Component Names
-      data = data.map(i => {
-        i.comp = i.comp
-          .toUpperCase()
-          .split('_')
-          .join(' ')
-        return i
-      })
+      data = data
+        .filter(i => {
+          if (i.comp in fieldDefinitions) {
+            return i.comp in this.patientData
+          } else {
+            return true
+          }
+        })
+        .map(i => {
+          i.comp = i.comp
+            .toUpperCase()
+            .split('_')
+            .join(' ')
+          return i
+        }).slice(0, 5)
 
       // Set the dimensions and margins of the graph
       const margin = { top: 30, right: 30, bottom: 50, left: 100 }
@@ -98,7 +107,7 @@ export default {
         .scaleBand()
         .range([0, height])
         .domain(data.map(d => d.comp))
-        .padding(0.1)
+        .padding(Math.max(0.8 - 0.1 * data.length, 0.1))
 
       this.svg.append('g').call(this.$d3.axisLeft(y))
 
@@ -118,7 +127,7 @@ export default {
       // Title
       this.svg
         .append('text')
-        .attr('x', width / 2)
+        .attr('x', (width / 2) - 30)
         .attr('y', -15)
         .attr('class', 'title')
         .attr('text-anchor', 'middle')
@@ -172,7 +181,7 @@ export default {
   .title {
     fill: #00113d;
     font-family: DM Sans;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: bold;
   }
   .x-axis-label {
