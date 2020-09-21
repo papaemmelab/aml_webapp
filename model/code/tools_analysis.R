@@ -1,8 +1,8 @@
 
 ####################################### Prepare the colors #######################################
-df_final <- read.table("./data/aml_prognosis.tsv")
-df_w_correlates <- read.table("./data/aml_prognosis.tsv")
-df_final_itd <- read.table("./data/aml_prognosis_ITD_stratification.tsv")
+df_final <- read.table("../data/aml_prognosis.tsv")
+df_w_correlates <- read.table("../data/aml_prognosis.tsv")
+df_final_itd <- read.table("../data/aml_prognosis_ITD_stratification.tsv")
 cols_component <- c(
     "full_component_t_15_17", "full_component_inv_16", "full_component_t_8_21", "full_component_t_11", "full_component_t_6_9",
     "full_component_inv_3", "full_component_additions", "full_component_TP53_complex", "full_component_NPM1", "full_component_CEBPA_bi",

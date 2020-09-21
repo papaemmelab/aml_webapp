@@ -50,14 +50,7 @@
         class="forest-plots"
       >
         <transition-plot />
-        <img
-          v-for="i in [1, 2, 3, 4, 5]"
-          :key="i"
-          :src="`https://aml-app.s3.amazonaws.com/static/forest_plot_${i}.png`"
-          alt="forest_plots"
-          width="1200"
-          height="700"
-        />
+        <forest-plots />
       </sui-tab-pane>
     </sui-tab>
   </div>
@@ -69,6 +62,7 @@ import StatePlots from '@/components/StatePlots'
 import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
 import TransitionPlot from '@/components/TransitionPlot'
+import ForestPlots from '@/components/ForestPlots'
 import InfoHome from '@/components/InfoHome'
 import { mapGetters } from 'vuex'
 import { fetchAverages } from '@/utils/api'
@@ -81,6 +75,7 @@ export default {
     BetaZPlots,
     PatientSummary,
     TransitionPlot,
+    ForestPlots,
     InfoHome
   },
   created() {

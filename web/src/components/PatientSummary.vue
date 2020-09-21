@@ -14,8 +14,12 @@
           </div>
           <div
             v-else-if="elnCategory"
-            :class="['ui label upper', elnCategory]"
+            :class="['ui label upper undefined']"
           >{{ elnCategory }}</div>
+          <div
+            v-else
+            class="ui label upper undefined"
+          >UNDEFINED</div>
         </div>
       </sui-grid-column>
 
@@ -29,6 +33,10 @@
             v-else-if="newCategory"
             :class="['ui label upper', newCategory]"
           >{{ newCategory }}</div>
+          <div
+            v-else
+            class="ui label upper undefined"
+          >UNDEFINED</div>
         </div>
       </sui-grid-column>
 
@@ -42,6 +50,10 @@
             v-else-if="newPrincipleComponent"
             :class="['ui label upper', newPrincipleComponent]"
           >{{ newPrincipleComponent.replace(/_/g, ' ') }}</div>
+          <div
+            v-else
+            class="ui label upper undefined"
+          >UNDEFINED</div>
         </div>
       </sui-grid-column>
     </sui-grid-row>
@@ -165,6 +177,9 @@ export default {
     margin-bottom: 4px;
     .ui.label {
       color: white;
+      &.undefined {
+        background-color: #ccc;
+      }
     }
   }
   .row {

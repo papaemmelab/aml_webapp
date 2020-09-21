@@ -141,11 +141,7 @@ export default {
       return Object.keys(this.newClassification).length
     },
     componentLabel() {
-      // if (this.newPrincipleComponent === 'no_events') {
-      //   return 'NO'
-      // } else {
       return this.newPrincipleComponent.replace(/_/g, ' ');
-      // }
     },
     plots() {
       const plots = []
