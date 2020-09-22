@@ -6,7 +6,7 @@
     <sui-grid-row>
       <!-- Classifications -->
 
-      <sui-grid-column>
+      <sui-grid-column id='classification-eln'>
         <h4 class="summary-subheader">ELN Classification</h4>
         <div class="summary-content">
           <div v-if="elnLoading">

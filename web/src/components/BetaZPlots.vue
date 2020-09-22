@@ -8,14 +8,8 @@
 <script>
 import { mapGetters } from 'vuex'
 import fieldDefinitions from '@/utils/fields'
+import { stateTransitions } from '@/utils/transitions'
 
-const stateTransitions = {
-  '.1': '1. Alive &#8594; Alive in CR, 76.6%', // (n=2733)
-  '.3': '2. Alive in CR &#8594; Alive with Relapse, 49.9%', // (n=1365)
-  '.2': '3. Alive &#8594; Death without CR, 22.8%', // (n=813)
-  '.4': '4. Alive in CR &#8594; Death in CR, 12.8%', // (n=350)
-  '.5': '5. Alive with Relapse &#8594; Death with Relapse, 77.2%' // (n=1054)
-}
 
 export default {
   name: 'BetaZPlots',
