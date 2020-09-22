@@ -22,8 +22,6 @@
     >
       <sui-tab-pane
         title="Patient Risk Assessment"
-        :loading="loading"
-        :disabled="!hasResults"
       >
         <state-plots v-if="hasResults" />
         <info-home v-else />
@@ -94,9 +92,9 @@ export default {
       'averageLoading',
       'hasResults'
     ]),
-    loading() {
-      return this.thisPatientLoading || this.elnLoading || this.newLoading
-    }
+    // loading() {
+    //   return this.thisPatientLoading || this.elnLoading || this.newLoading
+    // }
   },
   methods: {
     queryAverageRiskData() {

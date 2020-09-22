@@ -371,9 +371,9 @@ export default {
     },
     computeOutcome() {
       if (!this.disabled) {
-        // this.$store.commit('setElnLoading', true)
-        // this.$store.commit('setNewLoading', true)
-        // this.$store.commit('setThisPatientLoading', true)
+        this.$store.commit('setElnLoading', true)
+        this.$store.commit('setNewLoading', true)
+        this.$store.commit('setThisPatientLoading', true)
 
         // Clean Empty input fields
         const formData = Object.fromEntries(
@@ -407,21 +407,21 @@ export default {
         this.$store.commit('updatePatientMutations', this.selectedMutations)
 
         // Create queries
-        // elnClassify(formData)
-        //   .then(response =>
-        //     this.$store.commit('updateElnClassification', response)
-        //   )
-        //   .finally(() => this.$store.commit('setElnLoading', false))
-        // newClassify(formData)
-        //   .then(response =>
-        //     this.$store.commit('updateNewClassification', response)
-        //   )
-        //   .finally(() => this.$store.commit('setNewLoading', false))
-        // predict(formData)
-        //   .then(response =>
-        //     this.$store.commit('updateThisPatient', response)
-        //   )
-        //   .finally(() => this.$store.commit('setThisPatientLoading', false))
+        elnClassify(formData)
+          .then(response =>
+            this.$store.commit('updateElnClassification', response)
+          )
+          .finally(() => this.$store.commit('setElnLoading', false))
+        newClassify(formData)
+          .then(response =>
+            this.$store.commit('updateNewClassification', response)
+          )
+          .finally(() => this.$store.commit('setNewLoading', false))
+        predict(formData)
+          .then(response =>
+            this.$store.commit('updateThisPatient', response)
+          )
+          .finally(() => this.$store.commit('setThisPatientLoading', false))
       }
       window.analytics.track('computeOutcome')
       window.analytics.identify({name: 'anonymous'})

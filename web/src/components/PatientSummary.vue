@@ -7,7 +7,7 @@
       <!-- Classifications -->
 
       <sui-grid-column>
-        <h4 class="summary-subheader">ELN Classification</h4>
+        <h4 class="summary-subheader">ELN 2017 Risk Score</h4>
         <div class="summary-content">
           <div v-if="elnLoading">
             <img src="../assets/loader.gif" />
@@ -20,7 +20,7 @@
       </sui-grid-column>
 
       <sui-grid-column>
-        <h4 class="summary-subheader">New Proposal Classification</h4>
+        <h4 class="summary-subheader">Proposed Risk Score*</h4>
         <div class="summary-content">
           <div v-if="newLoading">
             <img src="../assets/loader.gif" />
@@ -33,7 +33,7 @@
       </sui-grid-column>
 
       <sui-grid-column>
-        <h4 class="summary-subheader">Principle Component</h4>
+        <h4 class="summary-subheader">Molecular Classification</h4>
         <div class="summary-content">
           <div v-if="newLoading">
             <img src="../assets/loader.gif" />

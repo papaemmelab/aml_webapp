@@ -25,7 +25,7 @@ const mutationList = [
   { type: 'Genetic', key: 'ETV6' },
   { type: 'Genetic', key: 'EZH2' },
   { type: 'Genetic', key: 'FBXW7' },
-  { type: 'Genetic', key: 'ITD' },
+  { type: 'Genetic', key: 'ITD', text: 'FLT3-ITD' },
   { type: 'Genetic', key: 'FLT3_TKD' },
   { type: 'Genetic', key: 'FLT3_other' },
   { type: 'Genetic', key: 'GATA1' },
