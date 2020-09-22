@@ -29,6 +29,6 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY}}
         run: |
           echo Updating Lambda aml_model handler...
-          cd model; bash update-handler.sh && echo Lambda handler updated
           bash sync-s3.sh && echo S3 synced
+          cd model; bash update-handler.sh && echo Lambda handler updated
           
