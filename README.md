@@ -38,6 +38,13 @@ make sure the following is in serverless.yml
             distributionFolder: templates
             indexDocument: index.html
 
+## Sync files on S3
+
+    bash sync-s3.sh
+
+    make sure you have the correct credientials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY with `aws configure`. Contact an engineer to request a pair.
+
+
 ## Lambda Config
 
 Required ARN are in model/update-handler.sh
