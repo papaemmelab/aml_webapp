@@ -6,7 +6,8 @@
     <sui-grid-row>
       <!-- Classifications -->
 
-      <sui-grid-column>
+      <sui-grid-column id='classification-eln'>
+
         <h4 class="summary-subheader">ELN 2017 Risk Score</h4>
         <div class="summary-content">
           <div v-if="elnLoading">
@@ -14,13 +15,17 @@
           </div>
           <div
             v-else-if="elnCategory"
-            :class="['ui label upper', elnCategory]"
+            :class="['ui label upper undefined']"
           >{{ elnCategory }}</div>
+          <div
+            v-else
+            class="ui label upper undefined"
+          >UNDEFINED</div>
         </div>
       </sui-grid-column>
 
       <sui-grid-column>
-        <h4 class="summary-subheader">Proposed Risk Score*</h4>
+        <h4 class="summary-subheader">Tazi et al Proposed Risk Score</h4>
         <div class="summary-content">
           <div v-if="newLoading">
             <img src="../assets/loader.gif" />
@@ -29,6 +34,10 @@
             v-else-if="newCategory"
             :class="['ui label upper', newCategory]"
           >{{ newCategory }}</div>
+          <div
+            v-else
+            class="ui label upper undefined"
+          >UNDEFINED</div>
         </div>
       </sui-grid-column>
 
@@ -42,6 +51,10 @@
             v-else-if="newPrincipleComponent"
             :class="['ui label upper', newPrincipleComponent]"
           >{{ newPrincipleComponent.replace(/_/g, ' ') }}</div>
+          <div
+            v-else
+            class="ui label upper undefined"
+          >UNDEFINED</div>
         </div>
       </sui-grid-column>
     </sui-grid-row>
@@ -165,6 +178,9 @@ export default {
     margin-bottom: 4px;
     .ui.label {
       color: white;
+      &.undefined {
+        background-color: #ccc;
+      }
     }
   }
   .row {

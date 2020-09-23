@@ -1,118 +1,128 @@
 <template>
-  <div class="form-container">
-    <sui-form>
-      <div is="sui-header">Clinical Information</div>
+  <div id="welcome-step" class="form-container">
+    <sui-form >
+
+      <div is="sui-header" @click.stop="start">
+        Clinical Information
+        <!-- <sui-button basic primary circular icon="question" /> -->
+      </div>
 
       <div class="input-fields">
-        <div class="field">
-          <label>Gender:</label>
-          <div class="inline fields">
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.gender"
-                name="gender"
-                value="male"
-              />
-              <i class="mars icon"></i>Male
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.gender"
-                name="gender"
-                value="female"
-              />
-              <i class="venus icon"></i>Female
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.gender"
-                name="gender"
-                value="NA"
-              />
-              <i class="genderless icon"></i>Unknown
+
+        <div id="gender-step">
+
+          <div class="field">
+            <label>Gender:</label>
+            <div class="inline fields">
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.gender"
+                  name="gender"
+                  value="male"
+                />
+                <i class="mars icon"></i>Male
+              </div>
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.gender"
+                  name="gender"
+                  value="female"
+                />
+                <i class="venus icon"></i>Female
+              </div>
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.gender"
+                  name="gender"
+                  value="NA"
+                />
+                <i class="genderless icon"></i>Unknown
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="field">
-          <label>AML Type:</label>
-          <div class="inline fields">
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.secondary"
-                label="Primary"
-                name="secondary"
-                value="1"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.secondary"
-                label="Secondary"
-                name="secondary"
-                value="2"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.secondary"
-                label="Other"
-                name="secondary"
-                value="3"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.secondary"
-                label="N/A"
-                name="secondary"
-                value="NA"
-              />
+
+          <div class="field">
+            <label>AML Type:</label>
+            <div class="inline fields">
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.secondary"
+                  label="Primary"
+                  name="secondary"
+                  value="1"
+                />
+              </div>
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.secondary"
+                  label="Secondary"
+                  name="secondary"
+                  value="2"
+                />
+              </div>
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.secondary"
+                  label="Other"
+                  name="secondary"
+                  value="3"
+                />
+              </div>
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.secondary"
+                  label="N/A"
+                  name="secondary"
+                  value="NA"
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="field">
-          <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
-          <div class="inline fields">
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.ahd"
-                label="Yes"
-                name="ahd"
-                value="1"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.ahd"
-                label="No"
-                name="ahd"
-                value="0"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.ahd"
-                label="Unknown"
-                name="ahd"
-                value="NA"
-              />
+          <div class="field">
+            <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
+            <div class="inline fields">
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.ahd"
+                  label="Yes"
+                  name="ahd"
+                  value="1"
+                />
+              </div>
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.ahd"
+                  label="No"
+                  name="ahd"
+                  value="0"
+                />
+              </div>
+              <div class="field">
+                <sui-checkbox
+                  radio
+                  v-model="data.ahd"
+                  label="Unknown"
+                  name="ahd"
+                  value="NA"
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        <sui-form-field :error="'age' in validationErrors">
+        <div id="age-step">
+          <sui-form-field :error="'age' in validationErrors">
           <label>Age at Diagnosis:</label>
           <div class="inline fields">
             <div class="eight wide field">
@@ -130,7 +140,8 @@
               </span>
             </div>
           </div>
-        </sui-form-field>
+          </sui-form-field>
+        </div>
 
         <sui-form-field :error="'wbc' in validationErrors">
           <label>White Cell Count:</label>
@@ -277,23 +288,25 @@
           </div>
         </div>
 
-        <div is="sui-header">Known Driver Mutations</div>
+        <div id="molecular-step">
+          <div is="sui-header">Known Driver Mutations</div>
 
-        <div
-          v-for="mutationType in Object.keys(mutations)"
-          :key="mutationType"
-          class="mutation-fields field"
-        >
-          <label>{{ mutationType }}:</label>
-          <sui-dropdown
-            fluid
-            multiple
-            search
-            :options="mutations[mutationType]"
-            :placeholder="`Add ${mutationType}`"
-            selection
-            v-model="selectedMutations[mutationType]"
-          />
+          <div
+            v-for="mutationType in Object.keys(mutations)"
+            :key="mutationType"
+            class="mutation-fields field"
+          >
+            <label>{{ mutationType }}:</label>
+            <sui-dropdown
+              fluid
+              multiple
+              search
+              :options="mutations[mutationType]"
+              :placeholder="`Add ${mutationType}`"
+              selection
+              v-model="selectedMutations[mutationType]"
+            />
+          </div>
         </div>
 
         <sui-message
@@ -310,6 +323,7 @@
         </sui-message>
 
         <div
+          id="calculate-step"
           is="sui-button"
           :class="[
           'ui button calculate',
@@ -335,6 +349,12 @@ import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
 import { predict, newClassify, elnClassify } from '@/utils/api'
 import { mapGetters } from 'vuex'
+import Driver from 'driver.js'
+
+const driver = new Driver({
+  opacity: 0.75,
+  allowClose: false
+})
 
 export default {
   name: 'PatientInput',
@@ -346,6 +366,82 @@ export default {
       fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
       selectedMutations: {}
     }
+  },
+  mounted() {
+    driver.defineSteps([
+      {
+        element: '#welcome-step',
+        popover: {
+          className: 'first-step-popover-class',
+          title: 'Welcome to the AML Calculator Demo',
+          description: `
+            The AML Risk Model is run on Patient Clinical attributes.
+            The first step is to input any known data.
+          `,
+          position: 'right',
+          offset: 40,
+        }
+      },
+      {
+        element: '#gender-step',
+        popover: {
+          title: 'Select Gender if known',
+          description: `
+            Every field is optional, but the model accuracy relies on more
+            complete data. Select one option, as an example.
+          `,
+          position: 'right'
+        }
+      },
+      {
+        element: '#age-step',
+        popover: {
+          title: `Enter patient's age`,
+          description: `
+            The model accounts for certain ranges, i.e. from 0 to 120 years.
+            You will get a validation error if the value it's ouside the range
+          `,
+          position: 'right'
+        }
+      },
+      {
+        element: '#molecular-step',
+        popover: {
+          title: `Enter patient's molecular results`,
+          description: `
+            These are classified as Genetic (SNVs or indels),
+            CNA (Copy-Number Alterations), and Fusions. The input allows you to scroll
+            and click to add more than 1 choices, or type a substring to search and
+            filter the available choices. Type TP in Genetic to see some matches.
+          `,
+          position: 'right'
+        }
+      },
+      {
+        element: '#calculate-step',
+        popover: {
+          title: `Calculate and get the patient's risk Model`,
+          description: `
+            If there're not validation errors, hit the button 'Calculate' to get
+            the patient risk classification and its main risk component.
+
+            And please be patient! This can take up to 8 seconds.
+          `,
+          position: 'right-bottom'
+        }
+      },
+      {
+        element: '#classification-eln',
+        popover: {
+          title: `Wait for Classification to be returned`,
+          description: `
+            You will see both ELN and Yanis et al. Classification results,
+            according the patient's data.
+          `,
+          position: 'left'
+        }
+      },
+    ])
   },
   computed: {
     ...mapGetters(['thisPatientLoading', 'elnLoading']),
@@ -426,6 +522,24 @@ export default {
       window.analytics.track('computeOutcome')
       window.analytics.identify({name: 'anonymous'})
     },
+    start() {
+      // driver.highlight({
+      //   element: '#p-form',
+      //   popover: {
+      //     title: 'This is a test',
+      //     description: 'Description for it',
+      //     position: 'right'
+      //   }
+      // })
+
+      driver.start()
+      Vue.nextTick(() => {
+        // driver.moveNext()
+        // driver.overlay.refresh();
+        // driver.refresh ()
+        window.driver =  driver
+      })
+    },
     validateFields() {
       this.validationErrors = {}
       Object.entries(this.fieldsToValidate).forEach(
@@ -448,8 +562,12 @@ export default {
   color: #5a6071;
   margin: 24px;
 
+  form {
+    background: white;
+  }
+
   .input-fields {
-    zoom: 80%; // Change main app width too
+    zoom: 100%; // Change main app width too
   }
 
   .ui.header {
@@ -465,6 +583,7 @@ export default {
     padding-left: 16px;
     padding-right: 16px;
     font-family: DM Sans;
+
     input {
       border: 1px solid #dfe3ee;
       border-radius: 2px;

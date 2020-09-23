@@ -127,10 +127,13 @@ body {
 /* Variables */
 $zoom: 80%;
 $sideBarWidth: 400px;
-$navbarHeight: 80px;
+$navbarHeight: 0px;
 
 .main-container {
   height: 100vh;
+  .ui.menu {
+    min-height: 0px;
+  }
   .ui.wide.left.sidebar {
     width: $sideBarWidth !important;
   }

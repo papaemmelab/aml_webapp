@@ -44,19 +44,20 @@
       </sui-tab-pane>
 
       <sui-tab-pane
-        title="Forest Plots"
+        title="Hazard Ratios"
         class="forest-plots"
       >
         <transition-plot />
-        <img
-          v-for="i in [1, 2, 3, 4, 5]"
-          :key="i"
-          :src="`https://aml-app.s3.amazonaws.com/static/forest_plot_${i}.png`"
-          alt="forest_plots"
-          width="1200"
-          height="700"
-        />
+        <forest-plots />
       </sui-tab-pane>
+
+      <sui-tab-pane
+        title="Supplementary"
+        class="Suplementary"
+      >
+        <event-summaries />
+      </sui-tab-pane>
+
     </sui-tab>
   </div>
 </template>
@@ -67,6 +68,8 @@ import StatePlots from '@/components/StatePlots'
 import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
 import TransitionPlot from '@/components/TransitionPlot'
+import ForestPlots from '@/components/ForestPlots'
+import EventSummaries from '@/components/EventSummaries'
 import InfoHome from '@/components/InfoHome'
 import { mapGetters } from 'vuex'
 import { fetchAverages } from '@/utils/api'
@@ -79,7 +82,9 @@ export default {
     BetaZPlots,
     PatientSummary,
     TransitionPlot,
-    InfoHome
+    EventSummaries,
+    ForestPlots,
+    InfoHome,
   },
   created() {
     this.queryAverageRiskData()
@@ -184,7 +189,7 @@ export default {
       }
       span {
         font-family: DM Sans;
-        font-size: 16px;
+        font-size: 14px;
       }
     }
   }

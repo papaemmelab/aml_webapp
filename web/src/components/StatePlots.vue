@@ -40,7 +40,7 @@
         <sui-button
           @click="toggleNewELN(true)"
           :class="[newProposal ? 'active' : 'inactive']"
-        >Proposed Risk Score</sui-button>
+        >Yanis et al</sui-button>
         <sui-button
           @click="toggleNewELN(false)"
           :class="[!newProposal ? 'active' : 'inactive']"
@@ -152,11 +152,7 @@ export default {
       return Object.keys(this.newClassification).length
     },
     componentLabel() {
-      // if (this.newPrincipleComponent === 'no_events') {
-      //   return 'NO'
-      // } else {
       return this.newPrincipleComponent.replace(/_/g, ' ');
-      // }
     },
     plots() {
       return this.avgPlots.concat(this.thisPatientPlots)

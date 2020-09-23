@@ -132,7 +132,9 @@ dmypy.json
 .DS_Store
 .vscode
 .env
+.RData
 model/Output_patient/*
+forests
 
 # vue build
 api/templates
