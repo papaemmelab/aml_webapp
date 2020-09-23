@@ -4,6 +4,7 @@
 
       <div is="sui-header" @click.stop="start">
         Clinical Information
+        <!-- <sui-button basic primary circular icon="question" /> -->
       </div>
 
       <div class="input-fields">

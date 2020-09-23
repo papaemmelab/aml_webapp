@@ -34,7 +34,7 @@
         <sui-button
           @click="toggleNewELN(true)"
           :class="[newProposal ? 'active' : 'inactive']"
-        >New Proposal</sui-button>
+        >Yanis et al</sui-button>
         <sui-button
           @click="toggleNewELN(false)"
           :class="[!newProposal ? 'active' : 'inactive']"
