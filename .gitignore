@@ -147,3 +147,6 @@ node_modules
 api/.serverless
 api/.requirements.zip
 api/serverless_sdk
+
+# s3 large files
+s3/static/event_summary
