@@ -1,6 +1,9 @@
 """API Utils."""
 import numpy as np
 import json
+from smart_open import open
+import pandas as pd
+
 
 PSTATE_MAP = {
     "pstate1": "Alive",
@@ -169,6 +172,10 @@ MUTATION_LIST = [
 ]
 
 
+def open_s3_file(path, **kwargs):
+    return pd.read_csv(open(path), **kwargs)
+
+ 
 # Rename States for all dataframes
 def rename_states(df):
     PSTATE_MAP = {
