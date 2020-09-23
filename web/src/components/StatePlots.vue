@@ -4,9 +4,9 @@
     id="state-plots"
     class="transition-plots"
   >
-    <div v-if="this.thisPatientLoading">
-      Input Patient Risk Assessment <img src="../assets/loader.gif" />
-    </div>
+    <h2 v-if="this.thisPatientLoading" class="title">
+      A. Input Patient Risk Assessment <img src="../assets/loader.gif" />
+    </h2>
     <div v-else-if="plotPatient">
       <!-- This Patient Graph -->
       <sui-button-group>
@@ -21,7 +21,7 @@
       </sui-button-group>
 
       <h2 class="title">
-        This Patient with
+        A. Patient Model with
         <span :class="['ui label title-label']">{{ componentLabel }}</span>
         Molecular Classification
       </h2>
@@ -31,9 +31,9 @@
       ></div>
     </div>
 
-    <div v-if="this.newLoading">
-      Average Patient by Risk Score <img src="../assets/loader.gif" />
-    </div>
+    <h2 v-if="this.newLoading" class="title">
+      B. Average Patient by Risk Score <img src="../assets/loader.gif" />
+    </h2>
     <div v-else-if="plotNew || plotEln">
       <!-- Classification Graphs NEW/ELN -->
       <sui-button-group>
@@ -44,11 +44,11 @@
         <sui-button
           @click="toggleNewELN(false)"
           :class="[!newProposal ? 'active' : 'inactive']"
-        >ELN 2017 Risk Score</sui-button>
+        >ELN 2017</sui-button>
       </sui-button-group>
 
       <h2 class="title">
-        Average
+        B. Average
         <span
           :class="[
             'ui label title-label',
@@ -64,13 +64,13 @@
       ></div>
     </div>
 
-    <div v-if="this.newLoading">
-      Average Patient by Molecular Classification <img src="../assets/loader.gif" />
-    </div>
+    <h2 v-if="this.newLoading" class="title">
+      C. Average Patient by Molecular Classification <img src="../assets/loader.gif" />
+    </h2>
     <div v-else-if="plotComponent">
       <!-- Main Component Graph -->
       <h2 class="title">
-        Average Patient in
+        C. Average Patient in
         <span :class="['ui label title-label']">
           {{ componentLabel }}
         </span>

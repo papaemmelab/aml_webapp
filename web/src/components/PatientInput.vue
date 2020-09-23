@@ -575,7 +575,7 @@ export default {
     margin: 16px;
     &.calculate {
       background: #f2994a;
-      width: 240px;
+      width: 200px;
       &:hover {
         color: white;
         background: rgba(242, 153, 74, 0.8);
