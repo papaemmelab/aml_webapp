@@ -82,9 +82,11 @@ export default {
         .attr('transform', 'translate(' + margin.left + ',' + margin.top + ')')
 
       // Add X axis
+      const minX = Math.min(this.$d3.min(data, d => parseFloat(d.BetaZ)), -0.1)
+      const maxX = Math.max(this.$d3.max(data, d => parseFloat(d.BetaZ)), 0.1)
       const x = this.$d3
         .scaleLinear()
-        .domain(this.$d3.extent(data, d => parseFloat(d.BetaZ)))
+        .domain([minX, maxX])
         .nice()
         .range([0, width])
 

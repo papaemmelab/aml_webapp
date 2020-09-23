@@ -7,6 +7,7 @@
       <!-- Classifications -->
 
       <sui-grid-column id='classification-eln'>
+
         <h4 class="summary-subheader">ELN 2017 Risk Score</h4>
         <div class="summary-content">
           <div v-if="elnLoading">
@@ -41,7 +42,7 @@
       </sui-grid-column>
 
       <sui-grid-column>
-        <h4 class="summary-subheader">Principle Component</h4>
+        <h4 class="summary-subheader">Molecular Classification</h4>
         <div class="summary-content">
           <div v-if="newLoading">
             <img src="../assets/loader.gif" />

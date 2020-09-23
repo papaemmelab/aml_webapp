@@ -49,11 +49,28 @@ const barHeight = 40
 
 export default {
   methods: {
+    mount() {
+      this.plots.forEach((plot) => this.createCurvePlot(plot))
+    },
+
+    updatePlots () {
+      if (this.d3.selectAll('#state-plots svg').empty()) {
+        console.log("1", this.avgPlots)
+        this.avgPlots.forEach((plot) => this.createCurvePlot(plot))
+        this.updateCurvePlots(this.avgPlots)
+      } 
+      if (this.d3.selectAll('#patient-chart svg').empty()) {
+        console.log("3")
+        this.thisPatientPlots.forEach((plot) => this.createCurvePlot(plot))
+        this.updateCurvePlots(this.plots)
+      }
+    },
+
     renderPlots() {
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.plots.forEach((plot) => this.createCurvePlot(plot))
       } else {
-        this.updateCurvePlots()
+        this.updateCurvePlots(this.plots)
       }
     },
 
@@ -250,8 +267,8 @@ export default {
       }
     },
 
-    updateCurvePlots() {
-      this.plots.forEach((plot) => {
+    updateCurvePlots(plots) {
+      plots.forEach((plot) => {
         const { data, type, xlabel } = plot
         const { curvesSvg, curvesX, curvesY } = this.elements[type]
         const selector = this.selectorsMap[type]

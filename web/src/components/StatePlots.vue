@@ -4,7 +4,10 @@
     id="state-plots"
     class="transition-plots"
   >
-    <div v-if="plotPatient">
+    <div v-if="this.thisPatientLoading">
+      Input Patient Risk Assessment <img src="../assets/loader.gif" />
+    </div>
+    <div v-else-if="plotPatient">
       <!-- This Patient Graph -->
       <sui-button-group>
         <sui-button
@@ -20,7 +23,7 @@
       <h2 class="title">
         This Patient with
         <span :class="['ui label title-label']">{{ componentLabel }}</span>
-        Component
+        Molecular Classification
       </h2>
       <div
         id="patient-chart"
@@ -28,7 +31,10 @@
       ></div>
     </div>
 
-    <div v-if="plotNew || plotEln">
+    <div v-if="this.newLoading">
+      Average Patient by Risk Score <img src="../assets/loader.gif" />
+    </div>
+    <div v-else-if="plotNew || plotEln">
       <!-- Classification Graphs NEW/ELN -->
       <sui-button-group>
         <sui-button
@@ -38,7 +44,7 @@
         <sui-button
           @click="toggleNewELN(false)"
           :class="[!newProposal ? 'active' : 'inactive']"
-        >ELN</sui-button>
+        >ELN 2017 Risk Score</sui-button>
       </sui-button-group>
 
       <h2 class="title">
@@ -49,8 +55,8 @@
             newProposal ? newCategory : elnCategory,
           ]"
         >{{ newProposal ? newCategory : elnCategory }}</span>
-        Patient in {{ newProposal ? 'New' : 'ELN' }}
-        Classification
+        Patient in {{ newProposal ? 'Proposal' : 'ELN 2017' }}
+        Risk Score
       </h2>
       <div
         id="average-chart"
@@ -58,14 +64,17 @@
       ></div>
     </div>
 
-    <div v-if="plotComponent">
+    <div v-if="this.newLoading">
+      Average Patient by Molecular Classification <img src="../assets/loader.gif" />
+    </div>
+    <div v-else-if="plotComponent">
       <!-- Main Component Graph -->
       <h2 class="title">
         Average Patient in
         <span :class="['ui label title-label']">
           {{ componentLabel }}
         </span>
-        Component
+        Molecular Classification
       </h2>
       <div
         id="component-chart"
@@ -109,19 +118,21 @@ export default {
     }
   },
   mounted() {
-    this.renderPlots()
+    this.updatePlots()
   },
   updated() {
-    this.renderPlots()
+    this.updatePlots()
   },
-  watch: {
-    plots() {
-      this.renderPlots()
-    }
-  },
+  // watch: {
+  //   plots() {
+  //     this.updatePlots()
+  //   }
+  // },
   computed: {
     ...mapGetters([
       'thisPatient',
+      'thisPatientLoading',
+      'newLoading',
       'newClassification',
       'elnClassification',
       'newCategory',
@@ -144,35 +155,24 @@ export default {
       return this.newPrincipleComponent.replace(/_/g, ' ');
     },
     plots() {
+      return this.avgPlots.concat(this.thisPatientPlots)
+    },
+    avgPlots() {
       const plots = []
       const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
 
-      // This Patient Plot
-      if (this.plotPatient) {
-        const patientData =
-          xlabel === 'Diagnosis'
-            ? this.thisPatient['ptA_diagnosis']
-            : this.thisPatient['ptA_CR']
+      const classifier =
+        this.newProposal
+          ? this.newClassification
+          : this.elnClassification
 
-        plots.push({
-          data: patientData,
-          type: 'patient',
-          xlabel
-        })
-      }
+      const averageData =
+        xlabel === 'Diagnosis'
+          ? classifier['average_ptA_diagnosis']
+          : classifier['average_ptA_CR']
 
       // Average plot
-      if (this.plotNew || this.plotEln) {
-        const classifier =
-          this.newProposal
-            ? this.newClassification
-            : this.elnClassification
-
-        const averageData =
-          xlabel === 'Diagnosis'
-            ? classifier['average_ptA_diagnosis']
-            : classifier['average_ptA_CR']
-
+      if (averageData) {
         plots.push({
           data: averageData,
           type: 'average',
@@ -190,6 +190,25 @@ export default {
         plots.push({
           data: componentData,
           type: 'component',
+          xlabel
+        })
+      }
+      return plots
+    },
+    thisPatientPlots(){
+      const plots = []
+      const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
+
+      // This Patient Plot
+      if (this.plotPatient) {
+        const patientData =
+          xlabel === 'Diagnosis'
+            ? this.thisPatient['ptA_diagnosis']
+            : this.thisPatient['ptA_CR']
+
+        plots.push({
+          data: patientData,
+          type: 'patient',
           xlabel
         })
       }

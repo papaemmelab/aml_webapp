@@ -49,14 +49,14 @@
     <h2 class="title">
       Average
       <span :class="['ui label title-label', risk]">{{ risk }}</span>
-      Patient in ELN Classification
+      Patient in ELN 2017 Risk Score
     </h2>
     <div id="eln-chart" class="center-flex"></div>
 
     <h2 class="title">
       Average
       <span :class="['ui label title-label', risk]">{{ risk }}</span>
-      Patient in New Classification
+      Patient in Proposal Risk Score
     </h2>
 
     <div id="new-chart" class="center-flex"></div>
