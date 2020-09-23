@@ -134,6 +134,7 @@ dmypy.json
 .env
 .RData
 model/Output_patient/*
+forests
 
 # vue build
 api/templates

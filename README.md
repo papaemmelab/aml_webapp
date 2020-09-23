@@ -1,6 +1,6 @@
 # AML Risk Prediction Web App
 
-An webapp that takes in demographic/clinical/genetic variables of an AML patient, and output risk classifications (new soon-to-be-published and ELN) as well as chort-level risk stratifications. 
+An webapp that takes in demographic/clinical/genetic variables of an AML patient, and output risk classifications (new soon-to-be-published and ELN) as well as chort-level risk stratifications.
 
 ## Run API in Development
 
@@ -13,7 +13,7 @@ An webapp that takes in demographic/clinical/genetic variables of an AML patient
     yarn serve     # start web development server on port 8080
 
 ## Deploy api to AWS Lambda using Serverless
-    
+
 make sure sls is installed: `npm install -g serverless`, and install serverless-python-requirements: `sls plugin install -n serverless-python-requirements`
 
     cd api
@@ -58,3 +58,9 @@ how to build a custom R layer and add packages:
 1. run build/deploy.sh 3.6.2
 1. add ARN to Lambda
 
+
+## Upload static Data to AWS S3
+
+```
+aws s3 sync s3/static s3://aml-app/static
+```

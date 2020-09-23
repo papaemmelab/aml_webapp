@@ -10,7 +10,7 @@
           >
           <!-- <sui-table-header-cell>Category</sui-table-header-cell> -->
           <sui-table-header-cell>Median, [5% - 95%]</sui-table-header-cell>
-          <sui-table-header-cell>Forest Plot</sui-table-header-cell>
+          <sui-table-header-cell>Hazard Ratio</sui-table-header-cell>
           <sui-table-header-cell>p-value</sui-table-header-cell>
         </sui-table-row>
       </sui-table-header>
@@ -39,9 +39,10 @@
           <sui-table-cell text-align="right">
             <svg :width="width + 8" height="30" class="plot-cell">
               <g>
-                <line :x1="getPosx(1)" y1="0" :x2="getPosx(1)" y2="30"></line>
-                <line :x1="getPosx(0.5)" y1="0" :x2="getPosx(0.5)" y2="30"></line>
                 <line :x1="getPosx(2)" y1="0" :x2="getPosx(2)" y2="30"></line>
+                <line :x1="getPosx(1)" y1="0" :x2="getPosx(1)" y2="30" class="bolder"></line>
+                <line :x1="getPosx(0.5)" y1="0" :x2="getPosx(0.5)" y2="30"></line>
+                <line :x1="getPosx(0.2)" y1="0" :x2="getPosx(0.2)" y2="30"></line>
               </g>
               <g v-if="fieldData.hr === 'ref'">
                 <rect width="8" height="8" :transform="`translate(${getPosx(1) - 4}, 11)`" class="square"></rect>
@@ -54,7 +55,7 @@
               </g>
             </svg>
           </sui-table-cell>
-          <sui-table-cell>
+          <sui-table-cell style="padding-left: 12px">
             <div>{{ fieldData.pval | parsePValue }}</div>
           </sui-table-cell>
         </sui-table-row>
@@ -66,13 +67,16 @@
           <sui-table-cell>
           </sui-table-cell>
           <sui-table-cell text-align="right">
-            <svg :width="width + 8" height="30" class="plot-cell">
-              <line :x1="getPosx(1)" y1="0" :x2="getPosx(1)" y2="30"></line>
-              <line :x1="getPosx(0.5)" y1="0" :x2="getPosx(0.5)" y2="30"></line>
+            <svg :width="width + 8" height="50" class="plot-cell">
               <line :x1="getPosx(2)" y1="0" :x2="getPosx(2)" y2="30"></line>
-              <text :x="getPosx(1) + 4" y="18">1</text>
-              <text :x="getPosx(0.5) + 4" y="18">0.5</text>
-              <text :x="getPosx(2) + 4" y="18">2</text>
+              <line :x1="getPosx(1)" y1="0" :x2="getPosx(1)" y2="30" class="bolder"></line>
+              <line :x1="getPosx(0.5)" y1="0" :x2="getPosx(0.5)" y2="30"></line>
+              <line :x1="getPosx(0.2)" y1="0" :x2="getPosx(0.2)" y2="30"></line>
+
+              <text :x="getPosx(0.2)" y="42">0.2</text>
+              <text :x="getPosx(0.5)" y="42">0.5</text>
+              <text :x="getPosx(1)" y="42">1</text>
+              <text :x="getPosx(2)" y="42">2</text>
             </svg>
           </sui-table-cell>
           <sui-table-cell>
@@ -82,14 +86,14 @@
       </sui-table-body>
     </sui-table>
 
-    <!-- <img
+    <img
       v-for="i in [1, 2, 3, 4, 5]"
       :key="i"
       :src="`https://aml-app.s3.amazonaws.com/static/forest_plot_${i}.png`"
       alt="forest_plots"
       width="1200"
       height="700"
-    /> -->
+    />
   </div>
 </template>
 
@@ -150,7 +154,7 @@ export default {
   },
   methods: {
     getPosx(value) {
-      return this.width * (value - this.min) / (this.max - this.min) + this.max
+      return this.width * (Math.log(value) - Math.log(this.min)) / (Math.log(this.max) - Math.log(this.min)) + this.max
     },
     switchTransition(el) {
       if (el.target.classList.contains("state-1")) {
@@ -187,19 +191,20 @@ export default {
 
     .square {
       fill: black
-      // fill: white;
-      // stroke-width: 3;
-      // stroke: rgb(0, 0, 0);
     }
 
     line {
-      stroke: #bbb;
+      stroke: #ccc;
       stroke-width: 1;
-      stroke-dasharray: 4 4
+      stroke-dasharray: 5 5;
+      &.bolder {
+        stroke: #888;
+      }
     }
     text {
       stroke: #555;
       font-size: 10px;
+      text-anchor: middle;
     }
   }
 }
