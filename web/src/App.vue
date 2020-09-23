@@ -14,9 +14,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss">
-// div#driver-page-overlay {
-//   background: #010101;
-// }
-</style>>

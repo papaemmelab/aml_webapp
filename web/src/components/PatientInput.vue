@@ -2,15 +2,13 @@
   <div id="welcome-step" class="form-container">
     <sui-form >
 
-      <div is="sui-header" @click.stop="start">
+      <div is="sui-header" @click.stop="$driver.start()">
         Clinical Information
         <!-- <sui-button basic primary circular icon="question" /> -->
       </div>
 
       <div class="input-fields">
-
         <div id="gender-step">
-
           <div class="field">
             <label>Gender:</label>
             <div class="inline fields">
@@ -349,12 +347,7 @@ import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
 import { predict, newClassify, elnClassify } from '@/utils/api'
 import { mapGetters } from 'vuex'
-import Driver from 'driver.js'
-
-const driver = new Driver({
-  opacity: 0.75,
-  allowClose: false
-})
+import productTourSteps from '@/utils/tour'
 
 export default {
   name: 'PatientInput',
@@ -368,80 +361,7 @@ export default {
     }
   },
   mounted() {
-    driver.defineSteps([
-      {
-        element: '#welcome-step',
-        popover: {
-          className: 'first-step-popover-class',
-          title: 'Welcome to the AML Calculator Demo',
-          description: `
-            The AML Risk Model is run on Patient Clinical attributes.
-            The first step is to input any known data.
-          `,
-          position: 'right',
-          offset: 40,
-        }
-      },
-      {
-        element: '#gender-step',
-        popover: {
-          title: 'Select Gender if known',
-          description: `
-            Every field is optional, but the model accuracy relies on more
-            complete data. Select one option, as an example.
-          `,
-          position: 'right'
-        }
-      },
-      {
-        element: '#age-step',
-        popover: {
-          title: `Enter patient's age`,
-          description: `
-            The model accounts for certain ranges, i.e. from 0 to 120 years.
-            You will get a validation error if the value it's ouside the range
-          `,
-          position: 'right'
-        }
-      },
-      {
-        element: '#molecular-step',
-        popover: {
-          title: `Enter patient's molecular results`,
-          description: `
-            These are classified as Genetic (SNVs or indels),
-            CNA (Copy-Number Alterations), and Fusions. The input allows you to scroll
-            and click to add more than 1 choices, or type a substring to search and
-            filter the available choices. Type TP in Genetic to see some matches.
-          `,
-          position: 'right'
-        }
-      },
-      {
-        element: '#calculate-step',
-        popover: {
-          title: `Calculate and get the patient's risk Model`,
-          description: `
-            If there're not validation errors, hit the button 'Calculate' to get
-            the patient risk classification and its main risk component.
-
-            And please be patient! This can take up to 8 seconds.
-          `,
-          position: 'right-bottom'
-        }
-      },
-      {
-        element: '#classification-eln',
-        popover: {
-          title: `Wait for Classification to be returned`,
-          description: `
-            You will see both ELN and Yanis et al. Classification results,
-            according the patient's data.
-          `,
-          position: 'left'
-        }
-      },
-    ])
+    this.$driver.defineSteps(productTourSteps)
   },
   computed: {
     ...mapGetters(['thisPatientLoading', 'elnLoading']),
@@ -522,24 +442,6 @@ export default {
       window.analytics.track('computeOutcome')
       window.analytics.identify({name: 'anonymous'})
     },
-    start() {
-      // driver.highlight({
-      //   element: '#p-form',
-      //   popover: {
-      //     title: 'This is a test',
-      //     description: 'Description for it',
-      //     position: 'right'
-      //   }
-      // })
-
-      driver.start()
-      Vue.nextTick(() => {
-        // driver.moveNext()
-        // driver.overlay.refresh();
-        // driver.refresh ()
-        window.driver =  driver
-      })
-    },
     validateFields() {
       this.validationErrors = {}
       Object.entries(this.fieldsToValidate).forEach(
@@ -567,7 +469,7 @@ export default {
   }
 
   .input-fields {
-    zoom: 100%; // Change main app width too
+
   }
 
   .ui.header {
@@ -577,11 +479,11 @@ export default {
     color: #00113d;
     font-family: DM Sans;
     font-size: 22px;
-    padding: 16px;
+    padding: 12px;
   }
   .ui.form .field {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 12px;
+    padding-right: 12px;
     font-family: DM Sans;
 
     input {
@@ -589,7 +491,7 @@ export default {
       border-radius: 2px;
       color: #00113d;
       &:not(.search) {
-        height: 50px;
+        height: 40px;
       }
       &::placeholder {
         color: #c1c8d4;
@@ -602,20 +504,20 @@ export default {
     }
     i.icon {
       color: #1e4781;
-      font-size: 18px;
+      font-size: 15px;
     }
     label {
       color: #00113d;
       font-family: DM Sans;
-      font-size: 16px;
+      font-size: 14px;
     }
     .inline.fields .field {
-      margin: 16px 0px;
+      margin: 14px 0px;
       label {
         color: #5a6071;
         font-family: DM Sans;
-        font-size: 14px;
-        padding-left: 36px;
+        font-size: 12px;
+        padding-left: 28px;
       }
       span {
         color: #5a6071;
@@ -654,20 +556,20 @@ export default {
   }
   .ui.radio.checkbox label:before {
     border: 1px solid #dfe3ee;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     top: -3px;
   }
   .ui.radio.checkbox input:checked ~ label:after {
     background: #2e68bd;
-    width: 30px;
-    height: 30px;
+    width: 25px;
+    height: 25px;
     top: -6px;
     left: -3px;
   }
   .ui.button {
     border: 1px solid transparent;
-    padding: 18px 15px;
+    padding: 14px 12px;
     border-radius: 2px;
     color: white;
     margin: 16px;

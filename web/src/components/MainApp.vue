@@ -70,21 +70,22 @@
     </sui-menu>
 
     <!-- Content and sidebar -->
-    <sui-sidebar-pushable>
-      <sui-menu
-        is="sui-sidebar"
-        :visible="isSidebarVisible"
-        width="wide"
-        vertical
-        animation="push"
-      >
-        <patient-input />
-      </sui-menu>
+    <div class="flex-container">
 
-      <sui-sidebar-pusher ref="content">
+      <div class="flex-item_left">
+        <patient-input />
+      </div>
+
+      <div class="flex-item_right">
         <patient-outcome />
-      </sui-sidebar-pusher>
-    </sui-sidebar-pushable>
+      </div>
+
+    </div>
+
+
+
+
+
   </div>
 </template>
 
@@ -111,7 +112,7 @@ export default {
   },
   watch: {
     isSidebarVisible() {
-      this.$refs.content.$el.classList.toggle('full-width')
+      // this.$refs.content.$el.classList.toggle('full-width')
     }
   }
 }
@@ -121,18 +122,31 @@ export default {
 body {
   margin: 0px;
   font-family: DM Sans;
-  // background: #e5e5e5 !important;
 }
 
 /* Variables */
-$zoom: 80%;
 $sideBarWidth: 400px;
-$navbarHeight: 0px;
+$navbarHeight: 80px;
+
+.flex-container {
+  display: flex;
+  width: 100%;
+  margin-top: $navbarHeight;
+}
+.flex-item_left {
+  width: $sideBarWidth;
+}
+.flex-item_right {
+  flex: 1;
+}
 
 .main-container {
   height: 100vh;
   .ui.menu {
     min-height: 0px;
+  }
+  .fixed-sidebar {
+    width: $sideBarWidth !important;
   }
   .ui.wide.left.sidebar {
     width: $sideBarWidth !important;
@@ -159,6 +173,13 @@ $navbarHeight: 0px;
     border: 0px;
     border-radius: 0px;
     color: #ffffff;
+
+    // Sticky
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1;
+
     h1 {
       display: flex;
       position: absolute;
