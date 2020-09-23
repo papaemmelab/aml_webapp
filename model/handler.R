@@ -3,6 +3,10 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
   
   start.time <- Sys.time()
   import_libraries()
+
+  # cached dataframes
+  cfull <- readRDS("./data/cfull.rds")
+  assign("msdata", readRDS("./data/msdata.rds"), envir = .GlobalEnv)
   time_1 <- Sys.time() - start.time
 
   # Create Transition Matrix
@@ -29,9 +33,7 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
   all_gen <- with(proposal_model, all_gen)
   all_cyto <- with(proposal_model, all_cyto)
   covariates_median <- with(proposal_model, covariates_median)
-  msdata <- with(proposal_model, msdata)
   cfull_proposal <- with(proposal_model, cfull_proposal)
-  cfull <- with(proposal_model, cfull)
 
   start.time <- Sys.time()
   user_data <- compute_user_data(patient_input_data, clin, demo, all_gen, all_cyto, covariates_median)
@@ -56,13 +58,12 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
   if(full_model) {
       start.time <- Sys.time()
       results_1_A <- calculate_1_A(
-        msdata,
         user_data_simplified,
         tmat_data,
-        cfull,
         demo,
         clin,
-        comp
+        comp,
+        cfull
       )
       ptA_diagnosis_serialized <- with(results_1_A, ptA_diagnosis_serialized)
       ptA_CR_serialized <- with(results_1_A, ptA_CR_serialized)
@@ -167,23 +168,23 @@ get_proposal_model <- function(tmat_data) {
   # Combine Dataframes
   data <- rbind(df_nejm[, cols_to_keep], df_cardiff[, cols_to_keep])
 
-  msdata <- msprep(
-    data = data,
-    trans = tmat_data,
-    time = c(NA, "CR", "Relapse", "Death_in_CR", "Death_in_Relapse", "Death_without"),
-    status = c(NA, "CR_stat", "Relapse_stat", "Death_in_CR_stat", "Death_in_Relapse_stat", "Death_without_stat"),
-    keep = c("patient_id", covariates)
-  )
+  # msdata <- msprep(
+  #   data = data,
+  #   trans = tmat_data,
+  #   time = c(NA, "CR", "Relapse", "Death_in_CR", "Death_in_Relapse", "Death_without"),
+  #   status = c(NA, "CR_stat", "Relapse_stat", "Death_in_CR_stat", "Death_in_Relapse_stat", "Death_without_stat"),
+  #   keep = c("patient_id", covariates)
+  # )
 
-  # Age as time dependent covariate
-  msdata$age <- msdata$age + msdata$Tstart
+  # # Age as time dependent covariate
+  # msdata$age <- msdata$age + msdata$Tstart
 
-  # Prepare the model for computation and patient-centric inference
-  msdata <- expand.covs(
-    msdata,
-    covs = covariates,
-    longnames = FALSE
-  )
+  # # Prepare the model for computation and patient-centric inference
+  # msdata <- expand.covs(
+  #   msdata,
+  #   covs = covariates,
+  #   longnames = FALSE
+  # )
   expanded_itd <- colnames(msdata)[40:44]
   expanded_component <- colnames(msdata)[45:129]
   expanded_clin <- colnames(msdata)[130:164]
@@ -194,15 +195,14 @@ get_proposal_model <- function(tmat_data) {
   covariates <- c(demo,clin,comp[comp!="overlap"], "ITD", "NEW_favorable", "NEW_adverse", "NEW_intermediate")
   
   # Cache cfull
-  form <- "Surv(Tstart, Tstop, status) ~ "
-  for (co in c(covariates)) {
-  	for (sub in c(".1",".2",".3",".4",".5")){
-  		form <- paste (form,paste(co,sub,sep=""),sep = " + ")
-  	}
-  }
-  form <- paste(form,"+ strata(trans)")
-  cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
-#   cfull <- readRDS("./data/cfull.rds")
+  # form <- "Surv(Tstart, Tstop, status) ~ "
+  # for (co in c(covariates)) {
+  # 	for (sub in c(".1",".2",".3",".4",".5")){
+  # 		form <- paste (form,paste(co,sub,sep=""),sep = " + ")
+  # 	}
+  # }
+  # form <- paste(form,"+ strata(trans)")
+  # cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
 
   # Prepare Proposal Model
   form <- "Surv(Tstart, Tstop, status) ~ "
@@ -222,9 +222,7 @@ get_proposal_model <- function(tmat_data) {
       all_gen = all_gen,
       all_cyto = all_cyto,
       covariates_median = covariates_median,
-      msdata = msdata,
-      cfull_proposal = cfull_proposal,
-      cfull = cfull
+      cfull_proposal = cfull_proposal
     )
   )
 }
@@ -248,12 +246,14 @@ compute_user_data <- function(patient_input_data, clin, demo, all_gen, all_cyto,
   return(user_data)
 }
 
-calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull, demo, clin, comp) {
+calculate_1_A <- function(user_data_simplified, tmat_data, demo, clin, comp, cfull) {
   # user_data_simplified <- na.omit(user_data_simplified)
-
+  start.time <- Sys.time()
   characteristics <- rownames(user_data_simplified[c(comp, "ITD", "age"),, F][which(user_data_simplified[c(comp, "ITD", "age"), "value"] > 0),, F])
   components = str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_")
+  print(paste(1, Sys.time() - start.time))
 
+  start.time <- Sys.time()
   tmp_data <- rbind(msdata, rep(NA, ncol(msdata)))
   tmp_data[nrow(tmp_data), covariates] <- as.numeric(user_data_simplified[covariates,])
   patA <- tmp_data[rep(nrow(tmp_data), each = 5), covariates]
@@ -261,13 +261,20 @@ calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull, demo, 
   attr(patA, "trans") <- tmat_data
   patA <- expand.covs(patA, covariates, longnames = FALSE)
   patA$strata <- patA$trans
-  print("3.8")
+  print(paste(2, Sys.time() - start.time))
+
+  start.time <- Sys.time()
   msfA <- msfit(cfull, patA, trans = tmat_data)
-  print("4")
+  print(paste(3, Sys.time() - start.time))
+
+  start.time <- Sys.time()
   ptA <- probtrans(msfA, predt = 0)
-  print(5)
+  print(paste(4, Sys.time() - start.time))
+
+  start.time <- Sys.time()
   ptA_diagnosis_serialized <- toJSON(ptA[[1]])
   ptA_CR_serialized <- toJSON(ptA[[2]])
+  print(paste(5, Sys.time() - start.time))
 
   return(list(
     components = toJSON(components),
@@ -278,9 +285,8 @@ calculate_1_A <- function(msdata, user_data_simplified, tmat_data, cfull, demo, 
 }
 
 calculate_2 <- function(user_data_simplified, cfull) {
-  print("5")
-  coef_data <- data.frame(summary(cfull)$coefficients) # cache cfull
-#   coef_data <- read.csv("./data/cfull.csv", row.names = 1)
+  # coef_data <- data.frame(summary(cfull)$coefficients) # cache coef_data
+  coef_data <- read.csv("./data/coef_data.csv", row.names = 1)
 
   coefficients_list <- list()
   for (trans in c(".1", ".2", ".3", ".4", ".5")) {
