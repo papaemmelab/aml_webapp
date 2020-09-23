@@ -15,7 +15,7 @@
           </div>
           <div
             v-else-if="elnCategory"
-            :class="['ui label upper undefined']"
+            :class="['ui label upper', elnCategory]"
           >{{ elnCategory }}</div>
           <div
             v-else
