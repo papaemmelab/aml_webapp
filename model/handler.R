@@ -268,7 +268,7 @@ calculate_1_A <- function(user_data_simplified, tmat_data, demo, clin, comp, cfu
   print(paste(3, Sys.time() - start.time))
 
   start.time <- Sys.time()
-  ptA <- probtrans(msfA, predt = 0)
+  ptA <- probtrans(msfA, predt = 0, variance=FALSE)
   print(paste(4, Sys.time() - start.time))
 
   start.time <- Sys.time()
