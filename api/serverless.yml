@@ -3,6 +3,11 @@ app: serverless-flask-app
 
 service: serverless-flask
 
+package:
+  exclude:
+    - node_modules/**
+
+
 plugins:
   - serverless-python-requirements
   - serverless-wsgi
