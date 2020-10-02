@@ -387,6 +387,11 @@ export default {
     },
     computeOutcome() {
       if (!this.disabled) {
+        document.querySelector('body').scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        })
+
         this.$store.commit('setElnLoading', true)
         this.$store.commit('setNewLoading', true)
         this.$store.commit('setThisPatientLoading', true)

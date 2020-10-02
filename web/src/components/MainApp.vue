@@ -131,10 +131,12 @@ $navbarHeight: 80px;
 .flex-container {
   display: flex;
   width: 100%;
-  margin-top: $navbarHeight;
+  padding-top: $navbarHeight;
 }
 .flex-item_left {
   width: $sideBarWidth;
+  // height: calc(100vh - #{$navbarHeight});
+  // overflow: auto;
 }
 .flex-item_right {
   flex: 1;

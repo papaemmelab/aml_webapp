@@ -1,5 +1,5 @@
 <template>
-  <div class="outcome">
+  <div id="outcome" class="outcome">
     <!-- Patient Summary -->
     <div
       is="sui-header"
