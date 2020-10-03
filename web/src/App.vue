@@ -1,16 +1,28 @@
 <template>
   <div id="app">
-    <main-app />
+    <div class="main-container">
+      <nav-bar />
+      <div class="router-view">
+        <router-view />
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-import MainApp from './components/MainApp.vue'
+import NavBar from '@/components/NavBar.vue'
 
 export default {
   name: 'App',
   components: {
-    MainApp
+    NavBar,
   }
 }
 </script>
+
+<style lang="scss">
+.router-view {
+  margin-top: 80px;
+  padding: 40px;
+}
+</style>

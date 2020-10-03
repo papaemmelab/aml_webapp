@@ -4,6 +4,7 @@ import './registerServiceWorker'
 import VueD3 from 'vue-d3'
 import SuiVue from 'semantic-ui-vue'
 import store from './store'
+import router from './router'
 import Driver from 'driver.js'
 import { round } from './utils/filters'
 import 'semantic-ui-css/semantic.min.css'
@@ -20,7 +21,10 @@ const driver = new Driver({
 })
 Vue.prototype.$driver = driver
 
+// Great Blue #05122D
+// MSK Blue #2e68bd
 new Vue({
   store,
+  router,
   render: (h) => h(App),
 }).$mount('#app')
