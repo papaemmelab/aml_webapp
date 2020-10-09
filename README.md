@@ -17,7 +17,7 @@ An webapp that takes in demographic/clinical/genetic variables of an AML patient
 make sure sls is installed: `npm install -g serverless`, and install serverless-python-requirements: `sls plugin install -n serverless-python-requirements`
 
     cd api
-    sls deploy     # see config in serverless.yml
+    sls deploy      # see config in serverless.yml
     sls logs -f app # see log if errors
 
 ## Deploy frontend

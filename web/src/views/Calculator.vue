@@ -22,19 +22,6 @@ export default {
   components: {
     PatientInput,
     PatientOutcome,
-  },
-  data() {
-    return {
-      showSidebar: true
-    }
-  },
-  computed: {
-    ...mapGetters(['isSidebarVisible'])
-  },
-  watch: {
-    isSidebarVisible() {
-      // this.$refs.content.$el.classList.toggle('full-width')
-    }
   }
 }
 </script>
@@ -48,11 +35,14 @@ body {
 /* Variables */
 $sideBarWidth: 400px;
 $navbarHeight: 80px;
+// $navbarColor: #2e68bd;
+$navbarColor: #05122D;
 
 .flex-container {
   display: flex;
   width: 100%;
-  padding-top: $navbarHeight;
+  margin: -40px;
+  // padding-top: $navbarHeight;
 }
 .flex-item_left {
   width: $sideBarWidth;
@@ -89,10 +79,11 @@ $navbarHeight: 80px;
       }
     }
   }
+
   .ui.menu.navbar {
     height: $navbarHeight;
     margin: 0px;
-    background: #2e68bd;
+    background: $navbarColor;
     border: 0px;
     border-radius: 0px;
     color: #ffffff;
@@ -116,8 +107,6 @@ $navbarHeight: 80px;
     small {
       display: flex;
       position: absolute;
-      // margin: 0px;
-      // top: 45px;
       left: 215px;
       top: 47px;
       left: 159px;
@@ -129,13 +118,10 @@ $navbarHeight: 80px;
       right: 70px;
     }
   }
+
   ::-webkit-scrollbar {
     width: 4px;
     height: 4px;
-  }
-  .app-logo {
-    height: 32px;
-    margin-top: 5px;
   }
 }
 </style>

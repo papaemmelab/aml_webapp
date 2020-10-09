@@ -2,8 +2,8 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Home from '@/views/Home.vue'
 import Calculator from '@/views/Calculator.vue'
+import Supplementary from '@/views/Supplementary.vue'
 
-import EventSummaries from '@/components/EventSummaries'
 import RiskPlots from '@/components/RiskStrata'
 
 Vue.use(VueRouter)
@@ -12,9 +12,14 @@ export default new VueRouter({
   mode: 'history',
   routes: [
     {
-      path: '/',
+      path: '/home',
       name: 'home',
-      component: EventSummaries,
+      component: Home,
+    },
+    {
+      path: '/supplementary',
+      name: 'supplementary',
+      component: Supplementary,
     },
     {
       path: '/stratification',
