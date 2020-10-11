@@ -43,8 +43,8 @@ else:
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
-APP.config["CORS_HEADERS"] = "Content-Type"
-CORS(APP, resources={r"/api/v1*": {"origins": "*"}})
+
+CORS(APP, resources={r"/api/v1/*": {"origins": ""}}, headers="Content-Type")
 
 APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
@@ -87,7 +87,7 @@ def predict_outcome(data=None, full_model=True):
 def run_half_model(data=None):
     """
     Run a quick model in lamdba.
-    
+
     Returns:
         NEW_classification
         average_NEW_ptA_diagnosis
