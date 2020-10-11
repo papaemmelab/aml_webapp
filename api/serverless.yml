@@ -7,11 +7,11 @@ package:
   exclude:
     - node_modules/**
 
-
 plugins:
   - serverless-python-requirements
   - serverless-wsgi
   - serverless-finch
+
 custom:
   client:
     bucketName: test-serverless-finch
@@ -21,8 +21,10 @@ custom:
     app: api.APP
     packRequirements: false
   pythonRequirements:
-    zip: true
+    # zip: true
     slim: true
+    useDownloadCache: true
+    useStaticCache: true
     dockerizePip: non-linux
     noDeploy:
       - boto3
@@ -40,7 +42,7 @@ provider:
   name: aws
   runtime: python3.6
   stage: dev
-  region: us-east-1
+  region: eu-west-2
   timeout: 20
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}
