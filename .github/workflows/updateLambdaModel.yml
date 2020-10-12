@@ -46,4 +46,4 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY}}
         run: |
           echo Deploying frontend...
-          cd web && yarn build && cd ../api && sls client deploy
+          cd api && sls client deploy
