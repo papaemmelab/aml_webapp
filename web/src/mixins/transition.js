@@ -56,20 +56,24 @@ export default {
     updatePlots() {
       if (this.d3.selectAll('#state-plots svg').empty()) {
         this.avgPlots.forEach((plot) => this.createCurvePlot(plot))
-        this.updateCurvePlots(this.avgPlots)
+        // this.updateCurvePlots(this.avgPlots)
       }
       if (this.d3.selectAll('#patient-chart svg').empty()) {
         this.thisPatientPlots.forEach((plot) => this.createCurvePlot(plot))
-        this.updateCurvePlots(this.plots)
+        // this.updateCurvePlots(this.plots)
       }
+      this.updateCurvePlots(this.avgPlots)
+      this.updateCurvePlots(this.plots)
     },
 
     renderPlots() {
+      console.time('renderPlots')
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.plots.forEach((plot) => this.createCurvePlot(plot))
       } else {
         this.updateCurvePlots(this.plots)
       }
+      console.timeEnd('renderPlots')
     },
 
     createCurvePlot(plot) {
@@ -418,6 +422,7 @@ export default {
 
     updateBarPlots(d) {
       // bars scales
+      const plot = this.plots
       const barsX = this.d3.scaleLinear().range([0, barsWidth])
       const barsY = this.d3
         .scaleBand()

@@ -12,7 +12,7 @@ import flask
 import matplotlib.pyplot as plt
 import pandas as pd
 from dotenv import load_dotenv
-from flask_cors import CORS
+from flask_cors import CORS, cross_origin
 from flask_s3 import FlaskS3
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -43,8 +43,20 @@ else:
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
+# APP.config['SECRET_KEY'] = 'the quick brown fox jumps over the lazy   dog'
+# APP.config['CORS_HEADERS'] = 'Content-Type'
 
-CORS(APP, resources={r"/api/v1/*": {"origins": ""}}, headers="Content-Type")
+# cors = CORS(
+#     APP,
+#     resources={r"/api/v1/*": {"origins": "*"}},
+#         # "http://localhost/*",
+#         # "http://aml.ngrok.io/*",
+#         # "https://aml.ngrok.io/*",
+#         # "http://965630057a5b.ngrok.io/*"
+#     # ]}},
+#     headers="Content-Type"
+# )
+# logging.getLogger('flask_cors').level = logging.DEBUG
 
 APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
@@ -239,6 +251,7 @@ def run_full_model(data=None):
 
 
 @APP.route("/api/v1/predict", methods=["POST"])
+@cross_origin()
 def predict():
     """Run computation on patient data submission."""
     if MOCK_RESPONSE:
@@ -249,6 +262,7 @@ def predict():
 
 
 @APP.route("/api/v1/new_classification", methods=["POST"])
+@cross_origin()
 def new_classification():
     """Run computation on patient data submission."""
     if MOCK_RESPONSE:
@@ -259,6 +273,7 @@ def new_classification():
 
 
 @APP.route("/api/v1/cohort", methods=["GET"])
+@cross_origin()
 def cohort():
     """
     Return cohort clinical variables' values.
@@ -272,6 +287,7 @@ def cohort():
 
 
 @APP.route("/api/v1/eln_classification", methods=["POST"])
+@cross_origin()
 def eln_classification():
     if MOCK_RESPONSE:
         input_data = MOCK_DATA
@@ -307,6 +323,7 @@ def eln_classification():
 
 
 @APP.route("/api/v1/average_ELN", methods=["GET"])
+@cross_origin()
 def average_ELN():
     # 6 cached ELN dataframes
     ELN_favorable_diagnosis = pd.read_csv(
@@ -342,6 +359,7 @@ def average_ELN():
 
 
 @APP.route("/api/v1/average_PROPOSAL", methods=["GET"])
+@cross_origin()
 def average_PROPOSAL():
     # 6 cached NEW dataframes
     NEW_favorable_diagnosis = pd.read_csv(
