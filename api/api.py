@@ -17,6 +17,8 @@ from flask_s3 import FlaskS3
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
+from .utils import open_s3_file
+
 # if running on AWS Lambda
 if os.environ.get("AWS_REGION"):
     from utils import (  # pylint: disable=no-name-in-module, import-error
@@ -112,20 +114,20 @@ def run_half_model(data=None):
         principle_component = response["principle_component"]
 
     # Average patient
-    average_NEW_ptA_diagnosis = pd.read_csv(
+    average_NEW_ptA_diagnosis = open_s3_file(
         join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
     )
-    average_NEW_ptA_CR = pd.read_csv(
+    average_NEW_ptA_CR = open_s3_file(
         join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
     )
 
     # Average patient by principle components
-    average_comp_ptA_diagnosis = pd.read_csv(
+    average_comp_ptA_diagnosis = open_s3_file(
         join(
             COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
         )
     )
-    average_comp_ptA_CR = pd.read_csv(
+    average_comp_ptA_CR = open_s3_file(
         join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
     )
 
@@ -162,14 +164,14 @@ def run_full_model(data=None):
     if MOCK_RESPONSE:
         # Fake Computed Data
         NEW_classification = "intermediate"
-        ptA_diagnosis = pd.read_csv(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
-        ptA_CR = pd.read_csv(join(MOCK_DIR, "mock_ptA_CR.csv"))
+        ptA_diagnosis = open_s3_file(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
+        ptA_CR = open_s3_file(join(MOCK_DIR, "mock_ptA_CR.csv"))
         betaZ = {
-            ".1": pd.read_csv(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
-            ".2": pd.read_csv(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
-            ".3": pd.read_csv(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
-            ".4": pd.read_csv(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
-            ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
+            ".1": open_s3_file(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
+            ".2": open_s3_file(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
+            ".3": open_s3_file(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
+            ".4": open_s3_file(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
+            ".5": open_s3_file(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
         }
         components = ["NPM1", "ITD"]
         principle_component = "NPM1_ITD"
@@ -190,20 +192,20 @@ def run_full_model(data=None):
         components = json.loads(response["components"])
 
     # Average patient
-    average_NEW_ptA_diagnosis = pd.read_csv(
+    average_NEW_ptA_diagnosis = open_s3_file(
         join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
     )
-    average_NEW_ptA_CR = pd.read_csv(
+    average_NEW_ptA_CR = open_s3_file(
         join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
     )
 
     # Average patient by principle components
-    average_comp_ptA_diagnosis = pd.read_csv(
+    average_comp_ptA_diagnosis = open_s3_file(
         join(
             COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
         )
     )
-    average_comp_ptA_CR = pd.read_csv(
+    average_comp_ptA_CR = open_s3_file(
         join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
     )
 
@@ -266,7 +268,7 @@ def cohort():
     ie: white cell count, platelet count, bone marrow blasts, hemoglobin, age.
     """
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
-    cohort_df = pd.read_csv(cohort_tsv, sep="\t")
+    cohort_df = open_s3_file(cohort_tsv, sep="\t")
     cohort = json.loads(cohort_df.to_json(orient="records"))
     return {"cohort": cohort}
 
@@ -288,10 +290,10 @@ def eln_classification():
     ELN_classification = eln_2017_classification(df)[0]
 
     # get cached df
-    average_ELN_ptA_diagnosis = pd.read_csv(
+    average_ELN_ptA_diagnosis = open_s3_file(
         join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")
     )
-    average_ELN_ptA_CR = pd.read_csv(
+    average_ELN_ptA_CR = open_s3_file(
         join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")
     )
 
@@ -304,77 +306,6 @@ def eln_classification():
         "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
         "average_ptA_CR": average_ELN_ptA_CR,
     }
-
-
-@APP.route("/api/v1/average_ELN", methods=["GET"])
-def average_ELN():
-    # 6 cached ELN dataframes
-    ELN_favorable_diagnosis = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
-    )
-    ELN_favorable_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv"))
-    ELN_intermediate_diagnosis = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_intermediate_diagnosis.csv")
-    )
-    ELN_intermediate_CR = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_intermediate_CR.csv")
-    )
-    ELN_adverse_diagnosis = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_adverse_diagnosis.csv")
-    )
-    ELN_adverse_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv"))
-
-    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
-    ELN_favorable_CR = rename_states(ELN_favorable_CR)
-    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
-    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
-    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
-    ELN_adverse_CR = rename_states(ELN_adverse_CR)
-
-    return {
-        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
-        # "ELN_favorable_CR": ELN_favorable_CR,
-        # "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
-        # "ELN_intermediate_CR": ELN_intermediate_CR,
-        # "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
-        # "ELN_adverse_CR": ELN_adverse_CR,
-    }
-
-
-@APP.route("/api/v1/average_PROPOSAL", methods=["GET"])
-def average_PROPOSAL():
-    # 6 cached NEW dataframes
-    NEW_favorable_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
-    )
-    NEW_favorable_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv"))
-    NEW_intermediate_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_diagnosis.csv")
-    )
-    NEW_intermediate_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_CR.csv")
-    )
-    NEW_adverse_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_diagnosis.csv")
-    )
-    NEW_adverse_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv"))
-
-    NEW_favorable_diagnosis = rename_states(NEW_favorable_diagnosis)
-    NEW_favorable_CR = rename_states(NEW_favorable_CR)
-    NEW_intermediate_diagnosis = rename_states(NEW_intermediate_diagnosis)
-    NEW_intermediate_CR = rename_states(NEW_intermediate_CR)
-    NEW_adverse_diagnosis = rename_states(NEW_adverse_diagnosis)
-    NEW_adverse_CR = rename_states(NEW_adverse_CR)
-
-    return {
-        "NEW_favorable_diagnosis": NEW_favorable_diagnosis,
-        "NEW_favorable_CR": NEW_favorable_CR,
-        "NEW_intermediate_diagnosis": NEW_intermediate_diagnosis,
-        "NEW_intermediate_CR": NEW_intermediate_CR,
-        "NEW_adverse_diagnosis": NEW_adverse_diagnosis,
-        "NEW_adverse_CR": NEW_adverse_CR,
-    }
-
 
 @APP.route("/", methods=["GET"])
 def index():

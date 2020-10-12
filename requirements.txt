@@ -13,3 +13,4 @@ pandas==1.0.3
 python-dotenv==0.12.0
 python-slugify==1.2.4
 s3transfer==0.3.3
+smart_open[s3]==2.1.1

@@ -53,8 +53,8 @@ export default {
       this.plots.forEach((plot) => this.createCurvePlot(plot))
     },
 
-    updatePlots() {
-      if (this.d3.selectAll('#state-plots svg').empty()) {
+    updatePlots () {
+      if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.avgPlots.forEach((plot) => this.createCurvePlot(plot))
         this.updateCurvePlots(this.avgPlots)
       }
