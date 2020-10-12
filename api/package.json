@@ -3,7 +3,7 @@
   "description": "",
   "version": "0.1.0",
   "dependencies": {
-    "serverless": "^1.77.1",
+    "serverless": "^1.83.0",
     "serverless-finch": "^2.6.0"
   },
   "devDependencies": {

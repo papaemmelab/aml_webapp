@@ -20,6 +20,8 @@ custom:
   wsgi:
     app: api.APP
     packRequirements: false
+  safeguards:
+    isDisabled: true
   pythonRequirements:
     # zip: true
     slim: true
@@ -42,7 +44,7 @@ provider:
   name: aws
   runtime: python3.6
   stage: dev
-  region: eu-west-2
+  region: us-east-1
   timeout: 20
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}
@@ -51,9 +53,15 @@ provider:
 
 functions:
   app:
-    handler: wsgi.handler
+    handler: wsgi_handler.handler
     timeout: 20
     warmup: true
     events:
-      - http: ANY /
-      - http: 'ANY {proxy+}'
+      - http:
+          path: /
+          method: ANY
+          cors: true
+      - http:
+          path: '{proxy+}'
+          method: ANY
+          cors: true
