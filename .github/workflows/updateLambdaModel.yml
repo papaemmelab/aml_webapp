@@ -47,6 +47,3 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY}}
         with:
             args: deploy
-        run: |
-          echo Deploying frontend...
-          cd api && sls client deploy
