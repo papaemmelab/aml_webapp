@@ -4,87 +4,99 @@
     id="state-plots"
     class="transition-plots"
   >
-    <div v-if="this.thisPatientLoading">
-      Input Patient Risk Assessment <img src="../assets/loader.gif" />
-    </div>
-    <div v-else-if="plotPatient">
-      <!-- This Patient Graph -->
-      <sui-button-group>
-        <sui-button
-          @click="toggleDiagnosisCR(true)"
-          :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-        >from Diagnosis</sui-button>
-        <sui-button
-          @click="toggleDiagnosisCR(false)"
-          :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-        >from CR</sui-button>
-      </sui-button-group>
-
-      <h2 class="title">
-        This Patient with
-        <span :class="['ui label title-label']">{{ componentLabel }}</span>
-        Molecular Classification
+    <div class="state-plot-container">
+      <h2 v-if="this.thisPatientLoading" class="title">
+        A. Input Patient Risk Assessment
+        <img class="loading" src="../assets/loader.gif" />
+        <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div
-        id="patient-chart"
-        class="center-flex"
-      ></div>
+      <div v-else-if="plotPatient">
+        <!-- This Patient Graph -->
+        <sui-button-group>
+          <sui-button
+            @click="toggleDiagnosisCR(true)"
+            :class="[timeFromDiagnosis ? 'active' : 'inactive']"
+          >from Diagnosis</sui-button>
+          <sui-button
+            @click="toggleDiagnosisCR(false)"
+            :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
+          >from CR</sui-button>
+        </sui-button-group>
+
+        <h2 class="title">
+          A. Patient Model with
+          <span :class="['ui label title-label']">{{ componentLabel }}</span>
+          Molecular Classification
+        </h2>
+        <div
+          id="patient-chart"
+          class="center-flex"
+        ></div>
+      </div>
     </div>
 
-    <div v-if="this.newLoading">
-      Average Patient by Risk Score <img src="../assets/loader.gif" />
-    </div>
-    <div v-else-if="plotNew || plotEln">
-      <!-- Classification Graphs NEW/ELN -->
-      <sui-button-group>
-        <sui-button
-          @click="toggleNewELN(true)"
-          :class="[newProposal ? 'active' : 'inactive']"
-        >Yanis et al</sui-button>
-        <sui-button
-          @click="toggleNewELN(false)"
-          :class="[!newProposal ? 'active' : 'inactive']"
-        >ELN 2017 Risk Score</sui-button>
-      </sui-button-group>
-
-      <h2 class="title">
-        Average
-        <span
-          :class="[
-            'ui label title-label',
-            newProposal ? newCategory : elnCategory,
-          ]"
-        >{{ newProposal ? newCategory : elnCategory }}</span>
-        Patient in {{ newProposal ? 'Proposal' : 'ELN 2017' }}
-        Risk Score
+    <div class="state-plot-container">
+      <h2 v-if="this.newLoading" class="title">
+        B. Average Patient by Risk Score
+        <img class="loading" src="../assets/loader.gif" />
+        <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div
-        id="average-chart"
-        class="center-flex"
-      ></div>
+      <div v-else-if="plotNew || plotEln">
+        <!-- Classification Graphs NEW/ELN -->
+        <sui-button-group>
+          <sui-button
+            @click="toggleNewELN(true)"
+            :class="[newProposal ? 'active' : 'inactive']"
+          >Yanis et al</sui-button>
+          <sui-button
+            @click="toggleNewELN(false)"
+            :class="[!newProposal ? 'active' : 'inactive']"
+          >ELN 2017</sui-button>
+        </sui-button-group>
+
+        <h2 class="title">
+          B. Average
+          <span
+            :class="[
+              'ui label title-label',
+              newProposal ? newCategory : elnCategory,
+            ]"
+          >{{ newProposal ? newCategory : elnCategory }}</span>
+          Patient in {{ newProposal ? 'Proposal' : 'ELN 2017' }}
+          Risk Score
+        </h2>
+        <div
+          id="average-chart"
+          class="center-flex"
+        ></div>
+      </div>
     </div>
 
-    <div v-if="this.newLoading">
-      Average Patient by Molecular Classification <img src="../assets/loader.gif" />
-    </div>
-    <div v-else-if="plotComponent">
-      <!-- Main Component Graph -->
-      <h2 class="title">
-        Average Patient in
-        <span :class="['ui label title-label']">
-          {{ componentLabel }}
-        </span>
-        Molecular Classification
+    <div class="state-plot-container">
+      <h2 v-if="this.newLoading" class="title">
+        C. Average Patient by Molecular Classification
+        <img class="loading" src="../assets/loader.gif" />
+        <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div
-        id="component-chart"
-        class="center-flex"
-      ></div>
+      <div v-else-if="plotComponent">
+        <!-- Main Component Graph -->
+        <h2 class="title">
+          C. Average Patient in
+          <span :class="['ui label title-label']">
+            {{ componentLabel }}
+          </span>
+          Molecular Classification
+        </h2>
+        <div
+          id="component-chart"
+          class="center-flex"
+        ></div>
+      </div>
     </div>
   </div>
 </template>
-
 <script>
+// <text fill="#000" x="200" dy="200" style="text-anchor: middle;font-size: 37px;font-weight: bolder;">Generating Model...</text>
 import { mapGetters } from 'vuex'
 import transitionMixin from '@/mixins/transition'
 
@@ -234,6 +246,7 @@ export default {
   }
 }
 </script>
+<text fill="#000" x="200" dy="200" style="text-anchor: middle;font-size: 37px;font-weight: bolder;">Generating Model...</text>
 
 <style lang="scss">
 .transition-plots {
@@ -296,6 +309,25 @@ export default {
   .survival-odds {
     color: #fff;
     font-weight: bolder;
+  }
+
+  img.placeholder {
+    border-style: none;
+    width: 50%;
+    display: block;
+    margin: auto;
+    opacity: 0.2;
+  }
+
+  img.loading {
+    position: absolute;
+    top: 50%;
+    display: block;
+    left: 40%;
+  }
+
+  .state-plot-container {
+    position: relative;
   }
 }
 </style>

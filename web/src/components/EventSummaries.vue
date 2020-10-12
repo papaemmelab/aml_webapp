@@ -1,6 +1,6 @@
 <template>
   <div class="supplementary">
-    <h4 class="title">Event Summaries</h4>
+    <h4 class="title">Genetic Lesions</h4>
     <sui-dropdown
       class="event-dropdown"
       fluid

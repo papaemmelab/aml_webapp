@@ -1,65 +1,78 @@
 <template>
   <div id="risk-plots" class="transition-plots">
-    <sui-button-group>
-      <sui-button
-        @click="
-          timeFromDiagnosis = true
-          updateBarPlots(1)
-        "
-        :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-        >from Diagnosis</sui-button
-      >
-      <sui-button
-        @click="
-          timeFromDiagnosis = false
-          updateBarPlots(1)
-        "
-        :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-        >from CR</sui-button
-      >
-    </sui-button-group>
+    <div class="buttons">
+      <sui-button-group>
+        <sui-button
+          @click="timeFromDiagnosis = true"
+          :class="[timeFromDiagnosis ? 'active' : 'inactive']"
+          >from Diagnosis</sui-button
+        >
+        <sui-button
+          @click="timeFromDiagnosis = false"
+          :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
+          >from CR</sui-button
+        >
+      </sui-button-group>
 
-    <sui-button-group>
-      <sui-button
-        @click="
-          risk = 'favorable'
-          updateBarPlots(1)
-        "
-        :class="[risk === 'favorable' ? 'active' : 'inactive']"
-        >Favorable</sui-button
-      >
-      <sui-button
-        @click="
-          risk = 'intermediate'
-          updateBarPlots(1)
-        "
-        :class="[risk === 'intermediate' ? 'active' : 'inactive']"
-        >Intermediate</sui-button
-      >
-      <sui-button
-        @click="
-          risk = 'adverse'
-          updateBarPlots(1)
-        "
-        :class="[risk === 'adverse' ? 'active' : 'inactive']"
-        >Adverse</sui-button
-      >
-    </sui-button-group>
+      <sui-button-group>
+        <sui-button
+          @click="risk = 'favorable'"
+          :class="[risk === 'favorable' ? 'active' : 'inactive']"
+          >Favorable</sui-button
+        >
+        <sui-button
+          @click="risk = 'intermediate'"
+          :class="[risk === 'intermediate' ? 'active' : 'inactive']"
+          >Intermediate</sui-button
+        >
+        <sui-button
+          @click="risk = 'adverse'"
+          :class="[risk === 'adverse' ? 'active' : 'inactive']"
+          >Adverse</sui-button
+        >
+      </sui-button-group>
+    </div>
+    <br>
+    <div class="state-plot-container">
+      <h2 v-show="this.averageLoading" class="title">
+        Average
+        <span :class="['ui label title-label', risk]">{{ risk }}</span>
+        Patient in ELN 2017 Risk Score
+        <br>
+        <img class="loading" src="../assets/loader.gif" />
+        <img class="placeholder" src="../assets/placeholder.png" />
+      </h2>
 
-    <h2 class="title">
-      Average
-      <span :class="['ui label title-label', risk]">{{ risk }}</span>
-      Patient in ELN 2017 Risk Score
-    </h2>
-    <div id="eln-chart" class="center-flex"></div>
+      <div v-show="!this.averageLoading">
+        <h2 class="title">
+          Average
+          <span :class="['ui label title-label', risk]">{{ risk }}</span>
+          Patient in ELN 2017 Risk Score
+        </h2>
+        <div id="eln-chart" class="center-flex"></div>
+      </div>
+    </div>
 
-    <h2 class="title">
-      Average
-      <span :class="['ui label title-label', risk]">{{ risk }}</span>
-      Patient in Proposal Risk Score
-    </h2>
+    <div class="state-plot-container">
+      <h2 v-show="this.averageLoading" class="title">
+        Average
+        <span :class="['ui label title-label', risk]">{{ risk }}</span>
+        Patient in Proposal Risk Score
+        <br>
+        <img class="loading" src="../assets/loader.gif" />
+        <img class="placeholder" src="../assets/placeholder.png" />
+      </h2>
 
-    <div id="new-chart" class="center-flex"></div>
+      <div v-show="!this.averageLoading">
+        <h2 class="title">
+          Average
+          <span :class="['ui label title-label', risk]">{{ risk }}</span>
+          Patient in Proposal Risk Score
+        </h2>
+        <div id="new-chart" class="center-flex"></div>
+      </div>
+
+    </div>
   </div>
 </template>
 
@@ -76,6 +89,7 @@ export default {
   name: 'RiskPlots',
   data() {
     return {
+      averageLoadingo: true,
       d3: this.$d3,
       selectorsMap: selectorsMap,
       selector: '#risk-plots',
@@ -94,9 +108,15 @@ export default {
     plots() {
       this.renderPlots()
     },
+    timeFromDiagnosis() {
+      this.updateBarPlots(1)
+    },
+    risk() {
+      this.updateBarPlots(1)
+    }
   },
   computed: {
-    ...mapGetters(['averageRisk']),
+    ...mapGetters(['averageRisk', 'averageLoading']),
     plots() {
       const data = this.averageRisk
       const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'

@@ -1,5 +1,5 @@
 <template>
-  <div class="outcome">
+  <div id="outcome" class="outcome">
     <!-- Patient Summary -->
     <div
       is="sui-header"
@@ -36,12 +36,12 @@
         <beta-z-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane
+      <!-- <sui-tab-pane
         title="Risk Strata"
         :loading="averageLoading"
       >
         <risk-plots />
-      </sui-tab-pane>
+      </sui-tab-pane> -->
 
       <sui-tab-pane
         title="Hazard Ratios"
@@ -51,12 +51,12 @@
         <forest-plots />
       </sui-tab-pane>
 
-      <sui-tab-pane
+      <!-- <sui-tab-pane
         title="Supplementary"
         class="Suplementary"
       >
         <event-summaries />
-      </sui-tab-pane>
+      </sui-tab-pane> -->
 
     </sui-tab>
   </div>
@@ -65,49 +65,32 @@
 <script>
 import PatientSummary from '@/components/PatientSummary'
 import StatePlots from '@/components/StatePlots'
-import RiskPlots from '@/components/RiskStrata'
 import BetaZPlots from '@/components/BetaZPlots'
 import TransitionPlot from '@/components/TransitionPlot'
+// import RiskPlots from '@/components/RiskStrata'
 import ForestPlots from '@/components/ForestPlots'
-import EventSummaries from '@/components/EventSummaries'
+// import EventSummaries from '@/components/EventSummaries'
 import InfoHome from '@/components/InfoHome'
 import { mapGetters } from 'vuex'
-import { fetchAverages } from '@/utils/api'
 
 export default {
   name: 'PatientOutcome',
   components: {
     StatePlots,
-    RiskPlots,
     BetaZPlots,
     PatientSummary,
     TransitionPlot,
-    EventSummaries,
+    // RiskPlots,
+    // EventSummaries,
     ForestPlots,
-    InfoHome,
-  },
-  created() {
-    this.queryAverageRiskData()
+    InfoHome
   },
   computed: {
     ...mapGetters([
       'thisPatientLoading',
-      'elnLoading',
-      'newLoading',
       'averageLoading',
       'hasResults'
     ]),
-    // loading() {
-    //   return this.thisPatientLoading || this.elnLoading || this.newLoading
-    // }
-  },
-  methods: {
-    queryAverageRiskData() {
-      this.$store.commit('setAverageLoading', true)
-      fetchAverages()
-        .then(response => this.$store.commit('updateAverageRisk', response))
-        .finally(() => this.$store.commit('setAverageLoading', false))
-    }
   }
 }
 </script>

@@ -125,7 +125,6 @@ body {
 }
 
 /* Variables */
-$zoom: 80%;
 $sideBarWidth: 400px;
 $navbarHeight: 0px;
 

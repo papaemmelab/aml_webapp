@@ -86,14 +86,14 @@
       </sui-table-body>
     </sui-table>
 
-    <img
+    <!-- <img
       v-for="i in [1, 2, 3, 4, 5]"
       :key="i"
       :src="`https://aml-app.s3.amazonaws.com/static/forest_plot_${i}.png`"
       alt="forest_plots"
       width="1200"
       height="700"
-    />
+    /> -->
   </div>
 </template>
 
