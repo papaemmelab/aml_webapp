@@ -33,6 +33,8 @@
       </sui-button-group>
     </div>
     <br>
+    <br>
+    <br>
     <div class="state-plot-container">
       <h2 v-show="this.averageLoading" class="title">
         Average

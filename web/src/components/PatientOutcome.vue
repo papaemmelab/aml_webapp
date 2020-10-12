@@ -36,12 +36,12 @@
         <beta-z-plots />
       </sui-tab-pane>
 
-      <!-- <sui-tab-pane
+      <sui-tab-pane
         title="Risk Strata"
         :loading="averageLoading"
       >
         <risk-plots />
-      </sui-tab-pane> -->
+      </sui-tab-pane>
 
       <sui-tab-pane
         title="Hazard Ratios"
@@ -67,7 +67,7 @@ import PatientSummary from '@/components/PatientSummary'
 import StatePlots from '@/components/StatePlots'
 import BetaZPlots from '@/components/BetaZPlots'
 import TransitionPlot from '@/components/TransitionPlot'
-// import RiskPlots from '@/components/RiskStrata'
+import RiskPlots from '@/components/RiskStrata'
 import ForestPlots from '@/components/ForestPlots'
 // import EventSummaries from '@/components/EventSummaries'
 import InfoHome from '@/components/InfoHome'
@@ -80,7 +80,7 @@ export default {
     BetaZPlots,
     PatientSummary,
     TransitionPlot,
-    // RiskPlots,
+    RiskPlots,
     // EventSummaries,
     ForestPlots,
     InfoHome

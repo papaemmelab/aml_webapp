@@ -3,6 +3,15 @@ import Vuex from 'vuex'
 
 Vue.use(Vuex)
 
+const subsetArray = (response) => {
+  return Object.fromEntries(
+    Object.entries(response).map(([key, data]) => [
+      key,
+      data.filter((_, i) => i % 10 == 0),
+    ])
+  )
+}
+
 export default new Vuex.Store({
   state: {
     patientData: {},
@@ -55,7 +64,7 @@ export default new Vuex.Store({
       state.elnClassification = response
     },
     updateAverageRisk(state, response) {
-      state.averageRisk = response
+      state.averageRisk = subsetArray(response)
     },
     setThisPatientLoading(state, value) {
       state.thisPatientLoading = value
