@@ -43,20 +43,6 @@ else:
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
-# APP.config['SECRET_KEY'] = 'the quick brown fox jumps over the lazy   dog'
-# APP.config['CORS_HEADERS'] = 'Content-Type'
-
-# cors = CORS(
-#     APP,
-#     resources={r"/api/v1/*": {"origins": "*"}},
-#         # "http://localhost/*",
-#         # "http://aml.ngrok.io/*",
-#         # "https://aml.ngrok.io/*",
-#         # "http://965630057a5b.ngrok.io/*"
-#     # ]}},
-#     headers="Content-Type"
-# )
-# logging.getLogger('flask_cors').level = logging.DEBUG
 
 APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
 s3 = FlaskS3(APP)
@@ -89,13 +75,6 @@ MOCK_DATA = {
 MOCK_RESPONSE = False
 
 
-def predict_outcome(data=None, full_model=True):
-    if full_model:
-        return run_full_model(data)
-    else:
-        return run_half_model(data)
-
-
 def run_half_model(data=None):
     """
     Run a quick model in lamdba.
@@ -123,22 +102,24 @@ def run_half_model(data=None):
         NEW_classification = response["NEW_classification"]
         principle_component = response["principle_component"]
 
+    p = 0.1
+    import random
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv"), skiprows=lambda i: i>0 and random.random() > p
     )
     average_NEW_ptA_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv"), skiprows=lambda i: i>0 and random.random() > p
     )
 
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
         join(
             COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
-        )
+        ), skiprows=lambda i: i>0 and random.random() > p
     )
     average_comp_ptA_CR = pd.read_csv(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv"), skiprows=lambda i: i>0 and random.random() > p
     )
 
     average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
@@ -258,7 +239,7 @@ def predict():
         input_data = MOCK_DATA
     else:
         input_data = json.loads(request.data)
-    return predict_outcome(data={"patient_input_data": input_data})
+    return run_full_model(data={"patient_input_data": input_data})
 
 
 @APP.route("/api/v1/new_classification", methods=["POST"])
@@ -269,7 +250,7 @@ def new_classification():
         input_data = MOCK_DATA
     else:
         input_data = json.loads(request.data)
-    return predict_outcome(data={"patient_input_data": input_data}, full_model=False)
+    return run_half_model(data={"patient_input_data": input_data})
 
 
 @APP.route("/api/v1/cohort", methods=["GET"])
@@ -319,42 +300,6 @@ def eln_classification():
         "eln_classification": ELN_classification,
         "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
         "average_ptA_CR": average_ELN_ptA_CR,
-    }
-
-
-@APP.route("/api/v1/average_ELN", methods=["GET"])
-@cross_origin()
-def average_ELN():
-    # 6 cached ELN dataframes
-    ELN_favorable_diagnosis = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_favorable_diagnosis.csv")
-    )
-    ELN_favorable_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_favorable_CR.csv"))
-    ELN_intermediate_diagnosis = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_intermediate_diagnosis.csv")
-    )
-    ELN_intermediate_CR = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_intermediate_CR.csv")
-    )
-    ELN_adverse_diagnosis = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_adverse_diagnosis.csv")
-    )
-    ELN_adverse_CR = pd.read_csv(join(ELN_CACHE_DIR, f"eln_2017_adverse_CR.csv"))
-
-    ELN_favorable_diagnosis = rename_states(ELN_favorable_diagnosis)
-    ELN_favorable_CR = rename_states(ELN_favorable_CR)
-    ELN_intermediate_diagnosis = rename_states(ELN_intermediate_diagnosis)
-    ELN_intermediate_CR = rename_states(ELN_intermediate_CR)
-    ELN_adverse_diagnosis = rename_states(ELN_adverse_diagnosis)
-    ELN_adverse_CR = rename_states(ELN_adverse_CR)
-
-    return {
-        "ELN_favorable_diagnosis": ELN_favorable_diagnosis,
-        # "ELN_favorable_CR": ELN_favorable_CR,
-        # "ELN_intermediate_diagnosis": ELN_intermediate_diagnosis,
-        # "ELN_intermediate_CR": ELN_intermediate_CR,
-        # "ELN_adverse_diagnosis": ELN_adverse_diagnosis,
-        # "ELN_adverse_CR": ELN_adverse_CR,
     }
 
 
