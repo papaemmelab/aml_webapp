@@ -187,7 +187,8 @@ export default {
         .attr('text-anchor', 'end')
         .attr('font-family', 'sans-serif')
         .attr('y', (d, i) => {
-          const lastStateTimePoint = stackedData[i][stackedData[i].length - 100]
+          const pN = Math.floor(0.98 * stackedData[i].length)
+          const lastStateTimePoint = stackedData[i][pN]
           return (
             curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
           )
@@ -319,8 +320,8 @@ export default {
           .transition()
           .duration(500)
           .attr('y', (d, i) => {
-            const lastStateTimePoint =
-              stackedData[i][stackedData[i].length - 100]
+            const pN = Math.floor(0.98 * stackedData[i].length)
+            const lastStateTimePoint = stackedData[i][pN]
             return (d == ' ') | (d == '  ')
               ? 0
               : curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2)

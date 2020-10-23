@@ -14,7 +14,7 @@ plugins:
 
 custom:
   client:
-    bucketName: test-serverless-finch
+    bucketName: aml-risk-app
     distributionFolder: templates
     indexDocument: index.html
   wsgi:
@@ -23,7 +23,7 @@ custom:
   safeguards:
     isDisabled: true
   pythonRequirements:
-    # zip: true
+    zip: true
     slim: true
     useDownloadCache: true
     useStaticCache: true
@@ -45,11 +45,11 @@ provider:
   runtime: python3.6
   stage: dev
   region: eu-west-2
+  # region: us-east-1
   timeout: 20
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}
     SECRET_ACCESS: ${env:AWS_SECRET_ACCESS_KEY}
-    NODE_ENV: production
 
 functions:
   app:

@@ -46,20 +46,22 @@ else:
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
 
-APP.config["FLASKS3_BUCKET_NAME"] = "aml-app"
+S3_BUCKET = "aml-app"
+AWS_REGION = "us-east-1"
+
+APP.config["FLASKS3_BUCKET_NAME"] = S3_BUCKET
 s3 = FlaskS3(APP)
 s3.init_app(APP)
 
-
 CLIENT = boto3.client(
     "lambda",
-    region_name="us-east-1",
+    region_name=AWS_REGION,
     aws_access_key_id=AWS_ACCESS_KEY_ID,
     aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
 )
 
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
-DATA_DIR = "https://aml-app.s3.amazonaws.com/static/data"
+DATA_DIR = f"https://{S3_BUCKET}.s3.{AWS_REGION}.amazonaws.com/static/data"
 MOCK_DIR = join(DATA_DIR, "mock_response")
 PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
@@ -309,11 +311,14 @@ def eln_classification():
         "average_ptA_CR": average_ELN_ptA_CR,
     }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> f880e2c0... 🔧 remove unused functions and fix graphs
 @APP.route("/", methods=["GET"])
 def index():
     """Serve the main html."""
     return render_template("index.html")
-
 
 if __name__ == "__main__":
     APP.run()
