@@ -5,7 +5,7 @@ import json
 import os
 import pickle
 from os.path import abspath, dirname, join
-from random import choice
+from random import choice, sample
 
 import boto3
 import flask
@@ -102,24 +102,28 @@ def run_half_model(data=None):
         NEW_classification = response["NEW_classification"]
         principle_component = response["principle_component"]
 
-    p = 0.1
-    import random
+    num_lines = 3472 - 1 # minus the header
+    sample_size = 1000
+    skip = sorted(sample(range(1, num_lines), num_lines - sample_size))
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv"), skiprows=lambda i: i>0 and random.random() > p
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv"),
+        skiprows=skip
     )
     average_NEW_ptA_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv"), skiprows=lambda i: i>0 and random.random() > p
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv"),
+        skiprows=skip
     )
 
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
         join(
             COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
-        ), skiprows=lambda i: i>0 and random.random() > p
+        ), skiprows=skip
     )
     average_comp_ptA_CR = pd.read_csv(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv"), skiprows=lambda i: i>0 and random.random() > p
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv"),
+        skiprows=skip
     )
 
     average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
@@ -220,10 +224,10 @@ def predict():
     return run_full_model(data={"patient_input_data": input_data})
 
 
-@APP.route("/api/v1/new_classification", methods=["POST"])
+@APP.route("/api/v1/quick_predict", methods=["POST"])
 @cross_origin()
-def new_classification():
-    """Run computation on patient data submission."""
+def quick_predict():
+    """Run quick computation on patient data submission."""
     if MOCK_RESPONSE:
         input_data = MOCK_DATA
     else:
@@ -278,42 +282,6 @@ def eln_classification():
         "eln_classification": ELN_classification,
         "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
         "average_ptA_CR": average_ELN_ptA_CR,
-    }
-
-
-@APP.route("/api/v1/average_PROPOSAL", methods=["GET"])
-@cross_origin()
-def average_PROPOSAL():
-    # 6 cached NEW dataframes
-    NEW_favorable_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_favorable_diagnosis.csv")
-    )
-    NEW_favorable_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_favorable_CR.csv"))
-    NEW_intermediate_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_diagnosis.csv")
-    )
-    NEW_intermediate_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_intermediate_CR.csv")
-    )
-    NEW_adverse_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_adverse_diagnosis.csv")
-    )
-    NEW_adverse_CR = pd.read_csv(join(PROPOSAL_CACHE_DIR, f"NEW_adverse_CR.csv"))
-
-    NEW_favorable_diagnosis = rename_states(NEW_favorable_diagnosis)
-    NEW_favorable_CR = rename_states(NEW_favorable_CR)
-    NEW_intermediate_diagnosis = rename_states(NEW_intermediate_diagnosis)
-    NEW_intermediate_CR = rename_states(NEW_intermediate_CR)
-    NEW_adverse_diagnosis = rename_states(NEW_adverse_diagnosis)
-    NEW_adverse_CR = rename_states(NEW_adverse_CR)
-
-    return {
-        "NEW_favorable_diagnosis": NEW_favorable_diagnosis,
-        "NEW_favorable_CR": NEW_favorable_CR,
-        "NEW_intermediate_diagnosis": NEW_intermediate_diagnosis,
-        "NEW_intermediate_CR": NEW_intermediate_CR,
-        "NEW_adverse_diagnosis": NEW_adverse_diagnosis,
-        "NEW_adverse_CR": NEW_adverse_CR,
     }
 
 

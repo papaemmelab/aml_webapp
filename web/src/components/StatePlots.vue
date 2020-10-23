@@ -181,7 +181,7 @@ export default {
       // Average plot
       if (averageData) {
         plots.push({
-          data: averageData.filter((_, index) => index % 3 == 0),
+          data: averageData,
           type: 'average',
           xlabel
         })
@@ -195,7 +195,7 @@ export default {
             : this.newClassification['average_comp_ptA_CR']
 
         plots.push({
-          data: componentData.filter((_, index) => index % 3 == 0),
+          data: componentData,
           type: 'component',
           xlabel
         })
@@ -214,7 +214,7 @@ export default {
             : this.thisPatient['ptA_CR']
 
         plots.push({
-          data: patientData.filter((_, index) => index % 3 == 0),
+          data: patientData,
           type: 'patient',
           xlabel
         })
