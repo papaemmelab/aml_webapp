@@ -17,6 +17,7 @@ custom:
     bucketName: aml-risk-app
     distributionFolder: templates
     indexDocument: index.html
+    errorDocument: index.html
   wsgi:
     app: api.APP
     packRequirements: false
