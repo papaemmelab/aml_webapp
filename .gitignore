@@ -145,6 +145,7 @@ node_modules
 
 # serverless cache
 api/.serverless
+api/.requirements
 api/.requirements.zip
 api/serverless_sdk
 
