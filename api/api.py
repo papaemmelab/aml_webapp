@@ -182,29 +182,9 @@ def run_full_model(data=None):
         betaZ = json.loads(response["coefficients_list_serialized"])
         components = json.loads(response["components"])
 
-    # Average patient
-    average_NEW_ptA_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
-    )
-    average_NEW_ptA_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
-    )
-
-    # Average patient by principle components
-    average_comp_ptA_diagnosis = pd.read_csv(
-        join(
-            COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
-        )
-    )
-    average_comp_ptA_CR = pd.read_csv(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
-    )
-
     ptA_diagnosis = rename_states(ptA_diagnosis)
     ptA_CR = rename_states(ptA_CR)
-    average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
-    average_NEW_ptA_CR = rename_states(average_NEW_ptA_CR)
-
+    
     # BetaZ plots
     for key, value in betaZ.items():
         df = pd.DataFrame(value)
@@ -220,8 +200,6 @@ def run_full_model(data=None):
 
     return {
         "NEW_classification": NEW_classification,
-        "average_ptA_diagnosis": average_NEW_ptA_diagnosis,
-        "average_ptA_CR": average_NEW_ptA_CR,
         "ptA_diagnosis": ptA_diagnosis,
         "ptA_CR": ptA_CR,
         "summary_title": summary_title,
