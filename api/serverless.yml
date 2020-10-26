@@ -1,4 +1,4 @@
-org: juanesarango
+org: zhouyangyu
 app: serverless-flask-app
 
 service: serverless-flask
@@ -14,17 +14,20 @@ plugins:
 
 custom:
   client:
-    bucketName: test-serverless-finch
+    bucketName: aml-risk-app
     distributionFolder: templates
     indexDocument: index.html
+    errorDocument: index.html
   wsgi:
     app: api.APP
     packRequirements: false
+  # safeguards:
+  #   isDisabled: true
   pythonRequirements:
-    # zip: true
+    zip: true
     slim: true
-    useDownloadCache: true
-    useStaticCache: true
+    # useDownloadCache: true
+    # useStaticCache: true
     dockerizePip: non-linux
     noDeploy:
       - boto3
@@ -41,19 +44,24 @@ custom:
 provider:
   name: aws
   runtime: python3.6
-  stage: dev
-  region: eu-west-2
+  stage: dev2
+  region: us-east-1
   timeout: 20
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}
     SECRET_ACCESS: ${env:AWS_SECRET_ACCESS_KEY}
-    NODE_ENV: production
 
 functions:
   app:
-    handler: wsgi.handler
+    handler: wsgi_handler.handler
     timeout: 20
     warmup: true
     events:
-      - http: ANY /
-      - http: 'ANY {proxy+}'
+      - http:
+          path: /
+          method: ANY
+          cors: true
+      - http:
+          path: '{proxy+}'
+          method: ANY
+          cors: true

@@ -34,7 +34,7 @@
             </router-link>
           </sui-grid-column>
           <sui-grid-column>
-            <router-link to="risk">
+            <router-link to="gene-panel">
               <div class="home-resources">
                 AML Gene Panel
               </div>

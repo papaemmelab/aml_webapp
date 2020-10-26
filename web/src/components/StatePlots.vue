@@ -135,11 +135,6 @@ export default {
   updated() {
     this.updatePlots()
   },
-  // watch: {
-  //   plots() {
-  //     this.updatePlots()
-  //   }
-  // },
   computed: {
     ...mapGetters([
       'thisPatient',
@@ -186,7 +181,7 @@ export default {
       // Average plot
       if (averageData) {
         plots.push({
-          data: averageData,
+          data: averageData.filter((_, index) => index % 3 == 0),
           type: 'average',
           xlabel
         })
@@ -200,7 +195,7 @@ export default {
             : this.newClassification['average_comp_ptA_CR']
 
         plots.push({
-          data: componentData,
+          data: componentData.filter((_, index) => index % 3 == 0),
           type: 'component',
           xlabel
         })
@@ -219,7 +214,7 @@ export default {
             : this.thisPatient['ptA_CR']
 
         plots.push({
-          data: patientData,
+          data: patientData.filter((_, index) => index % 3 == 0),
           type: 'patient',
           xlabel
         })

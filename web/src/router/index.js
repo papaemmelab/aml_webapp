@@ -12,7 +12,7 @@ export default new VueRouter({
   mode: 'history',
   routes: [
     {
-      path: '/home',
+      path: '/',
       name: 'home',
       component: Home,
     },

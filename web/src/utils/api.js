@@ -1,9 +1,7 @@
 import axios from 'axios'
+import config from '@/utils/config'
 
-const apiHost =
-  process.env.NODE_ENV === 'production'
-    ? 'https://6wf76n8qil.execute-api.us-east-1.amazonaws.com/dev'
-    : `http://localhost:${process.env.API_PORT || 5000}`
+const { apiHost, staticUrl } = config
 
 export async function callApi(endpoint, method, data, headers = {}) {
   const options = {
@@ -39,7 +37,7 @@ export const elnClassify = (data) => {
 }
 
 export const newClassify = (data) => {
-  return callApi(`/new_classification`, 'POST', data)
+  return callApi(`/quick_predict`, 'POST', data)
 }
 
 export const predict = (data) => {
@@ -47,8 +45,6 @@ export const predict = (data) => {
 }
 
 export const fetchAverages = () => {
-  var proxyUrl = 'https://cors-anywhere.herokuapp.com/'
-  var targetUrl = 'https://aml-app.s3.amazonaws.com/static/data/average.json'
-
-  return fetch(proxyUrl + targetUrl).then((response) => response.json())
+  const targetUrl = `${staticUrl}/data/average.json`
+  return fetch(targetUrl).then((response) => response.json())
 }

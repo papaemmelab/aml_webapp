@@ -11,7 +11,7 @@
       v-model="current"
     />
     <img
-      :src="`https://aml-app.s3.amazonaws.com/static/event_summary/${current}_overall_summary.png`"
+      :src="`${$config.staticUrl}/event_summary/${current}_overall_summary.png`"
       alt="event-summary"
       width="100%"
     />

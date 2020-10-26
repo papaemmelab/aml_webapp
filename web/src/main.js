@@ -9,6 +9,7 @@ import Driver from 'driver.js'
 import { round } from './utils/filters'
 import 'semantic-ui-css/semantic.min.css'
 import 'driver.js/dist/driver.min.css'
+import config from '@/utils/config'
 
 Vue.config.productionTip = false
 Vue.use(SuiVue)
@@ -20,6 +21,7 @@ const driver = new Driver({
   allowClose: false,
 })
 Vue.prototype.$driver = driver
+Vue.prototype.$config = config
 
 // Great Blue #05122D
 // MSK Blue #2e68bd

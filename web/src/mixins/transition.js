@@ -56,20 +56,24 @@ export default {
     updatePlots () {
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.avgPlots.forEach((plot) => this.createCurvePlot(plot))
-        this.updateCurvePlots(this.avgPlots)
+        // this.updateCurvePlots(this.avgPlots)
       }
       if (this.d3.selectAll('#patient-chart svg').empty()) {
         this.thisPatientPlots.forEach((plot) => this.createCurvePlot(plot))
-        this.updateCurvePlots(this.plots)
+        // this.updateCurvePlots(this.plots)
       }
+      this.updateCurvePlots(this.avgPlots)
+      this.updateCurvePlots(this.plots)
     },
 
     renderPlots() {
+      console.time('renderPlots')
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.plots.forEach((plot) => this.createCurvePlot(plot))
       } else {
         this.updateCurvePlots(this.plots)
       }
+      console.timeEnd('renderPlots')
     },
 
     createCurvePlot(plot) {
@@ -183,7 +187,8 @@ export default {
         .attr('text-anchor', 'end')
         .attr('font-family', 'sans-serif')
         .attr('y', (d, i) => {
-          const lastStateTimePoint = stackedData[i][stackedData[i].length - 100]
+          const pN = Math.floor(0.98 * stackedData[i].length)
+          const lastStateTimePoint = stackedData[i][pN]
           return (
             curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2) - 5
           )
@@ -288,7 +293,7 @@ export default {
           .selectAll(`${selector} .area`)
           .data(stackedData)
           .transition()
-          .duration(1000)
+          .duration(500)
           .style('fill', (d) => colorMap[d.key])
           .attr('d', area)
 
@@ -303,7 +308,7 @@ export default {
           .selectAll(`${selector} .line`)
           .data(() => [stackedData[3]])
           .transition()
-          .duration(1000)
+          .duration(500)
           .attr('fill', 'none')
           .attr('stroke', 'black')
           .attr('d', lifeCurve)
@@ -315,8 +320,8 @@ export default {
           .transition()
           .duration(500)
           .attr('y', (d, i) => {
-            const lastStateTimePoint =
-              stackedData[i][stackedData[i].length - 100]
+            const pN = Math.floor(0.98 * stackedData[i].length)
+            const lastStateTimePoint = stackedData[i][pN]
             return (d == ' ') | (d == '  ')
               ? 0
               : curvesY((lastStateTimePoint[0] + lastStateTimePoint[1]) / 2)
@@ -418,6 +423,7 @@ export default {
 
     updateBarPlots(d) {
       // bars scales
+      const plot = this.plots
       const barsX = this.d3.scaleLinear().range([0, barsWidth])
       const barsY = this.d3
         .scaleBand()

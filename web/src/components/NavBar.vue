@@ -1,7 +1,7 @@
 <template>
   <sui-menu class="navbar">
     <div>
-      <router-link to="home" class="home-link">
+      <router-link to="/" class="home-link">
         <h1>
           <!-- AML Risk Proposal -->
           AML Clinical Support
