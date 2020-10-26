@@ -1,13 +1,9 @@
 """Flask Api."""
 import codecs
-import io
 import json
 import os
-import pickle
 from os.path import abspath, dirname, join
-from random import choice
 
-import boto3
 import flask
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -17,55 +13,18 @@ from flask_s3 import FlaskS3
 from flask import Response, jsonify, render_template, request
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from .utils import open_s3_file
+if os.environ.get("AWS_REGION"): # if running on AWS Lambda
+    from utils import * # pylint: disable=no-name-in-module, import-error
+else: # if running locally
+    from .utils import * # pylint: disable=no-name-in-module, import-error
 
-# if running on AWS Lambda
-if os.environ.get("AWS_REGION"):
-    from utils import (  # pylint: disable=no-name-in-module, import-error
-        MUTATION_LIST,
-        PSTATE_MAP,
-        rename_states,
-        eln_2017_classification,
-    )
-
-    AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"]
-    AWS_SECRET_ACCESS_KEY = os.environ["SECRET_ACCESS"]
-
-# if running locally
-else:
-    from .utils import (  # pylint: disable=no-name-in-module, import-error
-        MUTATION_LIST,
-        PSTATE_MAP,
-        rename_states,
-        eln_2017_classification,
-    )
-
-    AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
-    AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
 
-S3_BUCKET = "aml-app"
-AWS_REGION = "us-east-1"
-
 APP.config["FLASKS3_BUCKET_NAME"] = S3_BUCKET
 s3 = FlaskS3(APP)
 s3.init_app(APP)
-
-CLIENT = boto3.client(
-    "lambda",
-    region_name=AWS_REGION,
-    aws_access_key_id=AWS_ACCESS_KEY_ID,
-    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
-)
-
-MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
-DATA_DIR = f"https://{S3_BUCKET}.s3.{AWS_REGION}.amazonaws.com/static/data"
-MOCK_DIR = join(DATA_DIR, "mock_response")
-PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
-ELN_CACHE_DIR = join(DATA_DIR, "eln")
-COMP_CACHE_DIR = join(DATA_DIR, "comp")
 
 MOCK_DATA = {
     "age": "80",
@@ -77,13 +36,6 @@ MOCK_DATA = {
 }
 
 MOCK_RESPONSE = False
-
-
-def predict_outcome(data=None, full_model=True):
-    if full_model:
-        return run_full_model(data)
-    else:
-        return run_half_model(data)
 
 
 def run_half_model(data=None):
@@ -114,21 +66,25 @@ def run_half_model(data=None):
         principle_component = response["principle_component"]
 
     # Average patient
-    average_NEW_ptA_diagnosis = open_s3_file(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
+    average_NEW_ptA_diagnosis = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv"),
+        skiprows=skip
     )
-    average_NEW_ptA_CR = open_s3_file(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
+    average_NEW_ptA_CR = pd.read_csv(
+        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv"),
+        skiprows=skip
     )
 
     # Average patient by principle components
-    average_comp_ptA_diagnosis = open_s3_file(
+    average_comp_ptA_diagnosis = pd.read_csv(
         join(
             COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
-        )
+        ),
+        skiprows=skip
     )
-    average_comp_ptA_CR = open_s3_file(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
+    average_comp_ptA_CR = pd.read_csv(
+        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv"),
+        skiprows=skip
     )
 
     average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
@@ -164,14 +120,14 @@ def run_full_model(data=None):
     if MOCK_RESPONSE:
         # Fake Computed Data
         NEW_classification = "intermediate"
-        ptA_diagnosis = open_s3_file(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
-        ptA_CR = open_s3_file(join(MOCK_DIR, "mock_ptA_CR.csv"))
+        ptA_diagnosis = pd.read_csv(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
+        ptA_CR = pd.read_csv(join(MOCK_DIR, "mock_ptA_CR.csv"))
         betaZ = {
-            ".1": open_s3_file(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
-            ".2": open_s3_file(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
-            ".3": open_s3_file(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
-            ".4": open_s3_file(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
-            ".5": open_s3_file(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
+            ".1": pd.read_csv(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
+            ".2": pd.read_csv(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
+            ".3": pd.read_csv(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
+            ".4": pd.read_csv(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
+            ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
         }
         components = ["NPM1", "ITD"]
         principle_component = "NPM1_ITD"
@@ -191,29 +147,9 @@ def run_full_model(data=None):
         betaZ = json.loads(response["coefficients_list_serialized"])
         components = json.loads(response["components"])
 
-    # Average patient
-    average_NEW_ptA_diagnosis = open_s3_file(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
-    )
-    average_NEW_ptA_CR = open_s3_file(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
-    )
-
-    # Average patient by principle components
-    average_comp_ptA_diagnosis = open_s3_file(
-        join(
-            COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
-        )
-    )
-    average_comp_ptA_CR = open_s3_file(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
-    )
-
     ptA_diagnosis = rename_states(ptA_diagnosis)
     ptA_CR = rename_states(ptA_CR)
-    average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
-    average_NEW_ptA_CR = rename_states(average_NEW_ptA_CR)
-
+    
     # BetaZ plots
     for key, value in betaZ.items():
         df = pd.DataFrame(value)
@@ -229,8 +165,6 @@ def run_full_model(data=None):
 
     return {
         "NEW_classification": NEW_classification,
-        "average_ptA_diagnosis": average_NEW_ptA_diagnosis,
-        "average_ptA_CR": average_NEW_ptA_CR,
         "ptA_diagnosis": ptA_diagnosis,
         "ptA_CR": ptA_CR,
         "summary_title": summary_title,
@@ -248,18 +182,18 @@ def predict():
         input_data = MOCK_DATA
     else:
         input_data = json.loads(request.data)
-    return predict_outcome(data={"patient_input_data": input_data})
+    return run_full_model(data={"patient_input_data": input_data})
 
 
-@APP.route("/api/v1/new_classification", methods=["POST"])
+@APP.route("/api/v1/quick_predict", methods=["POST"])
 @cross_origin()
-def new_classification():
-    """Run computation on patient data submission."""
+def quick_predict():
+    """Run quick computation on patient data submission."""
     if MOCK_RESPONSE:
         input_data = MOCK_DATA
     else:
         input_data = json.loads(request.data)
-    return predict_outcome(data={"patient_input_data": input_data}, full_model=False)
+    return run_half_model(data={"patient_input_data": input_data})
 
 
 @APP.route("/api/v1/cohort", methods=["GET"])
@@ -271,7 +205,7 @@ def cohort():
     ie: white cell count, platelet count, bone marrow blasts, hemoglobin, age.
     """
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
-    cohort_df = open_s3_file(cohort_tsv, sep="\t")
+    cohort_df = pd.read_csv(cohort_tsv, sep="\t")
     cohort = json.loads(cohort_df.to_json(orient="records"))
     return {"cohort": cohort}
 
@@ -294,11 +228,13 @@ def eln_classification():
     ELN_classification = eln_2017_classification(df)[0]
 
     # get cached df
-    average_ELN_ptA_diagnosis = open_s3_file(
-        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")
+    average_ELN_ptA_diagnosis = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv"),
+        skiprows=skip
     )
-    average_ELN_ptA_CR = open_s3_file(
-        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")
+    average_ELN_ptA_CR = pd.read_csv(
+        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv"),
+        skiprows=skip
     )
 
     # change column names
@@ -311,10 +247,6 @@ def eln_classification():
         "average_ptA_CR": average_ELN_ptA_CR,
     }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> f880e2c0... 🔧 remove unused functions and fix graphs
 @APP.route("/", methods=["GET"])
 def index():
     """Serve the main html."""

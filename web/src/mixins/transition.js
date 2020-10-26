@@ -293,7 +293,7 @@ export default {
           .selectAll(`${selector} .area`)
           .data(stackedData)
           .transition()
-          .duration(1000)
+          .duration(500)
           .style('fill', (d) => colorMap[d.key])
           .attr('d', area)
 
@@ -308,7 +308,7 @@ export default {
           .selectAll(`${selector} .line`)
           .data(() => [stackedData[3]])
           .transition()
-          .duration(1000)
+          .duration(500)
           .attr('fill', 'none')
           .attr('stroke', 'black')
           .attr('d', lifeCurve)

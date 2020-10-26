@@ -1,4 +1,4 @@
-org: juanesarango
+org: zhouyangyu
 app: serverless-flask-app
 
 service: serverless-flask
@@ -21,13 +21,13 @@ custom:
   wsgi:
     app: api.APP
     packRequirements: false
-  safeguards:
-    isDisabled: true
+  # safeguards:
+  #   isDisabled: true
   pythonRequirements:
     zip: true
     slim: true
-    useDownloadCache: true
-    useStaticCache: true
+    # useDownloadCache: true
+    # useStaticCache: true
     dockerizePip: non-linux
     noDeploy:
       - boto3
@@ -44,9 +44,8 @@ custom:
 provider:
   name: aws
   runtime: python3.6
-  stage: dev
-  region: eu-west-2
-  # region: us-east-1
+  stage: dev2
+  region: us-east-1
   timeout: 20
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}

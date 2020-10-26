@@ -1,9 +1,37 @@
 """API Utils."""
 import numpy as np
 import json
-from smart_open import open
 import pandas as pd
+import boto3
+from os.path import join
+import os
 
+
+if os.environ.get("AWS_REGION"): # if running on AWS Lambda
+    AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"]
+    AWS_SECRET_ACCESS_KEY = os.environ["SECRET_ACCESS"]
+else: # if running locally
+    AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
+    AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
+
+S3_BUCKET = "aml-app" # the s3 bucket where the cached dataframes are stored in
+AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
+
+CLIENT = boto3.client(
+    "lambda",
+    region_name=AWS_REGION,
+    aws_access_key_id=AWS_ACCESS_KEY_ID,
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+)
+
+MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
+DATA_DIR = f"https://{S3_BUCKET}.s3.{AWS_REGION}.amazonaws.com/static/data"
+MOCK_DIR = join(DATA_DIR, "mock_response")
+PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
+ELN_CACHE_DIR = join(DATA_DIR, "eln")
+COMP_CACHE_DIR = join(DATA_DIR, "comp")
+
+skip = pd.read_csv(join(DATA_DIR, "skiprows.csv"))['skip'].tolist()
 
 PSTATE_MAP = {
     "pstate1": "Alive",
@@ -170,11 +198,7 @@ MUTATION_LIST = [
     {"type": "Fusions", "name": "inv_3", "label": "inv(3)"},
     {"type": "Fusions", "name": "inv_16", "label": "inv(16)"},
 ]
-
-
-def open_s3_file(path, **kwargs):
-    return pd.read_csv(open(path), **kwargs)
-
+ 
  
 # Rename States for all dataframes
 def rename_states(df):
@@ -196,7 +220,6 @@ def eln_2017_classification(df_merge):
     It supposes that the following are columns of the input:
         - t_8_21, inv_16, t_16_16, CEBPA_bi, NPM1, FLT3_ITD t_9_11, TP53, t_6_9, MLL, t_9_22, inv_3, t_3_3,
         del_5, del_7, del_17, RUNX1 (or hotspots starting with RUNX1), ASXL1 (ibid), complex
-
 
     :param df_final:
     :return: pandas.DataFrame, copy of df_final with 'eln_2017' column
