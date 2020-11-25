@@ -30,17 +30,17 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
   # Destructure variables
   clin <- with(proposal_model, clin)
   demo <- with(proposal_model, demo)
+  comp <- with(proposal_model, comp)
   all_gen <- with(proposal_model, all_gen)
   all_cyto <- with(proposal_model, all_cyto)
   covariates_median <- with(proposal_model, covariates_median)
-  cfull_proposal <- with(proposal_model, cfull_proposal)
 
   start.time <- Sys.time()
   user_data <- compute_user_data(patient_input_data, clin, demo, all_gen, all_cyto, covariates_median)
   time_3 <- Sys.time() - start.time
 
   start.time <- Sys.time()
-  user_data_simplified <- classify_components(user_data, all_gen, all_cyto, proposal = T)
+  user_data_simplified <- classify_components(user_data, all_gen, all_cyto, demo, clin, comp, proposal = T)
   time_4 <- Sys.time() - start.time
 
   if (user_data_simplified["NEW_favorable", ] == 1) {
@@ -121,8 +121,18 @@ get_proposal_model <- function(tmat_data) {
   df_cardiff <- read.table("./data/df_cardiff_personnalization.tsv")
   df_cardiff$patient_id <- rownames(df_cardiff)
 
-  all_gen <- colnames(df_cardiff)[c(18:101)]
-  all_cyto <- colnames(df_cardiff)[c(102:171)]
+  all_gen <- colnames(df_cardiff)[c(34:117)]
+  all_cyto <- colnames(df_cardiff)[c(118:187)]
+
+  # add  other additions and deletions ( it will be useful for class Trisomies and TP53-complex differentiation )
+  for (i in 1:22) {
+      if(!paste("add_",i,sep="")  %in% all_cyto){
+          all_cyto <- c(all_cyto,paste("add_",i,sep=""))
+      }
+      if(!paste("del_",i,sep="")  %in% all_cyto){
+          all_cyto <- c(all_cyto,paste("del_",i,sep=""))
+      }
+  }
 
   cols <- c("CR", "Relapse", "Death_in_CR", "Death_in_Relapse", "Death_without")
   df_nejm[, cols] <- round(df_nejm[, cols], 5)
@@ -148,7 +158,6 @@ get_proposal_model <- function(tmat_data) {
   comp <- c(colnames(df_cardiff)[startsWith(colnames(df_cardiff), "full_component_")], "overlap")
   clin <- c("ahd", "perf_status", "bm_blasts", "secondary", "wbc", "hb", "plt")
   demo <- c("gender", "age")
-  covariates <<- c(demo, clin, comp, "ITD", "NEW_favorable", "NEW_intermediate", "NEW_adverse")
 
   cols_to_keep <- c(
     "patient_id",
@@ -162,55 +171,12 @@ get_proposal_model <- function(tmat_data) {
     "Death_in_CR_stat",
     "Death_in_Relapse_stat",
     "Death_without_stat",
-    covariates
+    c(demo, clin, comp, "ITD", "NEW_favorable", "NEW_intermediate", "NEW_adverse", "eln_2017_favorable","eln_2017_intermediate","eln_2017_adverse")
   )
 
   # Combine Dataframes
   data <- rbind(df_nejm[, cols_to_keep], df_cardiff[, cols_to_keep])
-
-  # msdata <- msprep(
-  #   data = data,
-  #   trans = tmat_data,
-  #   time = c(NA, "CR", "Relapse", "Death_in_CR", "Death_in_Relapse", "Death_without"),
-  #   status = c(NA, "CR_stat", "Relapse_stat", "Death_in_CR_stat", "Death_in_Relapse_stat", "Death_without_stat"),
-  #   keep = c("patient_id", covariates)
-  # )
-
-  # # Age as time dependent covariate
-  # msdata$age <- msdata$age + msdata$Tstart
-
-  # # Prepare the model for computation and patient-centric inference
-  # msdata <- expand.covs(
-  #   msdata,
-  #   covs = covariates,
-  #   longnames = FALSE
-  # )
-  expanded_itd <- colnames(msdata)[40:44]
-  expanded_component <- colnames(msdata)[45:129]
-  expanded_clin <- colnames(msdata)[130:164]
-  expanded_demo <- colnames(msdata)[165:174]
-  expanded_proposal <- colnames(msdata)[175:189]
-
-  # Prepare Full Model
-  covariates <- c(demo,clin,comp[comp!="overlap"], "ITD", "NEW_favorable", "NEW_adverse", "NEW_intermediate")
-  
-  # Cache cfull
-  # form <- "Surv(Tstart, Tstop, status) ~ "
-  # for (co in c(covariates)) {
-  # 	for (sub in c(".1",".2",".3",".4",".5")){
-  # 		form <- paste (form,paste(co,sub,sep=""),sep = " + ")
-  # 	}
-  # }
-  # form <- paste(form,"+ strata(trans)")
-  # cfull <- coxph(as.formula(form), data = msdata, method = "breslow")
-
-  # Prepare Proposal Model
-  form <- "Surv(Tstart, Tstop, status) ~ "
-  for (co in expanded_proposal) {
-    form <- paste(form, co, sep = " + ")
-  }
-  form <- paste(form, "+ strata(trans)")
-  cfull_proposal <- coxph(as.formula(form), data = msdata, method = "breslow")
+  data[data$bm_blasts<5,]$bm_blasts <- mean(data[data$bm_blasts>=5,]$bm_blasts)
 
   # Get Covariates median from msdata
   covariates_median <- sapply(msdata[, c(clin, demo)], FUN = median,)
@@ -219,10 +185,10 @@ get_proposal_model <- function(tmat_data) {
     list(
       demo = demo,
       clin = clin,
+      comp = comp,
       all_gen = all_gen,
       all_cyto = all_cyto,
-      covariates_median = covariates_median,
-      cfull_proposal = cfull_proposal
+      covariates_median = covariates_median
     )
   )
 }
@@ -249,6 +215,7 @@ compute_user_data <- function(patient_input_data, clin, demo, all_gen, all_cyto,
 calculate_1_A <- function(user_data_simplified, tmat_data, demo, clin, comp, cfull) {
   # user_data_simplified <- na.omit(user_data_simplified)
   start.time <- Sys.time()
+  covariates <- c(demo,clin,comp,"ITD","NEW_favorable","NEW_intermediate","NEW_adverse")
   characteristics <- rownames(user_data_simplified[c(comp, "ITD", "age"),, F][which(user_data_simplified[c(comp, "ITD", "age"), "value"] > 0),, F])
   components = str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_")
   print(paste(1, Sys.time() - start.time))
@@ -309,21 +276,22 @@ calculate_2 <- function(user_data_simplified, cfull) {
 }
 
 find_principal_component <- function(user_data_simplified){
-    comp_order <- c("full_component_NPM1",
+    comp_order <- c(
+        "full_component_NPM1",
         "full_component_inv_16",
         "full_component_t_8_21",
         "full_component_t_15_17",
-        "full_component_chr_splicing_1",
-        "full_component_t_6_9",
-        "full_component_DNMT3A_IDH1_2",
-        "full_component_chr_splicing_multiple",
         "full_component_TP53_complex",
         "full_component_inv_3",
-        "full_component_additions",
         "full_component_t_11",
-        "full_component_WT1",
-        "full_component_not_assigned",
+        "full_component_t_6_9",
+        "full_component_sAML1",
+        "full_component_sAML2",
         "full_component_CEBPA_bi",
+        "full_component_WT1",
+        "full_component_DNMT3A_IDH1_2",
+        "full_component_Trisomies",
+        "full_component_mNOS",
         "full_component_no_events"
     )
     

@@ -228,8 +228,17 @@ def eln_classification():
     df = pd.DataFrame(columns=column_names + ["eln_2017"])
     df = df.append(pd.Series(name="patient"))
 
+    ELN_RENAME_MAP = {
+        "del_5": ["minus5", "del_5q"],
+        "del_17": ["minus17"],
+        "del_7": ["minus7"]
+    }
     for mutation, value in input_data.items():
-        df.loc["patient", mutation] = value
+        if mutation in ELN_RENAME_MAP.keys():
+            for renamed_mutation in ELN_RENAME_MAP[mutation]:
+                df.loc["patient", renamed_mutation] = value
+        else:
+            df.loc["patient", mutation] = value
 
     ELN_classification = eln_2017_classification(df)[0]
 
