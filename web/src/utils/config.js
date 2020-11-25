@@ -1,5 +1,5 @@
-const testApi = 'https://6gxr7uk2g9.execute-api.us-east-1.amazonaws.com/dev2'
-// const productionApi = 
+const testApi = 'https://g4rfhs6puh.execute-api.us-east-1.amazonaws.com/test'
+
 // const apiHost =
 //   process.env.NODE_ENV === 'production'
 //     ? testApi

@@ -3,6 +3,7 @@ import numpy as np
 import json
 import pandas as pd
 import boto3
+from smart_open import smart_open # smart_open relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
 from os.path import join
 import os
 
@@ -14,8 +15,9 @@ else: # if running locally
     AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
     AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
 
-S3_BUCKET = "aml-app" # the s3 bucket where the cached dataframes are stored in
+S3_BUCKET = "aml-risk-data" # the s3 bucket where the cached dataframes are stored in
 AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
+MODEL_LAMBDA_FUNCTION_NAME = "aml-model-amlmodel-K5MC8O8A7HQH"
 
 CLIENT = boto3.client(
     "lambda",
@@ -25,13 +27,13 @@ CLIENT = boto3.client(
 )
 
 MOCK_RESPONSE = os.environ.get("MOCK_RESPONSE", True)
-DATA_DIR = f"https://{S3_BUCKET}.s3.{AWS_REGION}.amazonaws.com/static/data"
+DATA_DIR = f"s3://{S3_BUCKET}/static/data"
 MOCK_DIR = join(DATA_DIR, "mock_response")
 PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
 COMP_CACHE_DIR = join(DATA_DIR, "comp")
 
-skip = pd.read_csv(join(DATA_DIR, "skiprows.csv"))['skip'].tolist()
+skip = pd.read_csv(smart_open(join(DATA_DIR, "skiprows.csv")))['skip'].tolist()
 
 PSTATE_MAP = {
     "pstate1": "Alive",
@@ -199,7 +201,7 @@ MUTATION_LIST = [
     {"type": "Fusions", "name": "inv_16", "label": "inv(16)"},
 ]
  
- 
+
 # Rename States for all dataframes
 def rename_states(df):
     PSTATE_MAP = {

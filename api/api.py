@@ -56,7 +56,7 @@ def run_half_model(data=None):
         # Get Computed Data from lambda
         data["full_model"] = "FALSE"
         result = CLIENT.invoke(
-            FunctionName="aml_model",
+            FunctionName=MODEL_LAMBDA_FUNCTION_NAME,
             InvocationType="RequestResponse",
             Payload=json.dumps(data),
         )
@@ -67,23 +67,29 @@ def run_half_model(data=None):
 
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv"),
+        smart_open(
+            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv") 
+        ),
         skiprows=skip
     )
     average_NEW_ptA_CR = pd.read_csv(
-        join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv"),
+        smart_open(
+            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
+        ),
         skiprows=skip
     )
 
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
-        join(
-            COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv"
+        smart_open(
+            join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv")
         ),
         skiprows=skip
     )
     average_comp_ptA_CR = pd.read_csv(
-        join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv"),
+        smart_open(
+            join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
+        ),
         skiprows=skip
     )
 
@@ -120,21 +126,21 @@ def run_full_model(data=None):
     if MOCK_RESPONSE:
         # Fake Computed Data
         NEW_classification = "intermediate"
-        ptA_diagnosis = pd.read_csv(join(MOCK_DIR, "mock_ptA_diagnosis.csv"))
-        ptA_CR = pd.read_csv(join(MOCK_DIR, "mock_ptA_CR.csv"))
+        ptA_diagnosis = pd.read_csv(smart_open(join(MOCK_DIR, "mock_ptA_diagnosis.csv")))
+        ptA_CR = pd.read_csv(smart_open(join(MOCK_DIR, "mock_ptA_CR.csv")))
         betaZ = {
-            ".1": pd.read_csv(join(MOCK_DIR, "betaZ.1.tsv"), sep="\t").to_dict(),
-            ".2": pd.read_csv(join(MOCK_DIR, "betaZ.2.tsv"), sep="\t").to_dict(),
-            ".3": pd.read_csv(join(MOCK_DIR, "betaZ.3.tsv"), sep="\t").to_dict(),
-            ".4": pd.read_csv(join(MOCK_DIR, "betaZ.4.tsv"), sep="\t").to_dict(),
-            ".5": pd.read_csv(join(MOCK_DIR, "betaZ.5.tsv"), sep="\t").to_dict(),
+            ".1": pd.read_csv(smart_open(join(MOCK_DIR, "betaZ.1.tsv")), sep="\t").to_dict(),
+            ".2": pd.read_csv(smart_open(join(MOCK_DIR, "betaZ.2.tsv")), sep="\t").to_dict(),
+            ".3": pd.read_csv(smart_open(join(MOCK_DIR, "betaZ.3.tsv")), sep="\t").to_dict(),
+            ".4": pd.read_csv(smart_open(join(MOCK_DIR, "betaZ.4.tsv")), sep="\t").to_dict(),
+            ".5": pd.read_csv(smart_open(join(MOCK_DIR, "betaZ.5.tsv")), sep="\t").to_dict(),
         }
         components = ["NPM1", "ITD"]
         principle_component = "NPM1_ITD"
     else:
         # Get Computed Data from lambda
         result = CLIENT.invoke(
-            FunctionName="aml_model",
+            FunctionName=MODEL_LAMBDA_FUNCTION_NAME,
             InvocationType="RequestResponse",
             Payload=json.dumps(data),
         )
@@ -205,7 +211,7 @@ def cohort():
     ie: white cell count, platelet count, bone marrow blasts, hemoglobin, age.
     """
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
-    cohort_df = pd.read_csv(cohort_tsv, sep="\t")
+    cohort_df = pd.read_csv(smart_open(cohort_tsv), sep="\t")
     cohort = json.loads(cohort_df.to_json(orient="records"))
     return {"cohort": cohort}
 
@@ -229,11 +235,15 @@ def eln_classification():
 
     # get cached df
     average_ELN_ptA_diagnosis = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv"),
+        smart_open(
+            join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")
+        ),
         skiprows=skip
     )
     average_ELN_ptA_CR = pd.read_csv(
-        join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv"),
+        smart_open(
+            join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")
+        ),
         skiprows=skip
     )
 

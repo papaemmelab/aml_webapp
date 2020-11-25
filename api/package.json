@@ -2,16 +2,13 @@
   "name": "serverless-flask",
   "description": "",
   "version": "0.1.0",
-<<<<<<< HEAD
-  "dependencies": {},
-=======
   "dependencies": {
     "serverless": "^1.83.0",
     "serverless-finch": "^2.6.0"
   },
->>>>>>> 587a7c3e... 🔧 use the other  endpoint
   "devDependencies": {
     "serverless-finch": "^2.6.0",
+    "serverless-plugin-warmup": "^4.9.0",
     "serverless-python-requirements": "^5.1.0",
     "serverless-wsgi": "^1.7.5"
   }
