@@ -20,7 +20,7 @@
           <sui-grid-column>
             <a
               target="_blank"
-              href="https://cbioportal.mskcc.org/study/summary?id=laml_tcga_pub">
+              href="https://www.cbioportal.org/study/summary?id=laml_tcga_pub">
               <div class="home-resources">
                 cBioPortal
               </div>

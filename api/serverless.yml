@@ -1,7 +1,7 @@
-org: zhouyangyu
-app: serverless-flask-app
+org: papaemmelab1
+app: aml-app
 
-service: serverless-flask
+service: api
 
 package:
   exclude:
@@ -11,10 +11,11 @@ plugins:
   - serverless-python-requirements
   - serverless-wsgi
   - serverless-finch
+  - serverless-plugin-warmup
 
 custom:
   client:
-    bucketName: aml-risk-app
+    bucketName: aml-app-frontend
     distributionFolder: templates
     indexDocument: index.html
     errorDocument: index.html
@@ -44,7 +45,7 @@ custom:
 provider:
   name: aws
   runtime: python3.6
-  stage: dev2
+  stage: test
   region: us-east-1
   timeout: 20
   environment:

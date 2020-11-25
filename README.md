@@ -71,3 +71,6 @@ how to build a custom R layer and add packages:
 ```
 aws s3 sync s3/static s3://aml-app/static
 ```
+
+## Quicly create aml-model Lambda function
+You can use the aml-model.yaml file to quickly create the aml-model Lambda function using AWS CloudFormation
