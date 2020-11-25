@@ -221,7 +221,7 @@ def eln_2017_classification(df_merge):
 
     It supposes that the following are columns of the input:
         - t_8_21, inv_16, t_16_16, CEBPA_bi, NPM1, FLT3_ITD t_9_11, TP53, t_6_9, MLL, t_9_22, inv_3, t_3_3,
-        del_5, del_7, del_17, RUNX1 (or hotspots starting with RUNX1), ASXL1 (ibid), complex
+        minus5, del_5q, minus7, minus17, RUNX1 (or hotspots starting with RUNX1), ASXL1 (ibid), complex
 
     :param df_final:
     :return: pandas.DataFrame, copy of df_final with 'eln_2017' column
@@ -242,8 +242,7 @@ def eln_2017_classification(df_merge):
     df.loc[(df.eln_2017.isnull()) & (df.t_9_22 == 1), "eln_2017"] = "adverse"
     df.loc[(df.eln_2017.isnull()) & (df.inv_3 == 1), "eln_2017"] = "adverse"
     df.loc[
-        (df.eln_2017.isnull()) & ((df.del_5 == 1) | (df.del_7 == 1) | (df.del_17 == 1)),
-        "eln_2017",
+        (df.eln_2017.isnull()) & ((df.minus5 == 1) | (df.del_5q == 1) | (df.minus7 == 1) | (df.minus17 == 1)), "eln_2017"
     ] = "adverse"
     df.loc[
         (df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 1), "eln_2017"
