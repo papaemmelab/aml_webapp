@@ -1,9 +1,9 @@
 const stateTransitions = {
-  '.1': '1. Alive &#8594; Alive in CR, 76.6%', // (n=2733)
-  '.3': '2. Alive in CR &#8594; Alive with Relapse, 49.9%', // (n=1365)
-  '.2': '3. Alive &#8594; Death without CR, 22.8%', // (n=813)
-  '.4': '4. Alive in CR &#8594; Death in CR, 12.8%', // (n=350)
-  '.5': '5. Alive with Relapse &#8594; Death with Relapse, 77.2%', // (n=1054)
+  '.1': '1. Alive &#8594; Alive in CR, 76.7%', // (n=2733)
+  '.3': '2. Alive in CR &#8594; Alive with Relapse, 50.9%', // (n=1365)
+  '.2': '3. Alive &#8594; Death without CR, 22.7%', // (n=813)
+  '.4': '4. Alive in CR &#8594; Death in CR, 13.4%', // (n=350)
+  '.5': '5. Alive with Relapse &#8594; Death with Relapse, 77.7%', // (n=1054)
 }
 
 const forestData = {
