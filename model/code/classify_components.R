@@ -33,11 +33,10 @@ classify_components <- function(user_data, all_gen, all_cyto, demo, clin, comp, 
  # Remove from TP53-complex the ones that are complex, no TP53 and no deletions.
 # get names of TP53 complex without TP53 and no deletions so that we move them later to Trisomies
     
-    num_deletions_for_complex_no_TP53 <- sum(user_data[c(grep("minus",rownames(user_data)),grep("del_",rownames(user_data))),"value"])
+    num_deletions <- sum(user_data[c(grep("minus",rownames(user_data)),grep("del_",rownames(user_data))),"value"])
+    no_deletions_for_complex_no_TP53 <- ifelse((user_data["TP53","value"]==0 & user_data["complex","value"]==1 & num_deletions==0),T,F)
                          
-    
-                         
-    user_data["full_component_TP53_complex","value"] <- ifelse((user_data["TP53","value"]==0 & user_data["complex","value"]==1  &  num_deletions_for_complex_no_TP53==0) ,0,user_data["full_component_TP53_complex","value"]) 
+    user_data["full_component_TP53_complex","value"] <- ifelse((user_data["TP53","value"]==0 & user_data["complex","value"]==1  &  num_deletions==0) ,0,user_data["full_component_TP53_complex","value"]) 
                          
 # Layer 2
                          
@@ -63,7 +62,7 @@ classify_components <- function(user_data, all_gen, all_cyto, demo, clin, comp, 
 
     # 2) Add in Trisomies the ones that are complex, no TP53 and no deletions i.e 
     
-    user_data["full_component_Trisomies","value"] <- ifelse(num_deletions_for_complex_no_TP53==0,1,user_data["full_component_Trisomies","value"])
+    user_data["full_component_Trisomies","value"] <- ifelse(no_deletions_for_complex_no_TP53,1,user_data["full_component_Trisomies","value"])
 
 # 3) Finally, remove previous overlaps
                                              

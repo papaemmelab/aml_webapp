@@ -107,8 +107,6 @@ import_libraries <- function() {
   library(stringr)
   library(mstate)
   library(jsonlite)
-  source("./code/tools.R")
-  source("./code/tools_analysis.R")
   source("./code/classify_components.R")
 }
 
