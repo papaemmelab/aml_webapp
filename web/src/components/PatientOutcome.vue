@@ -22,6 +22,7 @@
     >
       <sui-tab-pane
         title="Patient Risk Assessment"
+        id="patient-risk-tab"
       >
         <state-plots v-if="hasResults" />
         <info-home v-else />

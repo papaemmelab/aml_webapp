@@ -24,7 +24,7 @@
         </div>
       </sui-grid-column>
 
-      <sui-grid-column>
+      <sui-grid-column id='classification-new'>
         <h4 class="summary-subheader">Tazi et al Proposed Risk Score</h4>
         <div class="summary-content">
           <div v-if="newLoading">
@@ -41,7 +41,7 @@
         </div>
       </sui-grid-column>
 
-      <sui-grid-column>
+      <sui-grid-column  id='classification-component'>
         <h4 class="summary-subheader">Molecular Classification</h4>
         <div class="summary-content">
           <div v-if="newLoading">

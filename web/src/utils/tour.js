@@ -65,8 +65,41 @@ const productTourSteps = [
     popover: {
       title: `Wait for Classification to be returned`,
       description: `
-            You will see both ELN and Yanis et al. Classification results,
+            Current Classification based on ELN 2017 model,
             according the patient's data.
+          `,
+      position: 'left',
+    },
+  },
+  {
+    element: '#classification-new',
+    popover: {
+      title: `New Proposal Classification`,
+      description: `
+            New classification proposal based on Tazi et al. model,
+            according the patient's data.
+          `,
+      position: 'left',
+    },
+  },
+  {
+    element: '#classification-component',
+    popover: {
+      title: `New Proposal Component`,
+      description: `
+            Molecular Profile that defines the Patient Clasification,
+            in this new proposal.
+          `,
+      position: 'left',
+    },
+  },
+  {
+    element: '#patient-risk-tab',
+    popover: {
+      title: `Patient Risk Models`,
+      description: `
+            Risk Propabilities of Patient, according it's component, category and
+            classification model.
           `,
       position: 'left',
     },

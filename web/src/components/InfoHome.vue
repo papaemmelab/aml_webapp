@@ -1,34 +1,5 @@
 <template>
   <div class="info-home">
-    <!-- <h2 class="ui header info-header">
-      <i class="info icon"></i>
-      <div class="content">Important Information</div>
-    </h2>
-    <div class="ui placeholder fluid">
-      <div class="paragraph">
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-      </div>
-
-      <div class="paragraph">
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-      </div>
-
-      <div class="paragraph">
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-        <div class="line"></div>
-      </div>
-    </div>-->
     <h6 class="ui header info-header">
       <i class="info icon"></i>
       <div class="content">

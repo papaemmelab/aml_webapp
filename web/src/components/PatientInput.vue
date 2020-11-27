@@ -2,9 +2,13 @@
   <div id="welcome-step" class="form-container">
     <sui-form >
 
-      <div is="sui-header" @click.stop="$driver.start()">
+      <div is="sui-header">
         Clinical Information
-        <!-- <sui-button basic primary circular icon="question" /> -->
+        <!-- <sui-button basic primary inverted circular size="small" icon="question" /> -->
+        <div class="how-to" @click.stop="$driver.start()">
+          how to use it <sui-icon size="small" name="help" fitted />
+        </div>
+
       </div>
 
       <div class="input-fields">
@@ -468,13 +472,19 @@ export default {
   border: 1px solid #edeffa;
   color: #5a6071;
   margin: 24px;
+  user-select: none;
 
   form {
     background: white;
   }
 
-  .input-fields {
-
+  .how-to  {
+    color: #00113d75;
+    cursor: pointer;
+    display: inline;
+    font-size: 13px;
+    font-weight: 500;
+    float: right;
   }
 
   .ui.header {
