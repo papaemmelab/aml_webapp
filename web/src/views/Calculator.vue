@@ -107,9 +107,8 @@ $navbarColor: #05122D;
     small {
       display: flex;
       position: absolute;
-      left: 215px;
       top: 47px;
-      left: 159px;
+      left: 70px;
     }
     .logo {
       position: absolute;
