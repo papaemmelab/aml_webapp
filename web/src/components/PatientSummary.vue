@@ -49,7 +49,7 @@
           </div>
           <div
             v-else-if="newPrincipleComponent"
-            :class="['ui label upper', newPrincipleComponent]"
+            :class="['ui label', newPrincipleComponent]"
           >{{ newPrincipleComponent.replace(/_/g, ' ') }}</div>
           <div
             v-else

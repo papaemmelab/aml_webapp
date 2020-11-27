@@ -225,7 +225,9 @@ def eln_classification():
         input_data = json.loads(request.data)
 
     column_names = [i["name"] for i in MUTATION_LIST]
-    df = pd.DataFrame(columns=column_names + ["eln_2017"])
+    df = pd.DataFrame(
+        columns=column_names + ["eln_2017"] + ["minus5", "del_5q", "minus17", "minus7"]
+    )
     df = df.append(pd.Series(name="patient"))
 
     ELN_RENAME_MAP = {
