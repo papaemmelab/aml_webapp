@@ -36,8 +36,12 @@ export default {
         // Remove previous plots if click calculate more than one times
         this.$d3.selectAll('#beta-z-plots svg').remove()
         // Plot Chart per Transition
-        Object.entries(stateTransitions).forEach(([key, title]) => {
-          this.renderBarPlot(data['betaZ'][key], title)
+        Object.entries(stateTransitions).forEach(([key, transition]) => {
+          const { title, percentage, total } = transition
+          this.renderBarPlot(
+            data['betaZ'][key],
+            `${title}&ensp;(n=${total})&nbsp;${percentage}`
+          )
         })
       }
     },
@@ -67,7 +71,7 @@ export default {
 
       // Set the dimensions and margins of the graph
       const margin = { top: 30, right: 30, bottom: 50, left: 100 }
-      const width = 460 - margin.left - margin.right
+      const width = 480 - margin.left - margin.right
       const height = 350 - margin.top - margin.bottom
 
       // Append to template
@@ -127,7 +131,6 @@ export default {
         .attr('y', -15)
         .attr('class', 'title')
         .attr('text-anchor', 'middle')
-        .attr('font-size', '20px')
         .html(transition)
 
       // Vertical line at 0
@@ -177,7 +180,7 @@ export default {
   .title {
     fill: #00113d;
     font-family: DM Sans;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
   }
   .x-axis-label {
