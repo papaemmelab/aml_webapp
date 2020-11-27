@@ -48,7 +48,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY}}
         run: |
         echo Deploying API...
-        sls depoy && echo API deployed
+        sls deploy && echo API deployed
       - name: Deploy frontend
         working-directory: ./web
         uses: serverless/github-action@master
