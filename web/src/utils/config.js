@@ -7,7 +7,7 @@ const testApi = 'https://g4rfhs6puh.execute-api.us-east-1.amazonaws.com/test'
 
 const apiHost = testApi
 // const apiHost = `http://localhost:${process.env.API_PORT || 5000}`
-const s3Bucket = 'aml-risk.s3.eu-west-2'
+const s3Bucket = 'aml-risk-data.s3'
 
 const config = {
   apiHost,

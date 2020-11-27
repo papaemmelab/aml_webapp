@@ -1,20 +1,68 @@
 <template>
   <div class="supplementary">
-    <h4 class="title">Genetic Lesions</h4>
-    <sui-dropdown
-      class="event-dropdown"
-      fluid
-      :options="options"
-      search
-      selection
-      text="Select Event"
-      v-model="current"
-    />
-    <img
-      :src="`${$config.staticUrl}/event_summary/${current}_overall_summary.png`"
-      alt="event-summary"
-      width="100%"
-    />
+    <h3 class="title">Summary Events</h3>
+
+    <sui-tab
+      :menu="{ tabular: false, attached: true }"
+      class="event-tabs"
+    >
+      <sui-tab-pane
+        title="Principal Components"
+      >
+        <sui-dropdown
+          class="event-dropdown"
+          fluid
+          :options="parseOptions(events.components)"
+          search
+          selection
+          text="Select Event"
+          v-model="currentComponent"
+        />
+        <img
+          :src="imgUrl(currentComponent)"
+          alt="event-summary"
+          width="100%"
+        />
+      </sui-tab-pane>
+
+      <sui-tab-pane
+        title="Genetic Lesions"
+      >
+        <sui-dropdown
+          class="event-dropdown"
+          fluid
+          :options="parseOptions(events.genes)"
+          search
+          selection
+          text="Select Event"
+          v-model="currentGene"
+        />
+        <img
+          :src="imgUrl(currentGene)"
+          alt="event-summary"
+          width="100%"
+        />
+      </sui-tab-pane>
+
+      <sui-tab-pane
+        title="Cytogenetic Events"
+      >
+        <sui-dropdown
+          class="event-dropdown"
+          fluid
+          :options="parseOptions(events.cytogenetics)"
+          search
+          selection
+          text="Select Event"
+          v-model="currentCytogenetic"
+        />
+        <img
+          :src="imgUrl(currentCytogenetic)"
+          alt="event-summary"
+          width="100%"
+        />
+      </sui-tab-pane>
+    </sui-tab>
   </div>
 </template>
 
@@ -24,25 +72,32 @@ import events from '@/utils/events'
 export default {
   name: 'EventSummaries',
   data() {
-    const options = events.map(i => {
-      return {
-        key: i,
-        value: i,
-        text: i
-      }
-    })
     return {
-      options,
-      current: options[0].value
+      events,
+      currentComponent: events.components[0],
+      currentGene: events.genes[0],
+      currentCytogenetic: events.cytogenetics[0],
     }
+  },
+  methods: {
+    imgUrl(eventName) {
+      return `${this.$config.staticUrl}/event_summary/${encodeURIComponent(eventName)}_overall_summary.png`
+    },
+    parseOptions(options) {
+      return options.map(i => {
+        const text = i.replace(/t\(.*_.*\)/g, x => x.replace('_', ';')).replace(/_/g, ' ')
+        return { key: i, value: i, text }
+      })
+    },
   }
 }
 </script>
 
 <style lang="scss">
   .supplementary {
-    h4.title {
+    h3.title {
       color: #00113d;
+      text-align: center;
     }
 
     .event-dropdown {
@@ -65,6 +120,26 @@ export default {
           border-color: #2e68bd;
           border-radius: 2px;
         }
+      }
+    }
+  }
+  .event-tabs {
+    .ui.menu.attached,
+    .ui.tab {
+      border: 1px solid #edeffa;
+    }
+    .ui.menu .item {
+      color: #7d859b;
+      background: #f6f9ff;
+      height: 50px;
+      &.active {
+        color: #1e4781;
+        background: white;
+        font-weight: bold;
+      }
+      span {
+        font-family: DM Sans;
+        font-size: 14px;
       }
     }
   }

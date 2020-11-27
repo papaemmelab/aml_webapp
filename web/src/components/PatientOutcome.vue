@@ -51,13 +51,6 @@
         <forest-plots />
       </sui-tab-pane>
 
-      <!-- <sui-tab-pane
-        title="Supplementary"
-        class="Suplementary"
-      >
-        <event-summaries />
-      </sui-tab-pane> -->
-
     </sui-tab>
   </div>
 </template>
@@ -69,7 +62,6 @@ import BetaZPlots from '@/components/BetaZPlots'
 import TransitionPlot from '@/components/TransitionPlot'
 import RiskPlots from '@/components/RiskStrata'
 import ForestPlots from '@/components/ForestPlots'
-// import EventSummaries from '@/components/EventSummaries'
 import InfoHome from '@/components/InfoHome'
 import { mapGetters } from 'vuex'
 
@@ -81,7 +73,6 @@ export default {
     PatientSummary,
     TransitionPlot,
     RiskPlots,
-    // EventSummaries,
     ForestPlots,
     InfoHome
   },
@@ -155,8 +146,7 @@ export default {
     margin-bottom: 24px;
   }
 
-  .outcome-tabs {
-    // zoom: 90%;
+  .outcome-tabs, .event-tabs {
     .ui.menu.attached,
     .ui.tab {
       border: 1px solid #edeffa;

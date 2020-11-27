@@ -120,7 +120,8 @@ export default {
       return Object.entries(this.forestData[this.transition])
     },
     tableTitle() {
-      return Object.values(this.stateTransitions)[this.transition - 1]
+      const { title, percentage, total } = Object.values(this.stateTransitions)[this.transition - 1]
+      return `${title}&emsp;(n=${total})&emsp;${percentage}`
     },
     min() {
       return Math.min(

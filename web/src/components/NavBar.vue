@@ -66,7 +66,7 @@
             </g>
           </svg>
         </h1>
-      <!-- <small>Yanis et al. Papaemmanuil Lab</small> -->
+      <small>Tazi et al. Papaemmanuil Lab</small>
       </router-link>
     </div>
     <!-- <router-link to="/supplementary"
@@ -88,16 +88,16 @@
       :active="selectedView === 'calculator'"
     /> -->
 
-    <!-- <msk-logo class="logo" /> -->
+    <msk-logo class="logo" />
   </sui-menu>
 </template>
 
 <script>
-// import MskLogo from '@/assets/MskLogo'
+import MskLogo from '@/assets/MskLogo'
 export default {
   name: 'NavBar',
   components : {
-    // MskLogo
+    MskLogo
   },
   computed: {
     selectedView() {
