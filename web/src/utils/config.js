@@ -1,4 +1,5 @@
-const testApi = 'https://g4rfhs6puh.execute-api.us-east-1.amazonaws.com/test'
+// const testApi = 'https://g4rfhs6puh.execute-api.us-east-1.amazonaws.com/test'
+const testApi = 'https://api.aml-risk-calculator.com'
 
 // const apiHost =
 //   process.env.NODE_ENV === 'production'

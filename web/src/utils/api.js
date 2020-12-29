@@ -44,6 +44,12 @@ export const predict = (data) => {
   return callApi(`/predict`, 'POST', data)
 }
 
+export const warmApi = () => {
+  const data = {gender: "male", plt: "10", add_5: 1}
+  console.log("Warm API")
+  return callApi(`/quick_predict`, 'POST', data)
+}
+
 export const fetchAverages = () => {
   const targetUrl = `${staticUrl}/data/average.json`
   return fetch(targetUrl).then((response) => response.json())

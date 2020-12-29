@@ -349,7 +349,7 @@ import Vue from 'vue'
 import _ from 'lodash'
 import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
-import { predict, newClassify, elnClassify } from '@/utils/api'
+import { predict, newClassify, elnClassify, warmApi } from '@/utils/api'
 import { mapGetters } from 'vuex'
 import productTourSteps from '@/utils/tour'
 
@@ -366,6 +366,7 @@ export default {
   },
   mounted() {
     this.$driver.defineSteps(productTourSteps)
+    warmApi()
   },
   computed: {
     ...mapGetters(['thisPatientLoading', 'elnLoading']),
