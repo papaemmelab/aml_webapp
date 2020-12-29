@@ -45,6 +45,12 @@ make sure the following is in serverless.yml
     make sure you have the correct credientials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY with `aws configure`. Contact an engineer to request a pair.
 
 
+## Deploy to Custom Domain
+
+Register a domain using AWS Route 53
+Create a frontend bucket with the same name as the custom domain, enable public access and static web hosting
+Add records in Route 53 to create alias to the S3 Bucket (Record type: A - Routes traffic to IPv4)
+
 ## Lambda Config
 
 Required ARN are in model/update-handler.sh

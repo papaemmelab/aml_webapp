@@ -15,7 +15,7 @@ plugins:
 
 custom:
   client:
-    bucketName: aml-risk-frontend
+    bucketName: aml-risk-calculator.com
     distributionFolder: templates
     indexDocument: index.html
     errorDocument: index.html
