@@ -47,7 +47,18 @@ export const predict = (data) => {
 export const warmApi = () => {
   const data = {gender: "male", plt: "10", add_5: 1}
   console.log("Warm API")
-  return callApi(`/quick_predict`, 'POST', data)
+  callApi(`/quick_predict`, 'POST', data).then(
+    response => {
+      console.log("quick_predict warming successful")
+  })
+  callApi(`/predict`, 'POST', data).then(
+    response => {
+      console.log("predict warming successful")
+  })
+  callApi(`/eln_classification`, 'POST', data).then(
+    response => {
+      console.log("eln_classification warming successful")
+  })
 }
 
 export const fetchAverages = () => {

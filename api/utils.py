@@ -3,7 +3,7 @@ import numpy as np
 import json
 import pandas as pd
 import boto3
-from smart_open import smart_open # smart_open relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
+from smart_open import open # open relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
 from os.path import join
 import os
 
@@ -33,7 +33,7 @@ PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
 COMP_CACHE_DIR = join(DATA_DIR, "comp")
 
-skip = pd.read_csv(smart_open(join(DATA_DIR, "skiprows.csv")))['skip'].tolist()
+skip = pd.read_csv(open(join(DATA_DIR, "skiprows.csv")))['skip'].tolist()
 
 PSTATE_MAP = {
     "pstate1": "Alive",

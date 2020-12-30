@@ -10,6 +10,8 @@ import { round } from './utils/filters'
 import 'semantic-ui-css/semantic.min.css'
 import 'driver.js/dist/driver.min.css'
 import config from '@/utils/config'
+import * as Sentry from "@sentry/browser";
+import { Integrations } from "@sentry/tracing";
 
 Vue.config.productionTip = false
 Vue.use(SuiVue)
@@ -30,3 +32,17 @@ new Vue({
   router,
   render: (h) => h(App),
 }).$mount('#app')
+
+
+Sentry.init({
+  Vue,
+  dsn: "https://411dae766ce54c7fadde6f61b989e9c3@o150360.ingest.sentry.io/5575315",
+  autoSessionTracking: true,
+  integrations: [
+    new Integrations.BrowserTracing(),
+  ],
+
+  // We recommend adjusting this value in production, or using tracesSampler
+  // for finer control
+  tracesSampleRate: 1.0,
+});
