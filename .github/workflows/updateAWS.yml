@@ -43,7 +43,6 @@ jobs:
       #     echo Syncing S3 bucket...
       #     bash sync-s3.sh && echo S3 synced
       
-
       - name : Deploy api
         uses: serverless/github-action@master
         with:
