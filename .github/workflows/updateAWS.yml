@@ -43,19 +43,12 @@ jobs:
       #     echo Syncing S3 bucket...
       #     bash sync-s3.sh && echo S3 synced
       
-      - name: Change to ./web
+      - run: npm install -g @vue/cli@latest
+      - name: Build App
         working-directory: ./web
-        run: ls
-
-      - name: yarn install
-        uses: borales/actions-yarn@v2.0.0
-        with:
-          cmd: install
-
-      - name: Build frontend
-        uses: borales/actions-yarn@v2.0.0
-        with:
-          cmd: build
+        run: |
+          npm install
+          npm run build
 
       - name: Change to ./api
         working-directory: ./api
