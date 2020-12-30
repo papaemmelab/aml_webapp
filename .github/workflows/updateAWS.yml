@@ -42,7 +42,6 @@ jobs:
           bash sync-s3.sh && echo S3 synced
       - name : Deploy api
         working-directory: ./api
-        uses: serverless/github-action@master
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID}}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY}}
