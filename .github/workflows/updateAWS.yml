@@ -37,20 +37,31 @@ jobs:
         run: |
           echo Updating Lambda aml_model handler...
           cd model; bash update-handler.sh && echo Lambda handler updated
+
       - name: Sync S3 bucket
         run: |
           echo Syncing S3 bucket...
           bash sync-s3.sh && echo S3 synced
+
       - name : Deploy api
+        uses: serverless/github-action@master
         working-directory: ./api
-        run: |
-          echo Deploying API...
-          sls deploy
-      - name: Deploy frontend
+        with:
+          args: deploy
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: Build frontend
         working-directory: ./web
+        run: |
+          yarn build
+
+      - name: Deploy frontend
+        uses: serverless/github-action@master
+        working-directory: ./api
+        with:
+          args: client deploy
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID}}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY}}
-        run: |
-          echo Deploying frontend...
-          yarn build && cd ../api && echo Y | sls client deploy && echo Frontend deployed
