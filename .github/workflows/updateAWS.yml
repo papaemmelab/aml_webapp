@@ -43,23 +43,23 @@ jobs:
           echo Syncing S3 bucket...
           bash sync-s3.sh && echo S3 synced
 
+      - name: Build frontend
+        working-directory: ./web
+        run: yarn build
+
+      - name: Change to ./api
+        working-directory: ./api
+
       - name : Deploy api
         uses: serverless/github-action@master
-        working-directory: ./api
         with:
           args: deploy
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
-      - name: Build frontend
-        working-directory: ./web
-        run: |
-          yarn build
-
       - name: Deploy frontend
         uses: serverless/github-action@master
-        working-directory: ./api
         with:
           args: client deploy
         env:
