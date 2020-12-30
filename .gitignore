@@ -141,7 +141,7 @@ api/templates
 api/static
 
 # dependencies
-node_modules
+# node_modules
 
 # serverless cache
 api/.serverless
