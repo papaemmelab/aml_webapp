@@ -49,6 +49,7 @@ jobs:
 
       - name: Change to ./api
         working-directory: ./api
+        run: ls
 
       - name : Deploy api
         uses: serverless/github-action@master
