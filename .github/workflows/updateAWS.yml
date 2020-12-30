@@ -44,6 +44,7 @@ jobs:
       #     bash sync-s3.sh && echo S3 synced
       
       - run: ls -lah .
+      - run: npm install -g serverless && cd ./api && sls deploy
 
       - name : Deploy api
         uses: serverless/github-action@master
