@@ -28,7 +28,7 @@ jobs:
           node-version: '10.x'
       
       - name: Build App
-        working-directory: ../web
+        working-directory: ./web
         run: |
           npm install -g @vue/cli@latest
           npm install
