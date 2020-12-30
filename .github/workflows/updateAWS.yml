@@ -43,9 +43,26 @@ jobs:
       #     echo Syncing S3 bucket...
       #     bash sync-s3.sh && echo S3 synced
       
-      - run: npm install -g @vue/cli@latest
+
+      - name : Deploy api
+        uses: serverless/github-action@master
+        with:
+          args: deploy --config ./api/serverless.yml
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      
       - name: Build App
         working-directory: ./web
         run: |
+          npm install -g @vue/cli@latest
           npm install
           npm run build
+
+      - name: Deploy frontend
+        uses: serverless/github-action@master
+        with:
+          args: client deploy --config ./api/serverless.yml
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID}}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY}}
