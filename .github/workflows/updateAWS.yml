@@ -33,19 +33,21 @@ jobs:
           aws-region: us-east-1
 
       # Runs a set of commands using the runners shell
-      - name: Update R model on Lambda
-        run: |
-          echo Updating Lambda aml_model handler...
-          cd model; bash update-handler.sh && echo Lambda handler updated
+      # - name: Update R model on Lambda
+      #   run: |
+      #     echo Updating Lambda aml_model handler...
+      #     cd model; bash update-handler.sh && echo Lambda handler updated
 
-      - name: Sync S3 bucket
-        run: |
-          echo Syncing S3 bucket...
-          bash sync-s3.sh && echo S3 synced
+      # - name: Sync S3 bucket
+      #   run: |
+      #     echo Syncing S3 bucket...
+      #     bash sync-s3.sh && echo S3 synced
 
       - name: Build frontend
+        uses: borales/actions-yarn@v2.0.0
         working-directory: ./web
-        run: yarn build
+        with:
+          cmd: build
 
       - name: Change to ./api
         working-directory: ./api
