@@ -55,7 +55,7 @@ jobs:
       - name: Install serverless-python-requirements
         uses: serverless/github-action@master
         with:
-          args: sls plugin install -n serverless-python-requirements
+          args: plugin install -n serverless-python-requirements
 
       - name: Deploy api
         uses: serverless/github-action@master
