@@ -5,6 +5,7 @@ backcall==0.1.0
 base58==0.2.4
 bcrypt==3.1.7
 bleach==3.1.4
+blinker==1.4
 certifi==2019.11.28
 cffi==1.14.0
 cfn-flip==1.2.2
