@@ -103,13 +103,14 @@ export default {
       const vx = {}
       const ys = dimensions.map(dimension => {
         const vals = data.map(d => d[dimension]).sort(this.$d3.ascending)
+        const maxValInCohort = Math.max.apply(Math, vals)
 
         const q1 = this.$d3.quantile(vals, 0.25)
         const median = this.$d3.quantile(vals, 0.5)
         const q3 = this.$d3.quantile(vals, 0.75)
         const iq = q3 - q1
         const min = q1 - 1.5 * iq > 0 ? q1 - 1.5 * iq : 0
-        const max = q3 + 1.5 * iq
+        const max = q3 + 1.5 * iq < maxValInCohort ? q3 + 1.5 * iq : maxValInCohort
 
         y[dimension] = this.$d3
           .scaleLinear()
