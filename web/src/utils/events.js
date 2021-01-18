@@ -1,5 +1,6 @@
 const events = {
   cytogenetics: [
+    'complex',
     '+8',
     '+11',
     '+13',
@@ -66,7 +67,6 @@ const events = {
     't(17_19)',
     't(17_21)',
     't(v_11)',
-    'complex',
     'inv(3)',
     'inv(16)',
     'others_transloc',
