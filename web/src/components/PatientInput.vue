@@ -428,6 +428,14 @@ export default {
           }
         )
 
+        // If >=3 CNA, it is a complex karyotype
+        if (
+          this.selectedMutations['CNA'] &&
+          this.selectedMutations['CNA'].length >= 3
+        ) {
+          formData['complex'] = 1
+        }
+
         // Update objects in store
         this.$store.commit('updatePatientData', formData)
         this.$store.commit('updatePatientMutations', this.selectedMutations)
