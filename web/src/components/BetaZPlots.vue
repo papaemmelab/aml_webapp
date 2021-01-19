@@ -67,7 +67,7 @@ export default {
             .split('_')
             .join(' ')
           return i
-        }).slice(0, 5)
+        })
 
       // Set the dimensions and margins of the graph
       const margin = { top: 30, right: 30, bottom: 50, left: 100 }
