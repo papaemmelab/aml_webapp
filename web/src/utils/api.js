@@ -20,9 +20,9 @@ export async function callApi(endpoint, method, data, headers = {}) {
         resolve(response.data)
       })
       .catch((err) => {
-        alert(
-          `Oops, there's an error with our API. Please reload the page and try again.`
-        )
+        // alert(
+        //   `Oops, there's an error with our API. Please reload the page and try again.`
+        // )
         reject(err)
       })
   })
@@ -45,19 +45,16 @@ export const predict = (data) => {
 }
 
 export const warmApi = () => {
-  const data = {gender: "male", plt: "10", add_5: 1}
-  console.log("Warm API")
-  callApi(`/quick_predict`, 'POST', data).then(
-    response => {
-      console.log("quick_predict warming successful")
+  const data = { gender: 'male', plt: '10', add_5: 1 }
+  console.log('Warm API')
+  callApi(`/quick_predict`, 'POST', data).then((response) => {
+    console.log('quick_predict warming successful')
   })
-  callApi(`/predict`, 'POST', data).then(
-    response => {
-      console.log("predict warming successful")
+  callApi(`/predict`, 'POST', data).then((response) => {
+    console.log('predict warming successful')
   })
-  callApi(`/eln_classification`, 'POST', data).then(
-    response => {
-      console.log("eln_classification warming successful")
+  callApi(`/eln_classification`, 'POST', data).then((response) => {
+    console.log('eln_classification warming successful')
   })
 }
 

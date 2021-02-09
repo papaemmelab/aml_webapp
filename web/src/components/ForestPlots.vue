@@ -9,7 +9,7 @@
             >Component</sui-table-header-cell
           >
           <!-- <sui-table-header-cell>Category</sui-table-header-cell> -->
-          <sui-table-header-cell>Median, [5% - 95%]</sui-table-header-cell>
+          <sui-table-header-cell>Hazard Ratio (95% CI)</sui-table-header-cell>
           <sui-table-header-cell>Hazard Ratio</sui-table-header-cell>
           <sui-table-header-cell>p-value</sui-table-header-cell>
         </sui-table-row>
