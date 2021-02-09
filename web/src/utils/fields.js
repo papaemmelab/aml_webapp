@@ -6,6 +6,12 @@ const fieldsDefinitions = {
   secondary: {
     label: 'AML Type',
     default: 'NA',
+    values: {
+      1: 'Primary',
+      2: 'Secondary',
+      3: 'Other',
+      NA: 'N/A',
+    },
   },
   ahd: {
     label: 'Has Antecedent',
