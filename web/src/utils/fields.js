@@ -1,7 +1,8 @@
 const fieldsDefinitions = {
   gender: {
     label: 'Gender',
-    default: 'NA',
+    // default: 'NA',
+    default: 'female',
   },
   secondary: {
     label: 'AML Type',
@@ -42,7 +43,8 @@ const fieldsDefinitions = {
     units: 'years',
     label: 'Age at Diagnosis',
     validation: true,
-    default: null,
+    // default: null,
+    default: 84,
   },
   wbc: {
     min: 0.2,
@@ -50,7 +52,8 @@ const fieldsDefinitions = {
     units: '10<sup>9</sup>/l',
     label: 'White Cell Count',
     validation: true,
-    default: null,
+    // default: null,
+    default: 25,
   },
   plt: {
     min: 2,
@@ -66,7 +69,8 @@ const fieldsDefinitions = {
     units: '%',
     label: 'Bone Marrow Blasts',
     validation: true,
-    default: null,
+    // default: null,
+    default: 70,
   },
   hb: {
     min: 2.5,

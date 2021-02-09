@@ -37,4 +37,21 @@ export default {
   margin-top: 80px;
   padding: 40px;
 }
+
+// Temporary for figures
+g.curves-axis text {
+  font-size: 14px;
+}
+.curves-plot text {
+  font-size: 20px;
+}
+.transition-plots .state-plot-label {
+  fill: #000;
+  display: none;
+}
+path.vertical-line {
+    /* display: none; */
+    stroke-dasharray: 10;
+    stroke-width: 2px !important;
+}
 </style>

@@ -722,7 +722,8 @@ export default {
           )
           .selectAll('text')
           .style('text-anchor', 'end')
-          .style('font-size', '14px')
+          .attr('class', 'barYlabel-text')
+          .style('font-size', '18px')
 
         // d is a time point; given the time point,
         d = d >= 0 ? d : 0
@@ -774,6 +775,7 @@ export default {
               return `${d.value}%`
             }
           })
+          .style('font-size', '18px')
 
         // Add Error Bars
         this.d3
