@@ -38,7 +38,8 @@ const fieldsDefinitions = {
   },
   wbc: {
     min: 0.2,
-    max: 532.7,
+    // max: 532.7,
+    max: 600,
     units: '1e9/l',
     label: 'White Cell Count',
     validation: true,
@@ -62,7 +63,8 @@ const fieldsDefinitions = {
   },
   hb: {
     min: 2.5,
-    max: 17.6,
+    // max: 17.6,
+    max: 18.0,
     units: 'g/dl',
     label: 'Hemoglobin',
     validation: true,

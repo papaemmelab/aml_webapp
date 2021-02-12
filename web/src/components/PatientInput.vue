@@ -160,7 +160,7 @@
             </div>
             <div class="eight wide field">
               <span class="field-units">
-                <i>1e9/l</i> [0.2-532.7]
+                <i>1e9/l</i> [0.2-600]
               </span>
             </div>
           </div>
@@ -223,7 +223,7 @@
             </div>
             <div class="eight wide field">
               <span class="field-units">
-                <i>g/dl</i> [2.5-17.6]
+                <i>g/dl</i> [2.5-18.0]
               </span>
             </div>
           </div>
