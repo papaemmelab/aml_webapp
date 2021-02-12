@@ -1,80 +1,80 @@
 {
-    "ResourceRecordSets": [
+  "ResourceRecordSets": [
+    {
+      "Name": "aml-risk-calculator.com.",
+      "Type": "A",
+      "AliasTarget": {
+        "HostedZoneId": "Z3AQBSTGFYJSTF",
+        "DNSName": "s3-website-us-east-1.amazonaws.com.",
+        "EvaluateTargetHealth": true
+      }
+    },
+    {
+      "Name": "aml-risk-calculator.com.",
+      "Type": "NS",
+      "TTL": 172800,
+      "ResourceRecords": [
         {
-            "Name": "aml-risk-calculator.com.",
-            "Type": "A",
-            "AliasTarget": {
-                "HostedZoneId": "Z3AQBSTGFYJSTF",
-                "DNSName": "s3-website-us-east-1.amazonaws.com.",
-                "EvaluateTargetHealth": true
-            }
+          "Value": "ns-1843.awsdns-38.co.uk"
         },
         {
-            "Name": "aml-risk-calculator.com.",
-            "Type": "NS",
-            "TTL": 172800,
-            "ResourceRecords": [
-                {
-                    "Value": "ns-1843.awsdns-38.co.uk"
-                },
-                {
-                    "Value": "ns-955.awsdns-55.net"
-                },
-                {
-                    "Value": "ns-1531.awsdns-63.org"
-                },
-                {
-                    "Value": "ns-418.awsdns-52.com"
-                }
-            ]
+          "Value": "ns-955.awsdns-55.net"
         },
         {
-            "Name": "aml-risk-calculator.com.",
-            "Type": "SOA",
-            "TTL": 900,
-            "ResourceRecords": [
-                {
-                    "Value": "ns-1843.awsdns-38.co.uk. awsdns-hostmaster.amazon.com. 1 7200 900 1209600 86400"
-                }
-            ]
+          "Value": "ns-1531.awsdns-63.org"
         },
         {
-            "Name": "_45844df62155e17c1329ee27bfd649b9.aml-risk-calculator.com.",
-            "Type": "CNAME",
-            "TTL": 300,
-            "ResourceRecords": [
-                {
-                    "Value": "_35a203a8c1d4a01d85180560a3fc2c8d.rlltrpyzyf.acm-validations.aws."
-                }
-            ]
-        },
-        {
-            "Name": "api.aml-risk-calculator.com.",
-            "Type": "A",
-            "AliasTarget": {
-                "HostedZoneId": "Z1UJRXOUMOOFQ8",
-                "DNSName": "d-21kvvbsw5f.execute-api.us-east-1.amazonaws.com.",
-                "EvaluateTargetHealth": true
-            }
-        },
-        {
-            "Name": "_7d456e7a6160e3021fedc734786962fc.api.aml-risk-calculator.com.",
-            "Type": "CNAME",
-            "TTL": 300,
-            "ResourceRecords": [
-                {
-                    "Value": "_82e1dd386c2729567da8ca213ea7a1d9.rlltrpyzyf.acm-validations.aws."
-                }
-            ]
-        },
-        {
-            "Name": "www.aml-risk-calculator.com.",
-            "Type": "A",
-            "AliasTarget": {
-                "HostedZoneId": "Z3AQBSTGFYJSTF",
-                "DNSName": "s3-website-us-east-1.amazonaws.com.",
-                "EvaluateTargetHealth": true
-            }
+          "Value": "ns-418.awsdns-52.com"
         }
-    ]
+      ]
+    },
+    {
+      "Name": "aml-risk-calculator.com.",
+      "Type": "SOA",
+      "TTL": 900,
+      "ResourceRecords": [
+        {
+          "Value": "ns-1843.awsdns-38.co.uk. awsdns-hostmaster.amazon.com. 1 7200 900 1209600 86400"
+        }
+      ]
+    },
+    {
+      "Name": "_45844df62155e17c1329ee27bfd649b9.aml-risk-calculator.com.",
+      "Type": "CNAME",
+      "TTL": 300,
+      "ResourceRecords": [
+        {
+          "Value": "_35a203a8c1d4a01d85180560a3fc2c8d.rlltrpyzyf.acm-validations.aws."
+        }
+      ]
+    },
+    {
+      "Name": "api.aml-risk-calculator.com.",
+      "Type": "A",
+      "AliasTarget": {
+        "HostedZoneId": "Z1UJRXOUMOOFQ8",
+        "DNSName": "d-21kvvbsw5f.execute-api.us-east-1.amazonaws.com.",
+        "EvaluateTargetHealth": true
+      }
+    },
+    {
+      "Name": "_7d456e7a6160e3021fedc734786962fc.api.aml-risk-calculator.com.",
+      "Type": "CNAME",
+      "TTL": 300,
+      "ResourceRecords": [
+        {
+          "Value": "_82e1dd386c2729567da8ca213ea7a1d9.rlltrpyzyf.acm-validations.aws."
+        }
+      ]
+    },
+    {
+      "Name": "www.aml-risk-calculator.com.",
+      "Type": "A",
+      "AliasTarget": {
+        "HostedZoneId": "Z3AQBSTGFYJSTF",
+        "DNSName": "s3-website-us-east-1.amazonaws.com.",
+        "EvaluateTargetHealth": true
+      }
+    }
+  ]
 }

@@ -1,5 +1,15 @@
 <template>
   <div class="forest-plots">
+    <sui-dropdown
+      class="event-dropdown"
+      fluid
+      :options="stateOptions"
+      search
+      selection
+      text="Select Transition"
+      v-model="transition"
+    />
+
     <h4 class="titles" v-html="tableTitle"></h4>
 
     <sui-table size="small" compact="very" celled padded>
@@ -85,15 +95,6 @@
 
       </sui-table-body>
     </sui-table>
-
-    <!-- <img
-      v-for="i in [1, 2, 3, 4, 5]"
-      :key="i"
-      :src="`${$config.staticUrl}/forest_plot_${i}.png`"
-      alt="forest_plots"
-      width="1200"
-      height="700"
-    /> -->
   </div>
 </template>
 
@@ -103,10 +104,19 @@ import { stateTransitions, forestData } from '@/utils/transitions'
 export default {
   name: 'ForestPlots',
   data() {
+    const stateOptions = Object.values(stateTransitions).map(({ title }, index) => {
+      const text = title.replace(" &#8594; ", " to ")
+      return {
+        text,
+        value: index + 1
+      }
+    })
+    console.log(stateOptions)
     return {
       transition: 1,
       forestData,
       stateTransitions,
+      stateOptions,
       width: 200
     }
   },
