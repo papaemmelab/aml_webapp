@@ -1,6 +1,6 @@
 lambda_handler <- function(patient_input_data, full_model=TRUE) {
   patient_input_data['gender'] = ifelse((patient_input_data['gender'] == "male"), 1, 0)
-  
+
   start.time <- Sys.time()
   import_libraries()
 
@@ -35,6 +35,7 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
   all_cyto <- with(proposal_model, all_cyto)
   covariates_median <- with(proposal_model, covariates_median)
 
+
   start.time <- Sys.time()
   user_data <- compute_user_data(patient_input_data, clin, demo, all_gen, all_cyto, covariates_median)
   time_3 <- Sys.time() - start.time
@@ -54,7 +55,7 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
   # find the principle component
   princ_comp_patient <- find_principal_component(user_data_simplified)
   princ_comp_patient <- str_remove(princ_comp_patient,"full_component_")
-    
+
   if(full_model) {
       start.time <- Sys.time()
       results_1_A <- calculate_1_A(
@@ -71,7 +72,7 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
       time_5 <- Sys.time() - start.time
 
       start.time <- Sys.time()
-      coefficients_list_serialized <- calculate_2(user_data_simplified, cfull)
+      coefficients_list_serialized <- calculate_2(user_data_simplified, cfull, covariates_median)
       time_6 <- Sys.time() - start.time
 
       response = list(
@@ -249,7 +250,7 @@ calculate_1_A <- function(user_data_simplified, tmat_data, demo, clin, comp, cfu
   )
 }
 
-calculate_2 <- function(user_data_simplified, cfull) {
+calculate_2 <- function(user_data_simplified, cfull, covariates_median) {
   # coef_data <- data.frame(summary(cfull)$coefficients) # cache coef_data
   coef_data <- read.csv("./data/coef_data.csv", row.names = 1)
 
@@ -259,8 +260,14 @@ calculate_2 <- function(user_data_simplified, cfull) {
     rownames(l) <- gsub('.{0,2}$', '', rownames(l))
 
     k <- merge(l, user_data_simplified, by = 0)
-    k["BetaZ"] <- k$coef * k$value
-    k["BetaZ"] <- k["BetaZ"] / abs(k[k$Row.names=="age","BetaZ"])
+
+    k$average_patient <- 0
+    k$average_patient <- ifelse(k$Row.names %in% names(covariates_median), covariates_median[k$Row.names], 0)
+    k["BetaZ"] <- k$coef * (k$value - k$average_patient)
+    k["BetaZ"] <- k["BetaZ"] / max(abs(k["BetaZ"]))
+
+    # k["BetaZ"] <- k$coef * k$value
+    # k["BetaZ"] <- k["BetaZ"] / abs(k[k$Row.names=="age","BetaZ"])
     # k <- k %>%slice(match(covariates, Row.names))
     k <- k[(k$BetaZ != 0 & !is.na(k$BetaZ)),]
     k$Row.names <- str_remove(k$Row.names, "full_component_")
@@ -292,16 +299,16 @@ find_principal_component <- function(user_data_simplified){
         "full_component_mNOS",
         "full_component_no_events"
     )
-    
+
     # Check if ITD:
     ITD_mut <- ifelse(
       user_data_simplified["ITD","value"]==1,
       "_ITD",
       ""
     )
-    
+
     tmp <- user_data_simplified
     princ_component <- paste(comp_order[which(tmp[comp_order,,drop=F]==1)][1],ITD_mut,sep="")
-    
+
     return (princ_component)
 }
