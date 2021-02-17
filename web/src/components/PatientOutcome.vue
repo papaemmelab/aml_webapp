@@ -48,7 +48,6 @@
         title="Hazard Ratios"
         class="forest-plots"
       >
-        <transition-plot />
         <forest-plots />
       </sui-tab-pane>
 

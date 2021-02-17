@@ -1,14 +1,21 @@
 <template>
   <div class="forest-plots">
-    <sui-dropdown
-      class="event-dropdown"
-      fluid
-      :options="stateOptions"
-      search
-      selection
-      text="Select Transition"
-      v-model="transition"
-    />
+    <div class="instruction">
+      Select Transition to plot Hazard Ratios (or click number in the graph):
+      <div class="ui inline dropdown">
+        <!-- <h4 class="titles">Plot Hazard Ratio Transition: </h4> -->
+        <sui-dropdown
+          class="event-dropdown"
+          fluid
+          :options="stateOptions"
+          search
+          selection
+          text="Select Transition"
+          v-model="transition"
+        />
+      </div>
+      <transition-plot />
+    </div>
 
     <h4 class="titles" v-html="tableTitle"></h4>
 
@@ -18,9 +25,20 @@
           <sui-table-header-cell single-line
             >Component</sui-table-header-cell
           >
-          <!-- <sui-table-header-cell>Category</sui-table-header-cell> -->
           <sui-table-header-cell>Hazard Ratio (95% CI)</sui-table-header-cell>
-          <sui-table-header-cell>Hazard Ratio</sui-table-header-cell>
+          <sui-table-header-cell>
+            <svg :width="width + 8" height="50" class="plot-cell">
+              <line :x1="getPosx(2)" y1="30" :x2="getPosx(2)" y2="50"></line>
+              <line :x1="getPosx(1)" y1="30" :x2="getPosx(1)" y2="50" class="bolder"></line>
+              <line :x1="getPosx(0.5)" y1="30" :x2="getPosx(0.5)" y2="50"></line>
+              <line :x1="getPosx(0.2)" y1="30" :x2="getPosx(0.2)" y2="50"></line>
+
+              <text :x="getPosx(0.2)" y="22">0.2</text>
+              <text :x="getPosx(0.5)" y="22">0.5</text>
+              <text :x="getPosx(1)" y="22">1</text>
+              <text :x="getPosx(2)" y="22">2</text>
+            </svg>
+          </sui-table-header-cell>
           <sui-table-header-cell>p-value</sui-table-header-cell>
         </sui-table-row>
       </sui-table-header>
@@ -31,13 +49,10 @@
           :key="field"
         >
           <sui-table-cell>
-            <h5 is="sui-header" text-align="left" style="padding-left: 12px; font-size: 10px">
-              {{ field | parseField }}
+            <h5 is="sui-header" text-align="left" class="hazard-components">
+              {{ componentLabels[field] }}
             </h5>
           </sui-table-cell>
-          <!-- <sui-table-cell>
-            <div>(n=1806)</div>
-          </sui-table-cell> -->
           <sui-table-cell text-align="center">
             <div v-if="fieldData.hr === 'ref'">
               reference
@@ -69,40 +84,20 @@
             <div>{{ fieldData.pval | parsePValue }}</div>
           </sui-table-cell>
         </sui-table-row>
-        <sui-table-row>
-          <sui-table-cell>
-          </sui-table-cell>
-          <!-- <sui-table-cell>
-          </sui-table-cell> -->
-          <sui-table-cell>
-          </sui-table-cell>
-          <sui-table-cell text-align="right">
-            <svg :width="width + 8" height="50" class="plot-cell">
-              <line :x1="getPosx(2)" y1="0" :x2="getPosx(2)" y2="30"></line>
-              <line :x1="getPosx(1)" y1="0" :x2="getPosx(1)" y2="30" class="bolder"></line>
-              <line :x1="getPosx(0.5)" y1="0" :x2="getPosx(0.5)" y2="30"></line>
-              <line :x1="getPosx(0.2)" y1="0" :x2="getPosx(0.2)" y2="30"></line>
-
-              <text :x="getPosx(0.2)" y="42">0.2</text>
-              <text :x="getPosx(0.5)" y="42">0.5</text>
-              <text :x="getPosx(1)" y="42">1</text>
-              <text :x="getPosx(2)" y="42">2</text>
-            </svg>
-          </sui-table-cell>
-          <sui-table-cell>
-          </sui-table-cell>
-        </sui-table-row>
-
       </sui-table-body>
     </sui-table>
   </div>
 </template>
 
 <script>
-import { stateTransitions, forestData } from '@/utils/transitions'
+import TransitionPlot from '@/components/TransitionPlot'
+import { stateTransitions, forestData, componentLabels } from '@/utils/transitions'
 
 export default {
   name: 'ForestPlots',
+  components: {
+    TransitionPlot,
+  },
   data() {
     const stateOptions = Object.values(stateTransitions).map(({ title }, index) => {
       const text = title.replace(" &#8594; ", " to ")
@@ -111,10 +106,10 @@ export default {
         value: index + 1
       }
     })
-    console.log(stateOptions)
     return {
       transition: 1,
       forestData,
+      componentLabels,
       stateTransitions,
       stateOptions,
       width: 200
@@ -152,7 +147,7 @@ export default {
   },
   filters: {
     parseField(value) {
-      return value.split("_").join(" ").toUpperCase()
+      return this.componentLabels.get(value)
     },
     parsePValue(pValue) {
       if (pValue === "ref"){
@@ -186,6 +181,20 @@ export default {
 
 <style lang="scss">
 .forest-plots {
+  .instruction {
+    color: #00113d;
+    text-align: center;
+    line-height: 3rem;
+    .ui.inline.dropdown {
+      margin-left: 10px;
+      .dropdown.icon {
+        margin: -0.8em;
+      }
+    }
+    .event-dropdown.ui.fluid.selection.search.dropdown {
+      min-width: 370px;
+    }
+  }
   h4.titles {
     color: #00113d;
     text-align: center;
@@ -193,6 +202,14 @@ export default {
   .ui.table.celled.padded td {
     padding: 0em;
     line-height: 1em;
+  }
+  .ui[class*="very compact"].table th {
+    padding-top: 0rem;
+    padding-bottom: 0rem;
+  }
+  h5.ui.header.hazard-components {
+    padding-left: 12px;
+    font-size: 11px
   }
   svg.plot-cell {
     overflow: auto;
@@ -213,7 +230,7 @@ export default {
       }
     }
     text {
-      stroke: #555;
+      fill: #555;
       font-size: 10px;
       text-anchor: middle;
     }
