@@ -6,7 +6,7 @@
   >
     <div class="state-plot-container">
       <h2 v-if="this.thisPatientLoading" class="title">
-        A. Input Patient Risk Assessment
+        A. Patient Model
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>

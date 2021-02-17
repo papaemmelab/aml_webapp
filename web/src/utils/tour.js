@@ -104,5 +104,16 @@ const productTourSteps = [
       position: 'left',
     },
   },
+  {
+    element: '#cohort-distribution',
+    popover: {
+      title: `Patient vs Cohort`,
+      description: `
+            Visualize how the demographic and clinical information of the patient, when
+            provided, is located relative to the AML group cohort used in the study.
+          `,
+      position: 'bottom',
+    },
+  },
 ]
 export default productTourSteps

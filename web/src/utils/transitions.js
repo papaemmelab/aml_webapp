@@ -977,7 +977,7 @@ const componentLabels = {
   full_component_NPM1: 'Full Component - NPM1',
   full_component_sAML1: 'Full Component - sAML1',
   full_component_sAML2: 'Full Component - sAML2',
-  full_component_t_11: 'Full Component - t(v;11)',
+  full_component_t_11: 'Full Component - t(11)',
   full_component_t_15_17: 'Full Component - t(15;17)',
   full_component_t_6_9: 'Full Component - t(6;9)',
   full_component_t_8_21: 'Full Component - t(8;21)',

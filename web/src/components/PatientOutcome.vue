@@ -1,57 +1,60 @@
 <template>
   <div id="outcome" class="outcome">
-    <!-- Patient Summary -->
-    <div
-      is="sui-header"
-      class="summary-header"
-    >
-      <i
-        class="angle double left icon"
-        @click="$store.commit('toggleSidebar')"
-      ></i>
-      Patient Summary:
+    <div v-if="hasResults">
+      <!-- Patient Summary -->
+      <div
+        is="sui-header"
+        class="summary-header"
+      >
+        <!-- <i
+          class="angle double left icon"
+          @click="$store.commit('toggleSidebar')"
+        ></i> -->
+        Patient Summary:
+      </div>
+      <div class="patient-summary">
+        <patient-summary />
+      </div>
+
+      <!-- Classification Info Tabs-->
+      <sui-tab
+        :menu="{ tabular: false, attached: true }"
+        class="outcome-tabs"
+      >
+        <sui-tab-pane
+          title="Patient Risk Assessment"
+          id="patient-risk-tab"
+        >
+          <state-plots v-if="hasResults" />
+          <info-home v-else />
+        </sui-tab-pane>
+
+        <sui-tab-pane
+          title="Contributing Factors"
+          :loading="thisPatientLoading"
+          :disabled="!hasResults"
+        >
+          <transition-plot />
+          <beta-z-plots />
+        </sui-tab-pane>
+
+        <sui-tab-pane
+          title="Risk Strata"
+          :loading="averageLoading"
+        >
+          <risk-plots />
+        </sui-tab-pane>
+
+        <sui-tab-pane
+          title="Hazard Ratios"
+          class="forest-plots"
+        >
+          <forest-plots />
+        </sui-tab-pane>
+
+      </sui-tab>
     </div>
-    <div class="patient-summary">
-      <patient-summary />
-    </div>
-
-    <!-- Classification Info Tabs-->
-    <sui-tab
-      :menu="{ tabular: false, attached: true }"
-      class="outcome-tabs"
-    >
-      <sui-tab-pane
-        title="Patient Risk Assessment"
-        id="patient-risk-tab"
-      >
-        <state-plots v-if="hasResults" />
-        <info-home v-else />
-      </sui-tab-pane>
-
-      <sui-tab-pane
-        title="Contributing Factors"
-        :loading="thisPatientLoading"
-        :disabled="!hasResults"
-      >
-        <transition-plot />
-        <beta-z-plots />
-      </sui-tab-pane>
-
-      <sui-tab-pane
-        title="Risk Strata"
-        :loading="averageLoading"
-      >
-        <risk-plots />
-      </sui-tab-pane>
-
-      <sui-tab-pane
-        title="Hazard Ratios"
-        class="forest-plots"
-      >
-        <forest-plots />
-      </sui-tab-pane>
-
-    </sui-tab>
+    <info-home v-else />
   </div>
 </template>
 
@@ -125,7 +128,7 @@ export default {
     color: #00113d;
     font-family: DM Sans;
     font-size: 22px;
-    padding: 16px;
+    padding: 12px;
     margin: 0px;
     i {
       cursor: pointer;

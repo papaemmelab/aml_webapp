@@ -3,9 +3,12 @@
     <h6 class="ui header info-header">
       <i class="info icon"></i>
       <div class="content">
-        Input Patient Clinical Information in the left sidebar and click
-        <i>Calculate</i>, to get patient outcome prediction and risk classification.
+        To use the calculator, use the left sidebar to add the patient's demographic, clinical and molecular Information.
+        <span class="how-to" @click.stop="$driver.start()">
+          Learn here how to use it
+        </span>
       </div>
+
     </h6>
   </div>
 </template>
@@ -21,8 +24,13 @@ export default {
   .ui.header.info-header {
     color: #00113d;
     font-family: DM Sans;
-    font-size: 22px;
+    font-size: 18px;
+    font-weight: 300;
     padding: 16px;
+    span {
+      cursor: pointer;
+      font-weight: 700;
+    }
   }
 }
 </style>

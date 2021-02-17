@@ -27,6 +27,14 @@ const fieldsDefinitions = {
     label: 'Performance',
     verboseLabel: 'Performance (ECOG)',
     default: 'NA',
+    values: {
+      0: '0 - Fully Active',
+      1: '&nbsp;1 - Restricted in physical activity', // Space to align fonts vertically
+      2: '2 - Capable of selfcare but no work activities',
+      3: '3 - Limited selfcare',
+      4: '4 - Completely disabled',
+      NA: 'N/A',
+    },
   },
   age: {
     min: 0,
@@ -38,7 +46,6 @@ const fieldsDefinitions = {
   },
   wbc: {
     min: 0.2,
-    // max: 532.7,
     max: 600,
     units: '1e9/l',
     label: 'White Cell Count',
@@ -63,7 +70,6 @@ const fieldsDefinitions = {
   },
   hb: {
     min: 2.5,
-    // max: 17.6,
     max: 18.0,
     units: 'g/dl',
     label: 'Hemoglobin',

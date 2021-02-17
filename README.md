@@ -82,3 +82,9 @@ aws s3 sync s3/static s3://aml-app/static
 
 ## Quicly create aml-model Lambda function
 You can use the aml-model.yaml file to quickly create the aml-model Lambda function using AWS CloudFormation
+
+
+## Cloudwatch
+
+Debug Queries:
+https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-groups/log-group/$252Faws$252Flambda$252Fapi-test-app

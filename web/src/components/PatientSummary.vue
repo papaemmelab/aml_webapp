@@ -89,7 +89,7 @@
     </sui-grid-row>
 
     <!-- Cohort Plots -->
-    <sui-grid-row class="cohort-row">
+    <sui-grid-row id="cohort-row" class="cohort-row">
       <span class="cohort-title">Cohort Distribution (n=3557)</span>
       <cohort-plots />
     </sui-grid-row>
@@ -163,6 +163,7 @@ export default {
       font-weight: bold;
       min-width: 120px;
       margin-right: 8px;
+      line-height: 22px;
     }
     &.summary-field {
       min-width: 190px;

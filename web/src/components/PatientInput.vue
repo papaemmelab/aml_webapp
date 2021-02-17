@@ -23,7 +23,7 @@
                   name="gender"
                   value="male"
                 />
-                <i class="mars icon"></i>Male
+                <i class="mars icon"></i><span>Male</span>
               </div>
               <div class="field">
                 <sui-checkbox
@@ -32,7 +32,7 @@
                   name="gender"
                   value="female"
                 />
-                <i class="venus icon"></i>Female
+                <i class="venus icon"></i><span>Female</span>
               </div>
               <div class="field">
                 <sui-checkbox
@@ -41,7 +41,7 @@
                   name="gender"
                   value="NA"
                 />
-                <i class="genderless icon"></i>Unknown
+                <i class="genderless icon"></i><span>Unknown</span>
               </div>
             </div>
           </div>
@@ -231,62 +231,22 @@
 
         <div class="field">
           <label>Performance (ECOG):</label>
-          <div class="inline fields">
-            <div class="field">
+          <div class="rowed fields">
+            <div
+              v-for="[value, label] in Object.entries(fieldDefinitions['perf_status']['values'])"
+              :key="value"
+              class="field"
+            >
               <sui-checkbox
                 radio
                 v-model="data.perf_status"
-                label="0"
                 name="perf_status"
-                value="0"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.perf_status"
-                label="1"
-                name="perf_status"
-                value="1"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.perf_status"
-                label="2"
-                name="perf_status"
-                value="2"
-              />
+                :value="value"
+              >
+                <span v-html="label"/>
+              </sui-checkbox>
             </div>
 
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.perf_status"
-                label="3"
-                name="perf_status"
-                value="3"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.perf_status"
-                label="4"
-                name="perf_status"
-                value="4"
-              />
-            </div>
-            <div class="field">
-              <sui-checkbox
-                radio
-                v-model="data.perf_status"
-                label="N/A"
-                name="perf_status"
-                value="NA"
-              />
-            </div>
           </div>
         </div>
 
@@ -358,6 +318,7 @@ export default {
   data() {
     return {
       mutations,
+      fieldDefinitions,
       data: this.getDefaults(),
       validationErrors: {},
       fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
@@ -534,18 +495,30 @@ export default {
       color: #00113d;
       font-family: DM Sans;
       font-size: 14px;
+      margin: 0px;
     }
-    .inline.fields .field {
+    label[for="perf_status"] {
+      padding-left: 31px;
+    }
+    .inline-fields {
+      margin: -0.5rem 0 0.5rem 0;
+    }
+    .inline.fields .field, .rowed .field {
       margin: 14px 0px;
       label {
         color: #5a6071;
         font-family: DM Sans;
-        font-size: 12px;
+        font-size: 13px;
         padding-left: 28px;
       }
       span {
         color: #5a6071;
+        font-size: 13px;
       }
+    }
+
+    .rowed.fields {
+      display: block;
     }
 
     &.mutation-fields {
@@ -637,6 +610,10 @@ export default {
       background-color: #ff252511;
       border-color: #ff2525;
     }
+  }
+  #molecular-step label {
+    padding-bottom: 8px;
+    padding-left: 4px;
   }
 }
 </style>
