@@ -1,6 +1,6 @@
 <template>
   <div id="outcome" class="outcome">
-    <div v-if="hasResults">
+    <!-- <div v-if="hasResults"> -->
       <!-- Patient Summary -->
       <div
         is="sui-header"
@@ -54,8 +54,8 @@
 
       </sui-tab>
     </div>
-    <info-home v-else />
-  </div>
+    <!-- <info-home v-else /> -->
+  <!-- </div> -->
 </template>
 
 <script>
