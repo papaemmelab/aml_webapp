@@ -2,6 +2,7 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Home from '@/views/Home.vue'
 import Calculator from '@/views/Calculator.vue'
+import GenePanel from '@/views/GenePanel.vue'
 import Supplementary from '@/views/Supplementary.vue'
 
 import RiskPlots from '@/components/RiskStrata'
@@ -20,6 +21,11 @@ export default new VueRouter({
       path: '/supplementary',
       name: 'supplementary',
       component: Supplementary,
+    },
+    {
+      path: '/gene-panel',
+      name: 'gene-panel',
+      component: GenePanel,
     },
     {
       path: '/stratification',

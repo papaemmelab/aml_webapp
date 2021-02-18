@@ -5,7 +5,6 @@
   >
     <sui-grid-row>
       <!-- Classifications -->
-
       <sui-grid-column id='classification-eln'>
 
         <h4 class="summary-subheader">ELN 2017 Risk Score</h4>
