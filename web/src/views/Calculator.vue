@@ -15,7 +15,6 @@
 <script>
 import PatientInput from '@/components/PatientInput'
 import PatientOutcome from '@/components/PatientOutcome'
-import { mapGetters } from 'vuex'
 
 export default {
   name: 'Calculator',

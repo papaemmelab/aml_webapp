@@ -268,6 +268,11 @@
               selection
               v-model="selectedMutations[mutationType]"
             />
+
+            <div v-if="mutationType == 'Genetic'" class="gene-panel-small-letter">
+              * Limited to a minimum set of 32 genes.
+              (See <router-link to="gene-panel">Gene Panel</router-link>)
+              </div>
           </div>
         </div>
 
@@ -614,6 +619,10 @@ export default {
   #molecular-step label {
     padding-bottom: 8px;
     padding-left: 4px;
+  }
+  .gene-panel-small-letter {
+    font-size: 12px;
+    margin-top: 5px;
   }
 }
 </style>

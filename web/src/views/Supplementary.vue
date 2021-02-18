@@ -1,6 +1,6 @@
 <template>
   <div>
-
+    <back-button />
     <div class="flex-item_right">
       <event-summaries />
     </div>
@@ -10,10 +10,12 @@
 
 <script>
 import EventSummaries from '@/components/EventSummaries'
+import BackButton from '@/components/BackButton'
 
 export default {
   name: 'Supplementary',
   components: {
+    BackButton,
     EventSummaries
   }
 }

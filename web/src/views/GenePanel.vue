@@ -1,6 +1,7 @@
 <template>
 
   <div class="gene-panel">
+    <back-button />
     <h3 class="title">Gene Panel</h3>
     <div class="flex-item_center">
       Panel of 32 genes sufficient to deliver complete classification and risk stratification.
@@ -28,6 +29,7 @@
 </template>
 
 <script>
+import BackButton from '@/components/BackButton'
 
 const classDefiningGenes = [
   "NPM1",
@@ -69,6 +71,9 @@ const independentGenes = [
 
 export default {
   name: 'GenePanel',
+  components: {
+    BackButton
+  },
   data() {
     return {
       classDefiningGenes,
@@ -101,6 +106,7 @@ export default {
       }
       tfoot th {
         color: #00113d;
+        font-weight: 600;
       }
     }
   }
