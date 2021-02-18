@@ -34,7 +34,8 @@ export default {
       const data = this.thisPatient
       if (Object.keys(data).length) {
         // Remove previous plots if click calculate more than one times
-        this.$d3.selectAll('#beta-z-plots svg').remove()
+        this.$d3.selectAll('#beta-z-plots .five.wide.column').remove()
+
         // Plot Chart per Transition
         Object.entries(stateTransitions).forEach(([key, transition]) => {
           const { title, percentage, total } = transition
@@ -71,7 +72,7 @@ export default {
 
       // Set the dimensions and margins of the graph
       const margin = { top: 30, right: 30, bottom: 50, left: 100 }
-      const width = 480 - margin.left - margin.right
+      const width = 400 - margin.left - margin.right
       const height = 350 - margin.top - margin.bottom
 
       // Append to template
@@ -83,7 +84,7 @@ export default {
         .attr('width', width + margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
         .append('g')
-        .attr('transform', 'translate(' + margin.left + ',' + margin.top + ')')
+        .attr('transform', `translate(${margin.left}, ${margin.top})`)
 
       // Add X axis
       const minX = Math.min(this.$d3.min(data, d => parseFloat(d.BetaZ)), -0.1)
@@ -173,14 +174,14 @@ export default {
   }
 
   .five.wide.column {
-    min-width: 460px;
+    min-width: 400px;
     margin: auto;
     margin-top: 50px;
   }
   .title {
     fill: #00113d;
     font-family: DM Sans;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
   }
   .x-axis-label {
