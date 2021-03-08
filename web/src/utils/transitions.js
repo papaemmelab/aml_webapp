@@ -3,28 +3,28 @@ const forestData = require('./forestData.json')
 const stateTransitions = {
   '.1': {
     title: '1. Alive &#8594; Alive in CR',
-    percentage: '76.7%',
-    total: 2729,
+    percentage: '82.9%',
+    total: 2653,
   },
   '.3': {
     title: '2. Alive in CR &#8594; Alive with Relapse',
-    percentage: '50.9%',
-    total: 1388,
+    percentage: '50.2%',
+    total: 1331,
   },
   '.2': {
     title: '3. Alive &#8594; Death without CR',
-    percentage: '22.7%',
-    total: 807,
+    percentage: '16.5%',
+    total: 529,
   },
   '.4': {
     title: '4. Alive in CR &#8594; Death in CR',
-    percentage: '13.4%',
-    total: 367,
+    percentage: '13.3%',
+    total: 352,
   },
   '.5': {
     title: '5. Alive with Relapse &#8594; Death with Relapse',
-    percentage: '77.7%',
-    total: 1079,
+    percentage: '77.0%',
+    total: 1025,
   },
 }
 
