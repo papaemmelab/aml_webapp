@@ -2,7 +2,7 @@
 
 To update the cohort the following files and components need to be updated:
 
-- [x] Forests Plots
+- [X] Forests Plots
 - [] Numbers in Plots
 - [] BetaZ component cache
 - [] ITD shift in Notebook. Only for NPM1 cases.
