@@ -5,9 +5,10 @@
         <h1>
           <!-- AML Risk Proposal -->
           AML Clinical Support
+
           <!-- Logo 1-->
           <svg
-            style="display: none"
+            style="display: block"
             width="43"
             height="44"
             viewBox="0 0 43 44"
@@ -34,6 +35,7 @@
 
           <!-- Logo 2-->
           <svg
+            style="display: none"
             class="app-logo"
             width="41"
             height="43"

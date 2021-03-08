@@ -94,6 +94,7 @@ export default {
     h3.title {
       color: #00113d;
       text-align: center;
+      margin-top: 0;
     }
     .ui.table.collapsing {
       margin-left: auto;

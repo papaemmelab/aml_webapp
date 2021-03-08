@@ -6,7 +6,7 @@
   >
     <div class="state-plot-container">
       <h2 v-if="this.thisPatientLoading" class="title">
-        A. Patient Model
+        A. Patient Model with Molecular Classification
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
