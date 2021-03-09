@@ -1,4 +1,4 @@
-lambda_handler <- function(patient_input_data, full_model=TRUE) {
+lambda_handler <- function(patient_input_data, full_model = TRUE) {
   patient_input_data['gender'] = ifelse((patient_input_data['gender'] == "male"), 1, 0)
 
   start.time <- Sys.time()
@@ -54,11 +54,11 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
 
   # find the principle component
   princ_comp_patient <- find_principal_component(user_data_simplified)
-  princ_comp_patient <- str_remove(princ_comp_patient,"full_component_")
+  princ_comp_patient <- str_remove(princ_comp_patient, "full_component_")
 
-  if(full_model) {
-      start.time <- Sys.time()
-      results_1_A <- calculate_1_A(
+  if (full_model) {
+    start.time <- Sys.time()
+    results_1_A <- calculate_1_A(
         user_data_simplified,
         tmat_data,
         demo,
@@ -66,16 +66,16 @@ lambda_handler <- function(patient_input_data, full_model=TRUE) {
         comp,
         cfull
       )
-      ptA_diagnosis_serialized <- with(results_1_A, ptA_diagnosis_serialized)
-      ptA_CR_serialized <- with(results_1_A, ptA_CR_serialized)
-      components <- with(results_1_A, components)
-      time_5 <- Sys.time() - start.time
+    ptA_diagnosis_serialized <- with(results_1_A, ptA_diagnosis_serialized)
+    ptA_CR_serialized <- with(results_1_A, ptA_CR_serialized)
+    components <- with(results_1_A, components)
+    time_5 <- Sys.time() - start.time
 
-      start.time <- Sys.time()
-      coefficients_list_serialized <- calculate_2(user_data_simplified, cfull, covariates_median)
-      time_6 <- Sys.time() - start.time
+    start.time <- Sys.time()
+    coefficients_list_serialized <- calculate_2(user_data_simplified, cfull, covariates_median)
+    time_6 <- Sys.time() - start.time
 
-      response = list(
+    response = list(
         statusCode = "200",
         ptA_diagnosis_serialized = ptA_diagnosis_serialized,
         ptA_CR_serialized = ptA_CR_serialized,
@@ -117,7 +117,9 @@ get_proposal_model <- function(tmat_data) {
   df_nejm <- read.table("./data/df_nejm_personnalization.tsv")
   df_nejm$patient_id <- rownames(df_nejm)
 
+  list_intensively_treated <- readRDS("./data/list_intensively_treated.rds")
   df_cardiff <- read.table("./data/df_cardiff_personnalization.tsv")
+  df_cardiff <- df_cardiff[rownames(df_cardiff) %in% list_intensively_treated,]
   df_cardiff$patient_id <- rownames(df_cardiff)
 
   all_gen <- colnames(df_cardiff)[c(34:117)]
@@ -125,12 +127,12 @@ get_proposal_model <- function(tmat_data) {
 
   # add  other additions and deletions ( it will be useful for class Trisomies and TP53-complex differentiation )
   for (i in 1:22) {
-      if(!paste("add_",i,sep="")  %in% all_cyto){
-          all_cyto <- c(all_cyto,paste("add_",i,sep=""))
-      }
-      if(!paste("del_",i,sep="")  %in% all_cyto){
-          all_cyto <- c(all_cyto,paste("del_",i,sep=""))
-      }
+    if (!paste("add_", i, sep = "") %in% all_cyto) {
+      all_cyto <- c(all_cyto, paste("add_", i, sep = ""))
+    }
+    if (!paste("del_", i, sep = "") %in% all_cyto) {
+      all_cyto <- c(all_cyto, paste("del_", i, sep = ""))
+    }
   }
 
   cols <- c("CR", "Relapse", "Death_in_CR", "Death_in_Relapse", "Death_without")
@@ -170,12 +172,12 @@ get_proposal_model <- function(tmat_data) {
     "Death_in_CR_stat",
     "Death_in_Relapse_stat",
     "Death_without_stat",
-    c(demo, clin, comp, "ITD", "NEW_favorable", "NEW_intermediate", "NEW_adverse", "eln_2017_favorable","eln_2017_intermediate","eln_2017_adverse")
+    c(demo, clin, comp, "ITD", "NEW_favorable", "NEW_intermediate", "NEW_adverse", "eln_2017_favorable", "eln_2017_intermediate", "eln_2017_adverse")
   )
 
   # Combine Dataframes
   data <- rbind(df_nejm[, cols_to_keep], df_cardiff[, cols_to_keep])
-  data[data$bm_blasts<5,]$bm_blasts <- mean(data[data$bm_blasts>=5,]$bm_blasts)
+  data[data$bm_blasts < 5,]$bm_blasts <- mean(data[data$bm_blasts >= 5,]$bm_blasts)
 
   # Get Covariates median from msdata
   covariates_median <- sapply(msdata[, c(clin, demo)], FUN = median,)
@@ -214,9 +216,9 @@ compute_user_data <- function(patient_input_data, clin, demo, all_gen, all_cyto,
 calculate_1_A <- function(user_data_simplified, tmat_data, demo, clin, comp, cfull) {
   # user_data_simplified <- na.omit(user_data_simplified)
   start.time <- Sys.time()
-  covariates <- c(demo,clin,comp,"ITD","NEW_favorable","NEW_intermediate","NEW_adverse")
+  covariates <- c(demo, clin, comp, "ITD", "NEW_favorable", "NEW_intermediate", "NEW_adverse")
   characteristics <- rownames(user_data_simplified[c(comp, "ITD", "age"),, F][which(user_data_simplified[c(comp, "ITD", "age"), "value"] > 0),, F])
-  components = str_remove(characteristics[characteristics %in% c(comp,"ITD")],"full_component_")
+  components = str_remove(characteristics[characteristics %in% c(comp, "ITD")], "full_component_")
   print(paste(1, Sys.time() - start.time))
 
   start.time <- Sys.time()
@@ -234,7 +236,7 @@ calculate_1_A <- function(user_data_simplified, tmat_data, demo, clin, comp, cfu
   print(paste(3, Sys.time() - start.time))
 
   start.time <- Sys.time()
-  ptA <- probtrans(msfA, predt = 0, variance=FALSE)
+  ptA <- probtrans(msfA, predt = 0, variance = FALSE)
   print(paste(4, Sys.time() - start.time))
 
   start.time <- Sys.time()
@@ -271,7 +273,7 @@ calculate_2 <- function(user_data_simplified, cfull, covariates_median) {
     # k <- k %>%slice(match(covariates, Row.names))
     k <- k[(k$BetaZ != 0 & !is.na(k$BetaZ)),]
     k$Row.names <- str_remove(k$Row.names, "full_component_")
-#     k <- k[order(k["BetaZ"], decreasing = T),]
+    #     k <- k[order(k["BetaZ"], decreasing = T),]
 
     coefficients_list[[trans]] <- k
   }
@@ -280,8 +282,8 @@ calculate_2 <- function(user_data_simplified, cfull, covariates_median) {
   return(coefficients_list_serialized)
 }
 
-find_principal_component <- function(user_data_simplified){
-    comp_order <- c(
+find_principal_component <- function(user_data_simplified) {
+  comp_order <- c(
         "full_component_NPM1",
         "full_component_inv_16",
         "full_component_t_8_21",
@@ -300,15 +302,15 @@ find_principal_component <- function(user_data_simplified){
         "full_component_no_events"
     )
 
-    # Check if ITD:
-    ITD_mut <- ifelse(
-      user_data_simplified["ITD","value"]==1,
+  # Check if ITD:
+  ITD_mut <- ifelse(
+      user_data_simplified["ITD", "value"] == 1,
       "_ITD",
       ""
     )
 
-    tmp <- user_data_simplified
-    princ_component <- paste(comp_order[which(tmp[comp_order,,drop=F]==1)][1],ITD_mut,sep="")
+  tmp <- user_data_simplified
+  princ_component <- paste(comp_order[which(tmp[comp_order,, drop = F] == 1)][1], ITD_mut, sep = "")
 
-    return (princ_component)
+  return(princ_component)
 }
