@@ -76,7 +76,7 @@ def run_half_model(data=None):
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
         open(
-            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv") 
+            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
         ),
         skiprows=skip
     )
@@ -90,13 +90,13 @@ def run_half_model(data=None):
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
         open(
-            join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv")
+            join(COMP_CACHE_DIR, f"{principle_component}_diagnosis.csv")
         ),
         skiprows=skip
     )
     average_comp_ptA_CR = pd.read_csv(
         open(
-            join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
+            join(COMP_CACHE_DIR, f"{principle_component}_CR.csv")
         ),
         skiprows=skip
     )
@@ -163,7 +163,7 @@ def run_full_model(data=None):
 
     ptA_diagnosis = rename_states(ptA_diagnosis)
     ptA_CR = rename_states(ptA_CR)
-    
+
     # BetaZ plots
     for key, value in betaZ.items():
         df = pd.DataFrame(value)

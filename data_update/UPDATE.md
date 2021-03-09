@@ -6,9 +6,11 @@ To Update use the python notebook `data_update/UpdateData.ipyb`.
 The following lines need to be added to the R notebook to export main caches:
 
 ```R
+# For handler.R
 saveRDS(cfull, file = "cfull.rds")
 saveRDS(msdata, file = "msdata.rds")
 
+# S3 cache and average.json
 write.csv(ptA_eln_favorable[[1]], 'data/ptA_eln_favorable.csv')
 write.csv(ptA_eln_intermediate[[1]], 'data/ptA_eln_intermediate.csv')
 write.csv(ptA_eln_adverse[[1]], 'data/ptA_eln_adverse.csv')
@@ -16,6 +18,41 @@ write.csv(ptA_proposal_favorable[[1]], 'data/ptA_new_favorable.csv')
 write.csv(ptA_proposal_intermediate[[1]], 'data/ptA_new_intermediate.csv')
 write.csv(ptA_proposal_adverse[[1]], 'data/ptA_new_adverse.csv')
 
+# S3 cache components
+write.csv(ptA_full_component_t_15_17[[1]], "components/t_15_17.csv")
+write.csv(ptA_full_component_t_15_17_ITD[[1]], "components/t_15_17_ITD.csv")
+write.csv(ptA_full_component_inv_16[[1]], "components/inv_16.csv")
+write.csv(ptA_full_component_inv_16_ITD[[1]], "components/inv_16_ITD.csv")
+write.csv(ptA_full_component_t_8_21[[1]], "components/t_8_21.csv")
+write.csv(ptA_full_component_t_8_21_ITD[[1]], "components/t_8_21_ITD.csv")
+write.csv(ptA_full_component_t_11[[1]], "components/t_11.csv")
+write.csv(ptA_full_component_t_11_ITD[[1]], "components/t_11_ITD.csv")
+write.csv(ptA_full_component_t_6_9[[1]], "components/t_6_9.csv")
+write.csv(ptA_full_component_t_6_9_ITD[[1]], "components/t_6_9_ITD.csv")
+write.csv(ptA_full_component_inv_3[[1]], "components/inv_3.csv")
+write.csv(ptA_full_component_inv_3_ITD[[1]], "components/inv_3_ITD.csv")
+write.csv(ptA_full_component_Trisomies[[1]], "components/Trisomies.csv")
+write.csv(ptA_full_component_Trisomies_ITD[[1]], "components/Trisomies_ITD.csv")
+write.csv(ptA_full_component_TP53_complex[[1]], "components/TP53_complex.csv")
+write.csv(ptA_full_component_TP53_complex_ITD[[1]], "components/TP53_complex_ITD.csv")
+write.csv(ptA_full_component_NPM1[[1]], "components/NPM1.csv")
+write.csv(ptA_full_component_NPM1_ITD[[1]], "components/NPM1_ITD.csv")
+write.csv(ptA_full_component_CEBPA_bi[[1]], "components/CEBPA_bi.csv")
+write.csv(ptA_full_component_CEBPA_bi_ITD[[1]], "components/CEBPA_bi_ITD.csv")
+write.csv(ptA_full_component_DNMT3A_IDH1_2[[1]], "components/DNMT3A_IDH1_2.csv")
+write.csv(ptA_full_component_DNMT3A_IDH1_2_ITD[[1]], "components/DNMT3A_IDH1_2_ITD.csv")
+write.csv(ptA_full_component_WT1[[1]], "components/WT1.csv")
+write.csv(ptA_full_component_WT1_ITD[[1]], "components/WT1_ITD.csv")
+write.csv(ptA_full_component_sAML2[[1]], "components/sAML2.csv")
+write.csv(ptA_full_component_sAML2_ITD[[1]], "components/sAML2_ITD.csv")
+write.csv(ptA_full_component_sAML1[[1]], "components/sAML1.csv")
+write.csv(ptA_full_component_sAML1_ITD[[1]], "components/sAML1_ITD.csv")
+write.csv(ptA_full_component_mNOS[[1]], "components/mNOS.csv")
+write.csv(ptA_full_component_mNOS_ITD[[1]], "components/mNOS_ITD.csv")
+write.csv(ptA_full_component_no_events[[1]], "components/no_events.csv")
+write.csv(ptA_full_component_no_events_ITD[[1]], "components/no_events_ITD.csv")
+
+# For handler.R
 write.csv(coef_data, 'data/coef_data.csv')
 ```
 
