@@ -241,7 +241,6 @@ export default {
   }
 }
 </script>
-<text fill="#000" x="200" dy="200" style="text-anchor: middle;font-size: 37px;font-weight: bolder;">Generating Model...</text>
 
 <style lang="scss">
 .transition-plots {

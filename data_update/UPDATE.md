@@ -11,4 +11,5 @@ To update the cohort the following files and components need to be updated:
 - [] Other notebook improvements.
 - [] Pretrained Saved Models.
     - [] 64 cached models: 16 classes * 2 Diagnostic/CR * 2 ITD/non-ITD
-    - [] 6 cached proposal models: 3 classifications * 2 New/ELN
+    - [x] 12 cached average proposal models: 2* New/ELN * 3 classifications * 2 Diagnostic/CR
+        - [x] Generate merged  `average.json` and sync to S3
