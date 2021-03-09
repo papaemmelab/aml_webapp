@@ -48,8 +48,6 @@ export default {
     },
 
     renderBarPlot(data, transition) {
-      // const positiveColor = '#9ee8ff'
-      // const negativeColor = '#ffe29e'
       const positiveColor = '#f2994a88'
       const negativeColor = '#2e68bd88'
 

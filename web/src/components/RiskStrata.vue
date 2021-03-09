@@ -131,7 +131,6 @@ export default {
           ? data[`NEW_${this.risk}_diagnosis`]
           : data[`NEW_${this.risk}_CR`]
 
-      console.log(data[`ELN_${this.risk}_diagnosis`])
       const plots = [
         // ELN classification
         {
