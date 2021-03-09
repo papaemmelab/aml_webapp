@@ -96,15 +96,21 @@ classify_components <- function(user_data, all_gen, all_cyto, demo, clin, comp, 
   comp_order <- c("full_component_NPM1", "full_component_inv_16", "full_component_t_8_21", "full_component_t_15_17", "full_component_TP53_complex", "full_component_inv_3", "full_component_t_11", "full_component_t_6_9",
                       "full_component_sAML1", "full_component_sAML2", "full_component_CEBPA_bi",
                     "full_component_WT1",
-                    "full_component_DNMT3A_IDH1_2",
                     "full_component_Trisomies",
+                    "full_component_DNMT3A_IDH1_2",
               "full_component_mNOS", "full_component_no_events")
 
   princ_comp <- comp_order[which(user_data[comp_order, "value"] == 1)][1]
 
+
+
+
+
   if (proposal == T) {
 
     user_data[c("NEW_favorable", "NEW_intermediate", "NEW_adverse"), "value"] <- 0
+
+
 
     user_data["NEW_favorable", "value"] <- ifelse(princ_comp %in% c("full_component_NPM1", "full_component_inv_16", "full_component_t_8_21", "full_component_t_15_17",
          "full_component_CEBPA_bi", "full_component_no_events"), 1, 0)
@@ -114,13 +120,19 @@ classify_components <- function(user_data, all_gen, all_cyto, demo, clin, comp, 
 
     user_data["NEW_adverse", "value"] <- ifelse(princ_comp %in% c("full_component_sAML2", "full_component_TP53_complex", "full_component_inv_3" == 1), 1, 0)
 
-    #order is important! adverse . then intermediate otherwise we . overlap
+
+
+
+    #order is important! adverse then intermediate otherwise we  overlap
 
     user_data["NEW_adverse", "value"] <- ifelse(user_data["NEW_intermediate", "value"] == 1 & user_data["ITD", "value"] == 1, 1, user_data["NEW_adverse", "value"])
     user_data["NEW_intermediate", "value"] <- ifelse(user_data["NEW_intermediate", "value"] == 1 & user_data["ITD", "value"] == 1, 0, user_data["NEW_intermediate", "value"])
 
-    user_data["NEW_intermediate", "value"] <- ifelse(user_data["NEW_favorable", "value"] == 1 & user_data["ITD", "value"] == 1, 1, user_data["NEW_intermediate", "value"])
-    user_data["NEW_favorable", "value"] <- ifelse(user_data["NEW_favorable", "value"] == 1 & user_data["ITD", "value"] == 1, 0, user_data["NEW_favorable", "value"])
+    user_data["NEW_intermediate", "value"] <- ifelse(user_data["NEW_favorable", "value"] == 1 & user_data["NPM1", "value"] == 1 & user_data["ITD", "value"] == 1,
+                                                        1, user_data["NEW_intermediate", "value"]) # changing with NPM1
+
+    user_data["NEW_favorable", "value"] <- ifelse(user_data["NEW_favorable", "value"] == 1 & user_data["NPM1", "value"] == 1 & user_data["ITD", "value"] == 1,
+                                                     0, user_data["NEW_favorable", "value"]) # changing with NPM1
 
     return(user_data[c(keep, "NEW_favorable", "NEW_intermediate", "NEW_adverse"),, drop = F])
 
@@ -129,4 +141,3 @@ classify_components <- function(user_data, all_gen, all_cyto, demo, clin, comp, 
   }
 
 }
-
