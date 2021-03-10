@@ -1,8 +1,9 @@
-Current URL: aml-risk-calculator.com
 
-# AML Risk Prediction Web App
+# AML Risk Prediction Web App 
 
-An webapp that takes in demographic/clinical/genetic variables of an AML patient, and output risk classifications (new soon-to-be-published and ELN) as well as chort-level risk stratifications.
+Web app Risk Calculator that takes in demographic / clinical / genetic variables of an AML patient, and outputs risk classifications: Tazi et al. (TBP) and the ELN 2017. As well as cohort-level risk stratifications.
+
+<img src="https://user-images.githubusercontent.com/7906289/110693324-4fa1ce80-81b5-11eb-89db-0f470f807028.png" alt="AML Web Logo" height="20px" > See it live at: [https://aml-risk-calculator.com](http://aml-risk-calculator.com)
 
 ## Run API in Development
 
