@@ -276,10 +276,5 @@ def eln_classification():
         "average_ptA_CR": average_ELN_ptA_CR,
     }
 
-@APP.route("/", methods=["GET"])
-def index():
-    """Serve the main html."""
-    return render_template("index.html")
-
 if __name__ == "__main__":
     APP.run()

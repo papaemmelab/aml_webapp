@@ -92,7 +92,8 @@ With the cohort update the following files and components need to be updated:
 ## Update Components in Production
 - [X] Resync S3 cached files
 - [X] Deploy new version of front
-- [X] Deploy new version of model with cached files to lambda
+- [X] Deploy new version the R classificator to lambda
+- [ ] Deploy new version of the python api to lambda
 
 ## Pending
 - [ ] Elastic/Redis Chache
