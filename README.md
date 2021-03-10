@@ -65,14 +65,14 @@ comment out lines of recommended
 
 how to build a custom R layer and add packages:
 
-1. docker run --entrypoint '' -it -v `pwd`:/mnt lambda-r:build-3.6.2 bash
-1. get where R lib are by `.libPaths()` /opt/R/library
-1. install addtional packages in "/home" by setting `.libPaths(c("/home", .libPaths()))`
-1. copy the package folder from /mnt to build/r/build/library
-1. add package name in build/aml_app_n/build.sh (each layer is limited to 70MB. if a lot of packages, split into many layers. Max num layer is 5 and max cumulative size 250MB)
-1. run build/build.sh
-1. run build/deploy.sh 3.6.2
-1. add ARN to Lambda
+1. Use docker lambda R image: `docker run --entrypoint '' -it -v ``pwd``:/mnt lambda-r:build-3.6.2 bash`.
+1. Get where R lib are by `.libPaths()` `/opt/R/library`.
+1. Install addtional packages in `"/home"` by setting `.libPaths(c("/home", .libPaths()))`.
+1. Copy the package folder from `/mnt` to `build/r/build/library`
+1. Add package name in `build/aml_app_n/build.sh` (each layer is limited to 70MB. If the script has a lot of packages, split it into many layers. The maximum number of layers is 5 and the max cumulative size is 250MB)
+1. Run `build/build.sh`
+1. Run `build/deploy.sh 3.6.2`
+1. Add ARN to Lambda
 
 
 ## Upload static Data to AWS S3
