@@ -4,13 +4,15 @@
     id="state-plots"
     class="transition-plots"
   >
+
     <div class="state-plot-container">
       <h2 v-if="this.thisPatientLoading" class="title">
         A. Patient Model with Molecular Classification
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
+        <div class="wait-warning">Hold still! It takes just a couple of seconds...</div>
       </h2>
-      <div v-else-if="plotPatient">
+      <div v-else-if="plotPatient && plotComponent">
         <!-- This Patient Graph -->
         <sui-button-group>
           <sui-button
@@ -41,7 +43,7 @@
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div v-else-if="plotNew || plotEln">
+      <div v-else-if="plotNew && plotEln">
         <!-- Classification Graphs NEW/ELN -->
         <sui-button-group>
           <sui-button
@@ -57,6 +59,7 @@
         <h2 class="title">
           B. Average
           <span
+            v-if="(newProposal ? newCategory : elnCategory)"
             :class="[
               'ui label title-label',
               newProposal ? newCategory : elnCategory,
@@ -82,7 +85,9 @@
         <!-- Main Component Graph -->
         <h2 class="title">
           C. Average Patient in
-          <span :class="['ui label title-label']">
+          <span
+            v-if="componentLabel"
+            :class="['ui label title-label']">
             {{ componentLabel }}
           </span>
           Molecular Classification
@@ -144,7 +149,8 @@ export default {
       'elnClassification',
       'newCategory',
       'elnCategory',
-      'newPrincipleComponent'
+      'newPrincipleComponent',
+      'predictError',
     ]),
     plotPatient() {
       return Object.keys(this.thisPatient).length
@@ -241,7 +247,6 @@ export default {
   }
 }
 </script>
-<text fill="#000" x="200" dy="200" style="text-anchor: middle;font-size: 37px;font-weight: bolder;">Generating Model...</text>
 
 <style lang="scss">
 .transition-plots {
@@ -323,6 +328,16 @@ export default {
 
   .state-plot-container {
     position: relative;
+  }
+
+  .wait-warning {
+    margin: auto;
+    text-align: center;
+    position: absolute;
+    top: 60%;
+    left: calc(50% - 200px);
+    font-weight: 400;
+    font-size: 16px;
   }
 }
 </style>

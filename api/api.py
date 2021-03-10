@@ -29,7 +29,7 @@ s3 = FlaskS3(APP)
 s3.init_app(APP)
 
 sentry_sdk.init(
-    dsn="https://00a8f69f5a414c5c98d04c264a233193@o150360.ingest.sentry.io/5575321",
+    dsn="https://ca3b50ce561647599dfadaefe85a94de@o341782.ingest.sentry.io/5669394",
     integrations=[FlaskIntegration()],
     traces_sample_rate=1.0
 )
@@ -76,7 +76,7 @@ def run_half_model(data=None):
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
         open(
-            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv") 
+            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
         ),
         skiprows=skip
     )
@@ -90,13 +90,13 @@ def run_half_model(data=None):
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
         open(
-            join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_diagnosis.csv")
+            join(COMP_CACHE_DIR, f"{principle_component}_diagnosis.csv")
         ),
         skiprows=skip
     )
     average_comp_ptA_CR = pd.read_csv(
         open(
-            join(COMP_CACHE_DIR, f"{principle_component.replace('_ITD','ITD')}_CR.csv")
+            join(COMP_CACHE_DIR, f"{principle_component}_CR.csv")
         ),
         skiprows=skip
     )
@@ -163,7 +163,7 @@ def run_full_model(data=None):
 
     ptA_diagnosis = rename_states(ptA_diagnosis)
     ptA_CR = rename_states(ptA_CR)
-    
+
     # BetaZ plots
     for key, value in betaZ.items():
         df = pd.DataFrame(value)
@@ -275,11 +275,6 @@ def eln_classification():
         "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
         "average_ptA_CR": average_ELN_ptA_CR,
     }
-
-@APP.route("/", methods=["GET"])
-def index():
-    """Serve the main html."""
-    return render_template("index.html")
 
 if __name__ == "__main__":
     APP.run()

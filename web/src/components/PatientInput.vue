@@ -405,26 +405,45 @@ export default {
         // Update objects in store
         this.$store.commit('updatePatientData', formData)
         this.$store.commit('updatePatientMutations', this.selectedMutations)
+        this.$store.commit('updatePredictError', false)
 
         // Create queries
-        elnClassify(formData)
-          .then(response =>
-            this.$store.commit('updateElnClassification', response)
-          )
-          .finally(() => this.$store.commit('setElnLoading', false))
-        newClassify(formData)
-          .then(response =>
-            this.$store.commit('updateNewClassification', response)
-          )
-          .finally(() => this.$store.commit('setNewLoading', false))
-        predict(formData)
-          .then(response =>
-            this.$store.commit('updateThisPatient', response)
-          )
-          .finally(() => this.$store.commit('setThisPatientLoading', false))
+        this.queryClassicators(formData)
       }
       window.analytics.track('computeOutcome')
       window.analytics.identify({name: 'anonymous'})
+    },
+    queryClassicators(formData) {
+
+      elnClassify(formData)
+        .then(response =>
+          this.$store.commit('updateElnClassification', response)
+        )
+        .catch(() => {
+          this.$store.commit('updateElnClassification', {})
+          this.$store.commit('updatePredictError', true)
+        })
+        .finally(() => this.$store.commit('setElnLoading', false))
+
+      newClassify(formData)
+        .then(response =>
+          this.$store.commit('updateNewClassification', response)
+        )
+        .catch(() => {
+          this.$store.commit('updateNewClassification', {})
+          this.$store.commit('updatePredictError', true)
+        })
+        .finally(() => this.$store.commit('setNewLoading', false))
+
+      predict(formData)
+        .then(response =>
+          this.$store.commit('updateThisPatient', response)
+        )
+        .catch(() => {
+          this.$store.commit('updateThisPatient', {})
+          this.$store.commit('updatePredictError', true)
+        })
+        .finally(() => this.$store.commit('setThisPatientLoading', false))
     },
     validateFields() {
       this.validationErrors = {}

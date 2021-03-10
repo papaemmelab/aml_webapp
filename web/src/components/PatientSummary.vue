@@ -89,7 +89,7 @@
 
     <!-- Cohort Plots -->
     <sui-grid-row id="cohort-row" class="cohort-row">
-      <span class="cohort-title">Cohort Distribution (n=3557)</span>
+      <span class="cohort-title">Cohort Distribution (n=3201)</span>
       <cohort-plots />
     </sui-grid-row>
   </sui-grid>

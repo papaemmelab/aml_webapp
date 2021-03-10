@@ -1,6 +1,6 @@
 <template>
   <div id="outcome" class="outcome">
-    <!-- <div v-if="hasResults"> -->
+    <div v-if="hasResults && !predictError">
       <!-- Patient Summary -->
       <div
         is="sui-header"
@@ -54,8 +54,12 @@
 
       </sui-tab>
     </div>
-    <!-- <info-home v-else /> -->
-  <!-- </div> -->
+    <div v-else-if="predictError" class="predict-error">
+        <i class="redo icon"></i> An error ocurred. Please, try again
+    </div>
+    <info-home v-else />
+  </div>
+
 </template>
 
 <script>
@@ -83,7 +87,8 @@ export default {
     ...mapGetters([
       'thisPatientLoading',
       'averageLoading',
-      'hasResults'
+      'hasResults',
+      'predictError'
     ]),
   }
 }
@@ -167,6 +172,20 @@ export default {
         font-family: DM Sans;
         font-size: 14px;
       }
+    }
+  }
+  .predict-error {
+    color: #00113d;
+    font-family: DM Sans;
+    font-size: 18px;
+    font-weight: 300;
+    padding: 16px;
+    text-align: center;
+    position: fixed;
+    margin-left: calc(40% - 400px);
+    span {
+      cursor: pointer;
+      font-weight: 700;
     }
   }
 }

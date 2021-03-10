@@ -62,7 +62,7 @@
             </div>
           </sui-table-cell>
           <sui-table-cell text-align="right">
-            <svg :width="width + 8" height="30" class="plot-cell">
+            <svg :width="width + 40" height="30" class="plot-cell">
               <g>
                 <line :x1="getPosx(2)" y1="0" :x2="getPosx(2)" y2="30"></line>
                 <line :x1="getPosx(1)" y1="0" :x2="getPosx(1)" y2="30" class="bolder"></line>
@@ -215,7 +215,7 @@ export default {
     overflow: auto;
     align-items: center;
     display: flex;
-    margin: auto;
+    // margin: auto;
 
     .square {
       fill: black
