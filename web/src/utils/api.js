@@ -20,9 +20,6 @@ export async function callApi(endpoint, method, data, headers = {}) {
         resolve(response.data)
       })
       .catch((err) => {
-        // alert(
-        //   `Oops, there's an error with our API. Please reload the page and try again.`
-        // )
         reject(err)
       })
   })

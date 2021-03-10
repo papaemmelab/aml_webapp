@@ -25,6 +25,7 @@ export default new Vuex.Store({
     newLoading: false,
     averageLoading: false,
     isSidebarVisible: true,
+    predictError: 0,
   },
   getters: {
     patientData: (state) => state.patientData,
@@ -46,6 +47,7 @@ export default new Vuex.Store({
       !!Object.keys(state.newClassification).length ||
       !!Object.keys(state.elnClassification).length ||
       !!Object.keys(state.thisPatient).length,
+    predictError: (state) => state.predictError,
   },
   mutations: {
     updatePatientData(state, patientData) {
@@ -80,6 +82,9 @@ export default new Vuex.Store({
     },
     toggleSidebar(state) {
       state.isSidebarVisible = !state.isSidebarVisible
+    },
+    updatePredictError(state, value) {
+      state.predictError = value
     },
   },
   actions: {},

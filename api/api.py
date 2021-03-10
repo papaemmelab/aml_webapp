@@ -29,7 +29,7 @@ s3 = FlaskS3(APP)
 s3.init_app(APP)
 
 sentry_sdk.init(
-    dsn="https://00a8f69f5a414c5c98d04c264a233193@o150360.ingest.sentry.io/5575321",
+    dsn="https://ca3b50ce561647599dfadaefe85a94de@o341782.ingest.sentry.io/5669394",
     integrations=[FlaskIntegration()],
     traces_sample_rate=1.0
 )

@@ -70,8 +70,8 @@ With the cohort update the following files and components need to be updated:
     - [X] Order change in trisomies comp order.
 - [X] Other notebook improvements.
     - [X] Proper R formatter
-- [ ] Pretrained Saved Models.
-    - [ ] 64 cached models: 16 classes * 2 Diagnostic/CR * 2 ITD/non-ITD
+- [X] Pretrained Saved Models.
+    - [X] 64 cached models: 16 classes * 2 Diagnostic/CR * 2 ITD/non-ITD
     - [x] 12 cached average proposal models: 2* New/ELN * 3 classifications * 2 Diagnostic/CR
         - [x] Replace the 6 new and 6 proposal csvs. - 3471 -> 2719 datapoints per dataframe
         - [x] Recreate merged  `average.json` and sync to S3.
@@ -82,6 +82,9 @@ With the cohort update the following files and components need to be updated:
     - [X] `data/df_nejm_personnalization.tsv` - Some rows changed classification
     - [X] `data/coef_data.csv`
     - [X] Add `./data/list_intensively_treated.rds` - Whitelist to select patients
+
+## Other improvements
+- Display error message when quick_predict or predict fails.
 
 ## Pending Questions.
 - What is this file `skiprows.csv` and how do I update it?
