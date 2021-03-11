@@ -1,3 +1,5 @@
+#! /bin/bash
+
 chmod 755 handler.R
 zip -r function.zip handler.R code data
 

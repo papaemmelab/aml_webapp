@@ -144,13 +144,14 @@ api/static
 node_modules
 
 # serverless cache
-api/.serverless
-api/.requirements
-api/.requirements.zip
-api/serverless_sdk
+.serverless
+.requirements
+.requirements.zip
+serverless_sdk
 
 # s3 large files
 s3/static_v1
 
 # virtual_documents
 .virtual_documents
+

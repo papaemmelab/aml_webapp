@@ -1,32 +1,35 @@
 org: papaemmelab1
 app: aml-app
-
 service: api
+useDotenv: true
 
 package:
+  include:
+    - api/**
   exclude:
-    - node_modules/**
+    - '**'
 
 plugins:
   - serverless-python-requirements
   - serverless-wsgi
   - serverless-finch
+
 custom:
   client:
     bucketName: aml-risk-calculator.com
-    distributionFolder: templates
+    distributionFolder: web/dist
     indexDocument: index.html
     errorDocument: index.html
   wsgi:
-    app: api.APP
+    app: api.api.APP
     packRequirements: false
-  # safeguards:
-  #   isDisabled: true
+  safeguards:
+    isDisabled: true
   pythonRequirements:
     zip: true
     slim: true
-    # useDownloadCache: true
-    # useStaticCache: true
+    useDownloadCache: true
+    useStaticCache: true
     dockerizePip: non-linux
     noDeploy:
       - boto3
@@ -49,12 +52,15 @@ provider:
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}
     SECRET_ACCESS: ${env:AWS_SECRET_ACCESS_KEY}
+  # To fix deprecations
+  apiGateway:
+    shouldStartNameWithService: true
+  lambdaHashingVersion: "20201221"
 
 functions:
   app:
     handler: wsgi_handler.handler
     timeout: 20
-    warmup: true
     events:
       - http:
           path: /
@@ -64,3 +70,4 @@ functions:
           path: '{proxy+}'
           method: ANY
           cors: true
+

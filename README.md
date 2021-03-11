@@ -5,56 +5,76 @@ Web app Risk Calculator that takes in demographic / clinical / genetic variables
 
 <img src="https://user-images.githubusercontent.com/7906289/110693324-4fa1ce80-81b5-11eb-89db-0f470f807028.png" alt="AML Web Logo" height="20px" > See it live at: [https://aml-risk-calculator.com](http://aml-risk-calculator.com)
 
-## Run API in Development
+## Development
 
-    ./run_api      # start app development server on port 5000
+```bash
+# Install python deps and start flask api
+pip install -r requirements.txt
+./run_api                # On port 5000
 
-## Web App Vue Development
+# Install node deps and start Vue dev server
+yarn --cwd web install
+yarn --cwd web serve     # On port 8080
+```
 
-    cd web
-    yarn install   # install node dependencies
-    yarn serve     # start web development server on port 8080
+## Deployments
 
-## Deploy api to AWS Lambda using Serverless
+* **Install deployment tools:** Make sure you have [aws-cli](https://aws.amazon.com/cli/) and [serverless](https://www.serverless.com/framework/docs/getting-started#via-npm) installed:
 
-make sure sls is installed: `npm install -g serverless`, and install serverless-python-requirements: `sls plugin install -n serverless-python-requirements`
+```bash
+# Install serveless
+npm i -g serverless
 
-    cd api
-    sls deploy      # see config in serverless.yml
-    sls logs -f app # see log if errors
+# Install serverless plugins
+sls plugin install -n serverless-finch
+sls plugin install -n serverless-wsgi
+sls plugin install -n serverless-python-requirements
+```
 
-## Deploy frontend
+* **Authenticate:** The different components are deployed in several AWS services, and using serverless. Make sure to have in your environment the following variables:
 
-    cd web
-    yarn build
-    cd ../api
-    sls client deploy
+```bash
+# .env
+export AWS_ACCESS_KEY_ID=<aws-access-key-id>
+export AWS_SECRET_ACCESS_KEY=<aws-secret-key>
 
-make sure the following is in serverless.yml
+export SERVERLESS_ACCESS_KEY=<serverless-secret-key>
+```
 
-    plugin:
-        - serverless-finch
+❗️ Make sure to authenticate to both, by running `aws configure` and `sls login`.
 
-    custom:
-        client:
-            bucketName: test-serverless-finch
-            distributionFolder: templates
-            indexDocument: index.html
+* **API and Web:** The API and Web are deployed using serverless to AWS lambda and AWS S3, respectively.
 
-## Sync files on S3
+```bash
+# Deploy API to lambda
+sls deploy
 
-    bash sync-s3.sh
+# Deploy Web to S3 bucket
+yarn --cwd web install       # build the js bundle app
+sls client deploy
+```
 
-    make sure you have the correct credientials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY with `aws configure`. Contact an engineer to request a pair.
+* **Risk Model**: the R script is deployed to AWS lambda as a function:
+
+```bash
+cd model
+sh update-handler.sh
+```
+
+* **Static assets**: like cached dataframes and images are deployed to an S3 bucket:
+```bash
+sh sync-s3.sh
+```
 
 
-## Deploy to Custom Domain
+## Other useful information
+### Deploy to Custom Domain
 
 Register a domain using AWS Route 53
 Create a frontend bucket with the same name as the custom domain, enable public access and static web hosting
 Add records in Route 53 to create alias to the S3 Bucket (Record type: A - Routes traffic to IPv4)
 
-## Lambda Config
+### Lambda Config
 
 Required ARN are in model/update-handler.sh
 
@@ -75,17 +95,20 @@ how to build a custom R layer and add packages:
 1. Add ARN to Lambda
 
 
-## Upload static Data to AWS S3
+### Upload static Data to AWS S3
 
 ```
 aws s3 sync s3/static s3://aml-app/static
 ```
 
-## Quicly create aml-model Lambda function
+## Quickly create aml-model Lambda function
 You can use the aml-model.yaml file to quickly create the aml-model Lambda function using AWS CloudFormation
 
 
-## Cloudwatch
+### Cloudwatch
 
-Debug Queries:
-https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-groups/log-group/$252Faws$252Flambda$252Fapi-test-app
+Debug Queries in AWS [console](
+https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-groups/log-group/$252Faws$252Flambda$252Fapi-test-app).
+
+
+

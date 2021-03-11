@@ -3,10 +3,9 @@ import numpy as np
 import json
 import pandas as pd
 import boto3
-from smart_open import open # open relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
+from smart_open import open # relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
 from os.path import join
 import os
-
 
 if os.environ.get("AWS_REGION"): # if running on AWS Lambda
     AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"]
@@ -33,7 +32,7 @@ PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
 COMP_CACHE_DIR = join(DATA_DIR, "comp")
 
-skip = pd.read_csv(open(join(DATA_DIR, "skiprows.csv")))['skip'].tolist()
+SKIP = pd.read_csv(open(join(DATA_DIR, "skiprows.csv")))['skip'].tolist()
 
 PSTATE_MAP = {
     "pstate1": "Alive",
@@ -229,10 +228,11 @@ MUTATION_LIST = [
     {"type": "Fusions", "name": "inv_3", "label": "inv(3)"},
     {"type": "Fusions", "name": "inv_16", "label": "inv(16)"},
 ]
- 
+
 
 # Rename States for all dataframes
 def rename_states(df):
+    """Add proper column names to dataframes."""
     PSTATE_MAP = {
         "pstate1": "Alive",
         "pstate2": "Alive in CR",
@@ -246,14 +246,17 @@ def rename_states(df):
 
 def eln_2017_classification(df_merge):
     """
-    This function builds the ELN 2017 classification of AML for the dataframe given in input. The classification is a new column labeled 'eln_2017'
+    Build the ELN 2017 classification of AML for the dataframe given in input.
+
+    The classification is a new column labeled 'eln_2017'
 
     It supposes that the following are columns of the input:
-        - t_8_21, inv_16, t_16_16, CEBPA_bi, NPM1, FLT3_ITD t_9_11, TP53, t_6_9, MLL, t_9_22, inv_3, t_3_3,
-        minus5, del_5q, minus7, minus17, RUNX1 (or hotspots starting with RUNX1), ASXL1 (ibid), complex
+        t_8_21, inv_16, t_16_16, CEBPA_bi, NPM1, FLT3_ITD t_9_11, TP53,
+        t_6_9, MLL, t_9_22, inv_3, t_3_3, minus5, del_5q, minus7, minus17,
+        RUNX1 (or hotspots starting with RUNX1), ASXL1 (ibid), complex
 
-    :param df_final:
-    :return: pandas.DataFrame, copy of df_final with 'eln_2017' column
+        :param df_final:
+        :return: pandas.DataFrame, copy of df_final with 'eln_2017' column
     """
 
     df = df_merge.copy(deep=True)

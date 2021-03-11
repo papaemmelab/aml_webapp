@@ -1,0 +1,10 @@
+{
+  "name": "api",
+  "description": "",
+  "version": "0.1.0",
+  "devDependencies": {
+    "serverless-finch": "^2.6.0",
+    "serverless-python-requirements": "^5.1.0",
+    "serverless-wsgi": "^1.7.6"
+  }
+}
