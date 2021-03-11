@@ -49,6 +49,7 @@ export SERVERLESS_ACCESS_KEY=<serverless-secret-key>
 sls deploy
 
 # Deploy Web to S3 bucket
+yarn --cwd web install       # build the js bundle app
 sls client deploy
 ```
 
