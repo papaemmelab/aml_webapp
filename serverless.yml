@@ -17,7 +17,7 @@ plugins:
 custom:
   client:
     bucketName: aml-risk-calculator.com
-    distributionFolder: templates
+    distributionFolder: web/dist
     indexDocument: index.html
     errorDocument: index.html
   wsgi:
