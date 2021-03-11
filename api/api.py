@@ -1,24 +1,30 @@
 """Flask Api."""
-import codecs
 import json
 import os
-from os.path import abspath, dirname, join
+from os.path import join
 
 import flask
-import matplotlib.pyplot as plt
 import pandas as pd
-from dotenv import load_dotenv
-from flask_cors import CORS, cross_origin
+from flask_cors import cross_origin
 from flask_s3 import FlaskS3
-from flask import Response, jsonify, render_template, request
-from matplotlib.backends.backend_agg import FigureCanvasAgg
+from flask import jsonify, request
 import sentry_sdk
 from sentry_sdk.integrations.flask import FlaskIntegration
+from smart_open import open
 
-if os.environ.get("AWS_REGION"): # if running on AWS Lambda
-    from utils import * # pylint: disable=no-name-in-module, import-error
-else: # if running locally
-    from .utils import * # pylint: disable=no-name-in-module, import-error
+from api.utils import eln_2017_classification, rename_states
+from api.utils import (
+    CLIENT,
+    S3_BUCKET,
+    COMP_CACHE_DIR,
+    DATA_DIR,
+    ELN_CACHE_DIR,
+    MOCK_DIR,
+    MODEL_LAMBDA_FUNCTION_NAME,
+    MUTATION_LIST,
+    PROPOSAL_CACHE_DIR,
+    SKIP,
+)
 
 
 APP = flask.Flask(__name__)
@@ -78,13 +84,13 @@ def run_half_model(data=None):
         open(
             join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
         ),
-        skiprows=skip
+        skiprows=SKIP
     )
     average_NEW_ptA_CR = pd.read_csv(
         open(
             join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
         ),
-        skiprows=skip
+        skiprows=SKIP
     )
 
     # Average patient by principle components
@@ -92,13 +98,13 @@ def run_half_model(data=None):
         open(
             join(COMP_CACHE_DIR, f"{principle_component}_diagnosis.csv")
         ),
-        skiprows=skip
+        skiprows=SKIP
     )
     average_comp_ptA_CR = pd.read_csv(
         open(
             join(COMP_CACHE_DIR, f"{principle_component}_CR.csv")
         ),
-        skiprows=skip
+        skiprows=SKIP
     )
 
     average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
@@ -227,6 +233,7 @@ def cohort():
 @APP.route("/api/v1/eln_classification", methods=["POST"])
 @cross_origin()
 def eln_classification():
+    """Classificator based on the ELN 2017 script."""
     if MOCK_RESPONSE:
         input_data = MOCK_DATA
     else:
@@ -257,13 +264,13 @@ def eln_classification():
         open(
             join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")
         ),
-        skiprows=skip
+        skiprows=SKIP
     )
     average_ELN_ptA_CR = pd.read_csv(
         open(
             join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")
         ),
-        skiprows=skip
+        skiprows=SKIP
     )
 
     # change column names
