@@ -73,7 +73,8 @@
         <div
           v-if="fieldName in fieldDefinitions"
           class="summary-value"
-        >{{ getValue(fieldName, fieldValue) }}</div>
+          v-html="getValue(fieldName, fieldValue)"
+        ></div>
       </sui-grid-column>
 
       <!-- Mutations -->

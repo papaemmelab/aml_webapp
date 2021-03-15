@@ -327,7 +327,8 @@ export default {
       data: this.getDefaults(),
       validationErrors: {},
       fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
-      selectedMutations: {}
+      // selectedMutations: {}
+      selectedMutations: {"Genetic":["BCOR", "SF3B1"]}
     }
   },
   mounted() {

@@ -1,11 +1,13 @@
 const fieldsDefinitions = {
   gender: {
     label: 'Gender',
-    default: 'NA',
+    // default: 'NA',
+    default: 'female',
   },
   secondary: {
     label: 'AML Type',
-    default: 'NA',
+    // default: 'NA',
+    default: 1,
     values: {
       1: 'Primary',
       2: 'Secondary',
@@ -26,7 +28,8 @@ const fieldsDefinitions = {
   perf_status: {
     label: 'Performance',
     verboseLabel: 'Performance (ECOG)',
-    default: 'NA',
+    // default: 'NA',
+    default: 1,
     values: {
       0: '0 - Fully Active',
       1: '&nbsp;1 - Restricted in physical activity', // Space to align fonts vertically
@@ -42,7 +45,8 @@ const fieldsDefinitions = {
     units: 'years',
     label: 'Age at Diagnosis',
     validation: true,
-    default: null,
+    // default: null,
+    default: 63,
   },
   wbc: {
     min: 0.2,
@@ -50,7 +54,8 @@ const fieldsDefinitions = {
     units: '1e9/l',
     label: 'White Cell Count',
     validation: true,
-    default: null,
+    // default: null,
+    default: 17.3,
   },
   plt: {
     min: 2,
@@ -58,7 +63,8 @@ const fieldsDefinitions = {
     units: '1e9/l',
     label: 'Platelet Count',
     validation: true,
-    default: null,
+    // default: null,
+    default: 170,
   },
   bm_blasts: {
     min: 0,
@@ -66,7 +72,8 @@ const fieldsDefinitions = {
     units: '%',
     label: 'Bone Marrow Blasts',
     validation: true,
-    default: null,
+    // default: null,
+    default: 98,
   },
   hb: {
     min: 2.5,
@@ -74,7 +81,8 @@ const fieldsDefinitions = {
     units: 'g/dl',
     label: 'Hemoglobin',
     validation: true,
-    default: null,
+    // default: null,
+    default: 9.4,
   },
 }
 

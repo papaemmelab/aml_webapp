@@ -53,7 +53,7 @@ export default {
       this.plots.forEach((plot) => this.createCurvePlot(plot))
     },
 
-    updatePlots () {
+    updatePlots() {
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.avgPlots.forEach((plot) => this.createCurvePlot(plot))
         // this.updateCurvePlots(this.avgPlots)
@@ -125,6 +125,7 @@ export default {
           'transform',
           `translate(${curvesWidth / 2}, ${height + margin.top})`
         )
+        .attr('class', 'x-axis-label')
         .style('text-anchor', 'middle')
         .text(`Time from ${xlabel} (Years)`)
 
@@ -345,7 +346,8 @@ export default {
         .attr('width', barsWidth + 3 * margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
         .append('g')
-        .attr('transform', `translate(${3 * margin.left}, ${margin.top})`)
+        // .attr('transform', `translate(${3 * margin.left}, ${margin.top})`)
+        .attr('transform', `translate(20, 70)`)
 
       barsY.domain(states)
       barsX.domain([0, 100])
@@ -381,8 +383,10 @@ export default {
         .append('g')
         .attr('class', 'bar-title')
         .append('text')
-        .attr('x', barsWidth / 2)
-        .attr('y', -margin.top / 2)
+        // .attr('x', barsWidth / 2)
+        // .attr('y', -margin.top / 2)
+        .attr('x', 76)
+        .attr('y', 0)
         .attr('text-anchor', 'middle')
 
       barsSvg
@@ -446,7 +450,9 @@ export default {
           )
           .selectAll('text')
           .style('text-anchor', 'end')
-          .style('font-size', '14px')
+          // .style('font-size', '14px')
+          .attr('class', 'barYlabel-text')
+          .style('font-size', '18px')
 
         // d is a time point; given the time point,
         d = d >= 0 ? d : 0
@@ -493,6 +499,7 @@ export default {
               return `${d.value}%`
             }
           })
+          .style('font-size', '18px')
 
         // Update Bar Title
         const year = Math.round((d + Number.EPSILON) * 10) / 10
@@ -504,9 +511,30 @@ export default {
         this.d3
           .select(`${selector} .bar-title text`)
           .html(
-            `At time ${year} year(s). Survival Prob. <tspan class="survival-odds">${survivalProbability}%</tspan>`
+            `Survival Prob. <tspan class="survival-odds">${survivalProbability}%</tspan>`
           )
           .style('font-size', '18px')
+
+        this.d3.selectAll('.bar-title text.title-time').remove()
+
+        this.d3
+          .selectAll('.bar-title')
+          .append('text')
+          .text(`At time ${year} year(s).`)
+          .attr('text-anchor', 'middle')
+          .attr('class', 'title-time')
+          .attr('transform', `translate(67, -20)`)
+          .style('font-size', '18px')
+
+        this.d3
+          .selectAll('text.x-axis-label')
+          .text(
+            `Time from ${
+              plot.xlabel == 'CR' ? 'Complete Remission' : plot.xlabel
+            } (Years)`
+          )
+
+        // <text x="55" y="-20" text-anchor="middle" style="font-size: 18px;">At time 1 year</text>
       })
     },
   },
