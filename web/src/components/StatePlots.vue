@@ -165,7 +165,11 @@ export default {
       return Object.keys(this.newClassification).length
     },
     componentLabel() {
-      return this.newPrincipleComponent.replace(/_/g, ' ');
+      let value = this.newPrincipleComponent.replace(/_/g, ' ');
+      if (["favorable", "intermediate", "adverse", "no events"].includes(value)) {
+        value = value.toUpperCase()
+      }
+      return value
     },
     plots() {
       return this.avgPlots.concat(this.thisPatientPlots)
@@ -294,7 +298,6 @@ export default {
   .ui.label.title-label {
     line-height: 15px;
     vertical-align: top;
-    text-transform: uppercase;
   }
 
   .center-flex {

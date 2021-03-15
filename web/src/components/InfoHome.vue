@@ -27,6 +27,7 @@ export default {
     font-size: 18px;
     font-weight: 300;
     padding: 16px;
+    position: fixed;
     span {
       cursor: pointer;
       font-weight: 700;

@@ -49,7 +49,7 @@
           <div
             v-else-if="newPrincipleComponent"
             :class="['ui label', newPrincipleComponent]"
-          >{{ newPrincipleComponent.replace(/_/g, ' ') }}</div>
+          >{{ componentLabel }}</div>
           <div
             v-else
             class="ui label upper undefined"
@@ -73,7 +73,8 @@
         <div
           v-if="fieldName in fieldDefinitions"
           class="summary-value"
-        >{{ getValue(fieldName, fieldValue) }}</div>
+          v-html="getValue(fieldName, fieldValue)"
+        ></div>
       </sui-grid-column>
 
       <!-- Mutations -->
@@ -127,7 +128,14 @@ export default {
     ]),
     filteredPatientMutations() {
       return this.patientMutations
-    }
+    },
+    componentLabel() {
+      let value = this.newPrincipleComponent.replace(/_/g, ' ');
+      if (["no events"].includes(value)) {
+        value = value.toUpperCase()
+      }
+      return value
+    },
   },
   methods: {
     displayMutationList(mutationTypeList) {
