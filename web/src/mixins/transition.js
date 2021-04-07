@@ -56,11 +56,9 @@ export default {
     updatePlots() {
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.avgPlots.forEach((plot) => this.createCurvePlot(plot))
-        // this.updateCurvePlots(this.avgPlots)
       }
       if (this.d3.selectAll('#patient-chart svg').empty()) {
         this.thisPatientPlots.forEach((plot) => this.createCurvePlot(plot))
-        // this.updateCurvePlots(this.plots)
       }
       this.updateCurvePlots(this.avgPlots)
       this.updateCurvePlots(this.plots)

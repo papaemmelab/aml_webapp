@@ -118,7 +118,7 @@ classify_components <- function(user_data, all_gen, all_cyto, demo, clin, comp, 
     user_data["NEW_intermediate", "value"] <- ifelse(princ_comp %in% c("full_component_sAML1", "full_component_t_6_9", "full_component_DNMT3A_IDH1_2",
           "full_component_Trisomies", "full_component_t_11", "full_component_WT1", "full_component_mNOS"), 1, 0)
 
-    user_data["NEW_adverse", "value"] <- ifelse(princ_comp %in% c("full_component_sAML2", "full_component_TP53_complex", "full_component_inv_3" == 1), 1, 0)
+    user_data["NEW_adverse", "value"] <- ifelse(princ_comp %in% c("full_component_sAML2", "full_component_TP53_complex", "full_component_inv_3"), 1, 0)
 
 
 

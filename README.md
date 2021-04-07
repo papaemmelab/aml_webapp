@@ -1,5 +1,5 @@
 
-# AML Risk Prediction Web App 
+# AML Risk Prediction Web App
 
 Web app Risk Calculator that takes in demographic / clinical / genetic variables of an AML patient, and outputs risk classifications: Tazi et al. (TBP) and the ELN 2017. As well as cohort-level risk stratifications.
 
