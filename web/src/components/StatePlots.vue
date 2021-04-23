@@ -6,13 +6,13 @@
   >
 
     <div class="state-plot-container">
-      <h2 v-if="this.thisPatientLoading" class="title">
+      <h2 v-if="this.thisPatientLoading || !plotPatient || !plotComponent" class="title">
         A. Patient Model with Molecular Classification
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
         <div class="wait-warning">Hold still! It takes just a couple of seconds...</div>
       </h2>
-      <div v-else-if="plotPatient && plotComponent">
+      <div v-else>
         <!-- This Patient Graph -->
         <sui-button-group>
           <sui-button
@@ -38,12 +38,12 @@
     </div>
 
     <div class="state-plot-container">
-      <h2 v-if="this.newLoading" class="title">
+      <h2 v-if="this.newLoading || !plotNew || !plotEln" class="title">
         B. Average Patient by Risk Score
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div v-else-if="plotNew && plotEln">
+      <div v-else>
         <!-- Classification Graphs NEW/ELN -->
         <sui-button-group>
           <sui-button
@@ -76,12 +76,12 @@
     </div>
 
     <div class="state-plot-container">
-      <h2 v-if="this.newLoading" class="title">
+      <h2 v-if="this.newLoading || !plotComponent" class="title">
         C. Average Patient by Molecular Classification
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div v-else-if="plotComponent">
+      <div v-else>
         <!-- Main Component Graph -->
         <h2 class="title">
           C. Average Patient in
@@ -101,7 +101,6 @@
   </div>
 </template>
 <script>
-// <text fill="#000" x="200" dy="200" style="text-anchor: middle;font-size: 37px;font-weight: bolder;">Generating Model...</text>
 import { mapGetters } from 'vuex'
 import transitionMixin from '@/mixins/transition'
 

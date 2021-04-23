@@ -59,7 +59,7 @@
     </div>
 
     <div v-else-if="loading" class="general-loading">
-      <div class="wait-warning">Running Model...</div>
+      <div class="wait-warning">Running Model</div>
       <img src="../assets/loader.gif" />
     </div>
 
