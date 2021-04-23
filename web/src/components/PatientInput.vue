@@ -292,8 +292,8 @@
             v-for="({ label, min, max, units }, fieldName) in validationErrors"
             :key="fieldName"
           >
-            <b>Invalid {{ label }}: {{ data[fieldName] }} {{ units }}.</b>
-            Please select a value between {{ min }} and {{ max }} {{ units }}.
+            <b>Invalid {{ label }}: {{ data[fieldName] }} <span v-html="units" />.</b>
+            Please select a value between {{ min }} and {{ max }} <span v-html="units"/>.
           </p>
         </sui-message>
 
