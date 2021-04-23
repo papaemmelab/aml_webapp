@@ -58,10 +58,11 @@
         <i class="redo icon"></i> An error ocurred. Please, try again
     </div>
 
-    <div v-if="elnLoading || newLoading || thisPatientLoading" class="general-loading">
+    <div v-else-if="loading" class="general-loading">
       <div class="wait-warning">Running Model...</div>
       <img src="../assets/loader.gif" />
     </div>
+
     <info-home v-else />
 
   </div>
@@ -98,6 +99,9 @@ export default {
       'hasResults',
       'predictError'
     ]),
+    loading() {
+      return this.elnLoading || this.newLoading || this.thisPatientLoading
+    }
   }
 }
 </script>
