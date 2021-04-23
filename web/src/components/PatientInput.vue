@@ -160,7 +160,7 @@
             </div>
             <div class="eight wide field">
               <span class="field-units">
-                <i>1e9/l</i> [0.2-600]
+                <i>10<sup>9</sup>/l</i> [0.2-600]
               </span>
             </div>
           </div>
@@ -181,7 +181,7 @@
             </div>
             <div class="eight wide field">
               <span class="field-units">
-                <i>1e9/l</i> [2-2000]
+                <i>10<sup>9</sup>/l</i> [2-3500]
               </span>
             </div>
           </div>
@@ -272,7 +272,15 @@
             <div v-if="mutationType == 'Genetic'" class="gene-panel-small-letter">
               * Limited to a minimum set of 32 genes.
               (See <router-link to="gene-panel">Gene Panel</router-link>)
-              </div>
+            </div>
+
+            <div
+              v-if="mutationType == 'CNA' && isComplexWithoutDeletions"
+              class="gene-panel-small-letter"
+            >
+              *  Complex (3 or more aneupledies): If no deletion is selected,
+              the model assumes all are amplifications.
+            </div>
           </div>
         </div>
 
@@ -341,6 +349,13 @@ export default {
     },
     disabled() {
       return this.elnLoading || this.thisPatientLoading || this.hasErrors
+    },
+    isComplexWithoutDeletions() {
+      return (
+        this.selectedMutations['CNA'] &&
+        this.selectedMutations['CNA'].includes('complex') &&
+        !this.selectedMutations['CNA'].filter(i => i.startsWith('del')).length
+      )
     }
   },
   methods: {
@@ -358,14 +373,14 @@ export default {
     },
     computeOutcome() {
       if (!this.disabled) {
-        document.querySelector('body').scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        })
-
         this.$store.commit('setElnLoading', true)
         this.$store.commit('setNewLoading', true)
         this.$store.commit('setThisPatientLoading', true)
+
+        document.querySelector('html').scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        })
 
         // Clean Empty input fields
         const formData = Object.fromEntries(

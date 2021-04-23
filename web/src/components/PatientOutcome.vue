@@ -57,7 +57,13 @@
     <div v-else-if="predictError" class="predict-error">
         <i class="redo icon"></i> An error ocurred. Please, try again
     </div>
+
+    <div v-if="elnLoading || newLoading || thisPatientLoading" class="general-loading">
+      <div class="wait-warning">Running Model...</div>
+      <img src="../assets/loader.gif" />
+    </div>
     <info-home v-else />
+
   </div>
 
 </template>
@@ -86,6 +92,8 @@ export default {
   computed: {
     ...mapGetters([
       'thisPatientLoading',
+      'newLoading',
+      'elnLoading',
       'averageLoading',
       'hasResults',
       'predictError'
@@ -186,6 +194,19 @@ export default {
     span {
       cursor: pointer;
       font-weight: 700;
+    }
+  }
+  .general-loading {
+    img {
+      display: block;
+      margin: auto;
+      margin-top: 20px;
+    }
+    div {
+      display: block;
+      margin: auto;
+      text-align: center;
+      font-size: 20px;
     }
   }
 }

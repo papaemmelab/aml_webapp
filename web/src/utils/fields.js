@@ -47,15 +47,15 @@ const fieldsDefinitions = {
   wbc: {
     min: 0.2,
     max: 600,
-    units: '1e9/l',
+    units: '10<sup>9</sup>/l',
     label: 'White Cell Count',
     validation: true,
     default: null,
   },
   plt: {
     min: 2,
-    max: 2000,
-    units: '1e9/l',
+    max: 3500,
+    units: '10<sup>9</sup>/l',
     label: 'Platelet Count',
     validation: true,
     default: null,
