@@ -278,8 +278,8 @@
               v-if="mutationType == 'CNA' && isComplexWithoutDeletions"
               class="gene-panel-small-letter"
             >
-              *  Complex (3 or more aneupledies): If no deletion is selected,
-              the model assumes all are amplifications.
+              *  Complex (3 or more aneuploidies): If no deletion is selected,
+              the model assumes all are additions.
             </div>
           </div>
         </div>
