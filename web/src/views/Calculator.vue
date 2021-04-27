@@ -21,6 +21,9 @@ export default {
   components: {
     PatientInput,
     PatientOutcome,
+  },
+  mounted() {
+    window.analytics.page('Calculator')
   }
 }
 </script>

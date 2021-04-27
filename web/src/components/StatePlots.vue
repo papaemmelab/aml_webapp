@@ -44,6 +44,7 @@
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
       <div v-else>
+
         <!-- Classification Graphs NEW/ELN -->
         <sui-button-group>
           <sui-button
@@ -101,6 +102,7 @@
   </div>
 </template>
 <script>
+import Vue from 'vue'
 import { mapGetters } from 'vuex'
 import transitionMixin from '@/mixins/transition'
 
@@ -112,7 +114,6 @@ const selectorsMap = {
 
 export default {
   name: 'StatePlots',
-
   props: {
     data: {
       type: Object,
@@ -137,7 +138,15 @@ export default {
     this.updatePlots()
   },
   updated() {
-    this.updatePlots()
+    Vue.nextTick(() => (this.updatePlots()))
+  },
+  watch: {
+    newCategory() {
+      Vue.nextTick(() => (this.updatePlots()))
+    },
+    elnCategory() {
+      Vue.nextTick(() => (this.updatePlots()))
+    },
   },
   computed: {
     ...mapGetters([

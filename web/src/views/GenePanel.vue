@@ -80,6 +80,9 @@ export default {
       independentGenes,
     }
   },
+  mounted() {
+    window.analytics.page('GenePanel')
+  },
   computed: {
     numRows() {
       return Math.max(classDefiningGenes.length, independentGenes.length)

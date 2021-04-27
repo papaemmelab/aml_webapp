@@ -17,6 +17,9 @@ export default {
   components: {
     BackButton,
     EventSummaries
+  },
+  mounted() {
+    window.analytics.page('Supplementary')
   }
 }
 </script>

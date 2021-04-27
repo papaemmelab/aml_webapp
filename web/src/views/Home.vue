@@ -53,6 +53,9 @@
 
 export default {
   name: 'Home',
+  mounted() {
+    window.analytics.page('Home')
+  }
 }
 </script>
 
