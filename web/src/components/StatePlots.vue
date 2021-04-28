@@ -138,7 +138,7 @@ export default {
     this.updatePlots()
   },
   updated() {
-    Vue.nextTick(() => (this.updatePlots()))
+    Vue.nextTick(() => (this.renderPlots()))
   },
   watch: {
     newCategory() {
