@@ -424,9 +424,10 @@ export default {
 
         // Create queries
         this.queryClassicators(formData)
+
+        window.analytics.identify({name: 'anonymous'})
+        window.analytics.track('computeOutcome', formData)
       }
-      window.analytics.identify({name: 'anonymous'})
-      window.analytics.track('computeOutcome', formData)
     },
     queryClassicators(formData) {
 

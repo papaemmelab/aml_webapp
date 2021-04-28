@@ -142,10 +142,10 @@ export default {
   },
   watch: {
     newCategory() {
-      Vue.nextTick(() => (this.updatePlots()))
+      Vue.nextTick(() => (this.renderPlots()))
     },
     elnCategory() {
-      Vue.nextTick(() => (this.updatePlots()))
+      Vue.nextTick(() => (this.renderPlots()))
     },
   },
   computed: {
