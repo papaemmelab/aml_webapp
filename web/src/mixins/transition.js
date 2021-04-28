@@ -65,13 +65,11 @@ export default {
     },
 
     renderPlots() {
-      console.time('renderPlots')
       if (this.d3.selectAll(`${this.selector} svg`).empty()) {
         this.plots.forEach((plot) => this.createCurvePlot(plot))
       } else {
         this.updateCurvePlots(this.plots)
       }
-      console.timeEnd('renderPlots')
     },
 
     createCurvePlot(plot) {
@@ -274,6 +272,8 @@ export default {
         const { data, type, xlabel } = plot
         const { curvesSvg, curvesX, curvesY } = this.elements[type]
         const selector = this.selectorsMap[type]
+
+        if (!curvesSvg) return
 
         // Stack the data
         const states = statesMap[xlabel]
