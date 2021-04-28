@@ -6,13 +6,13 @@
   >
 
     <div class="state-plot-container">
-      <h2 v-if="this.thisPatientLoading || !plotPatient || !plotComponent" class="title">
+      <h2 v-show="!showPatient" class="title">
         A. Patient Model with Molecular Classification
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
         <div class="wait-warning">Hold still! It takes just a couple of seconds...</div>
       </h2>
-      <div v-else>
+      <div v-show="showPatient">
         <!-- This Patient Graph -->
         <sui-button-group>
           <sui-button
@@ -38,12 +38,12 @@
     </div>
 
     <div class="state-plot-container">
-      <h2 v-if="this.newLoading || !plotNew || !plotEln" class="title">
+      <h2 v-show="!showAverageCategory" class="title">
         B. Average Patient by Risk Score
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div v-else>
+      <div v-show="showAverageCategory">
 
         <!-- Classification Graphs NEW/ELN -->
         <sui-button-group>
@@ -77,12 +77,12 @@
     </div>
 
     <div class="state-plot-container">
-      <h2 v-if="this.newLoading || !plotComponent" class="title">
+      <h2 v-show="!showAveragePatient" class="title">
         C. Average Patient by Molecular Classification
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
-      <div v-else>
+      <div v-show="showAveragePatient">
         <!-- Main Component Graph -->
         <h2 class="title">
           C. Average Patient in
@@ -135,18 +135,10 @@ export default {
     }
   },
   mounted() {
-    this.updatePlots()
+    this.renderPlots()
   },
   updated() {
-    Vue.nextTick(() => (this.renderPlots()))
-  },
-  watch: {
-    newCategory() {
-      Vue.nextTick(() => (this.renderPlots()))
-    },
-    elnCategory() {
-      Vue.nextTick(() => (this.renderPlots()))
-    },
+    Vue.nextTick(() => (this.updatePlots()))
   },
   computed: {
     ...mapGetters([
@@ -160,6 +152,15 @@ export default {
       'newPrincipleComponent',
       'predictError',
     ]),
+    showPatient() {
+      return !this.thisPatientLoading && this.plotPatient && this.plotComponent
+    },
+    showAverageCategory() {
+      return !this.newLoading && this.plotNew && this.plotEln
+    },
+    showAveragePatient() {
+      return !this.newLoading && this.plotComponent
+    },
     plotPatient() {
       return Object.keys(this.thisPatient).length
     },
