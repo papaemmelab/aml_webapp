@@ -124,7 +124,8 @@ export default {
       'newPrincipleComponent',
       'thisPatientLoading',
       'elnLoading',
-      'newLoading'
+      'newLoading',
+      'hasResults'
     ]),
     filteredPatientMutations() {
       return this.patientMutations

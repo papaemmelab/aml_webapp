@@ -1,36 +1,37 @@
 <template>
   <div id="outcome" class="outcome">
-    <div v-if="hasResults && !predictError">
+    <div v-if="!predictError">
       <!-- Patient Summary -->
-      <div
-        is="sui-header"
-        class="summary-header"
-      >
-        <!-- <i
-          class="angle double left icon"
-          @click="$store.commit('toggleSidebar')"
-        ></i> -->
-        Patient Summary:
+      <div v-if="hasResults">
+        <div
+          is="sui-header"
+          class="summary-header"
+        >
+          Patient Summary:
+        </div>
+        <div class="patient-summary">
+          <patient-summary />
+        </div>
       </div>
-      <div class="patient-summary">
-        <patient-summary />
-      </div>
+
+      <info-home v-else class="main-warning"/>
 
       <!-- Classification Info Tabs-->
       <sui-tab
         :menu="{ tabular: false, attached: true }"
         class="outcome-tabs"
+        :active-index.sync="activeIndex"
       >
         <sui-tab-pane
           title="Patient Risk Assessment"
           id="patient-risk-tab"
+          :disabled="!hasResults"
         >
-          <state-plots v-if="hasResults" />
-          <info-home v-else />
+          <state-plots v-if="hasResults"/>
         </sui-tab-pane>
 
         <sui-tab-pane
-          title="Contributing Factors"
+          title="Patient Contributing Factors"
           :loading="thisPatientLoading"
           :disabled="!hasResults"
         >
@@ -39,14 +40,14 @@
         </sui-tab-pane>
 
         <sui-tab-pane
-          title="Risk Strata"
+          title="Cohort Risk Stratification"
           :loading="averageLoading"
         >
           <risk-plots />
         </sui-tab-pane>
 
         <sui-tab-pane
-          title="Hazard Ratios"
+          title="Cohort Hazard Ratios"
           class="forest-plots"
         >
           <forest-plots />
@@ -70,6 +71,7 @@
 </template>
 
 <script>
+import Vue from 'vue'
 import PatientSummary from '@/components/PatientSummary'
 import StatePlots from '@/components/StatePlots'
 import BetaZPlots from '@/components/BetaZPlots'
@@ -88,7 +90,7 @@ export default {
     TransitionPlot,
     RiskPlots,
     ForestPlots,
-    InfoHome
+    InfoHome,
   },
   computed: {
     ...mapGetters([
@@ -102,6 +104,21 @@ export default {
     loading() {
       return this.elnLoading || this.newLoading || this.thisPatientLoading
     }
+  },
+  watch: {
+    hasResults(value) {
+      // When there're results switch active tab from 'Risk Strata' -> 'Patient Risk'
+      if (value) {
+        Vue.nextTick(() => {this.activeIndex = 0})
+      } else {
+        Vue.nextTick(() => {this.activeIndex = 2})
+      }
+    }
+  },
+  data() {
+    return {
+      activeIndex: 2
+    }
   }
 }
 </script>
@@ -109,6 +126,10 @@ export default {
 <style lang="scss">
 .outcome {
   margin: 24px;
+
+  .main-warning {
+    margin-bottom: 40px;
+  }
 
   .ui.label {
     border-radius: 2px;

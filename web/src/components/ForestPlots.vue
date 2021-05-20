@@ -26,7 +26,7 @@
             >Component</sui-table-header-cell
           >
           <sui-table-header-cell>Hazard Ratio (95% CI)</sui-table-header-cell>
-          <sui-table-header-cell>
+          <sui-table-header-cell class="hazard-ratio-header-plot">
             <svg :width="width + 8" height="50" class="plot-cell">
               <line :x1="getPosx(2)" y1="30" :x2="getPosx(2)" y2="50"></line>
               <line :x1="getPosx(1)" y1="30" :x2="getPosx(1)" y2="50" class="bolder"></line>
@@ -198,6 +198,9 @@ export default {
   h4.titles {
     color: #00113d;
     text-align: center;
+  }
+  .ui.table th.hazard-ratio-header-plot {
+    padding: 0em;
   }
   .ui.table.celled.padded td {
     padding: 0em;
