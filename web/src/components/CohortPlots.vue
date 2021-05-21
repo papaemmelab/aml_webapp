@@ -74,7 +74,7 @@ export default {
 
     renderCohortPlot() {
       // set the dimensions and margins of the graph
-      const margin = { top: 40, right: 10, bottom: 20, left: 10 }
+      const margin = { top: 40, right: 10, bottom: 40, left: 10 }
       const width = this.componentWidth - margin.left - margin.right
       const height = 160 - margin.top - margin.bottom
       const boxWidth = 70
@@ -92,6 +92,9 @@ export default {
         .attr('transform', `translate(${margin.left},${margin.top})`)
 
       const data = this.cohortData
+      const confidenceIntervals = {}
+      const lowCI = 0.025
+      const highCI = 0.975
 
       // Extract the list of dimensions we want to keep in the plot
       const dimensions = this.$d3
@@ -111,6 +114,11 @@ export default {
         const iq = q3 - q1
         const min = q1 - 1.5 * iq > 0 ? q1 - 1.5 * iq : 0
         const max = q3 + 1.5 * iq < maxValInCohort ? q3 + 1.5 * iq : maxValInCohort
+
+        confidenceIntervals[dimension] = [
+          this.$d3.quantile(vals, lowCI),
+          this.$d3.quantile(vals, highCI)
+        ]
 
         y[dimension] = this.$d3
           .scaleLinear()
@@ -146,6 +154,8 @@ export default {
           density
         }
       })
+
+      this.$store.commit('setConfidenceIntervals', confidenceIntervals)
 
       // Build the X scale -> it finds the best position for each Y axis
       const x = this.$d3
@@ -239,6 +249,29 @@ export default {
         .text(d => this.fieldsToPlot[d].label)
         .style('fill', textColor)
         .style('font-size', 16)
+
+      console.log(dimensions)
+
+      // Draw the axis:
+      this.svg
+        .selectAll('violin-ci-text')
+        .data(dimensions)
+        .enter()
+        .append('g')
+        .attr('class', 'violin-ci-text')
+        .attr('transform', d => `translate(${x(d) - boxWidth / 2}, 0)`)
+        // Add axis title
+        .append('text')
+        .style('text-anchor', 'middle')
+        .attr('y', height + 20)
+        .attr('x', boxWidth / 2)
+        .html(d => {
+          const [lowCI, highCI] = confidenceIntervals[d]
+          const units = fieldDefinitions[d].units || ''
+          return `95% CI [${Math.round(lowCI, 1)}, ${Math.round(highCI, 1)}] ${units}`
+        })
+        .style('fill', textColor)
+        .style('font-size', 10)
 
       // Store in component data
       this.x = x

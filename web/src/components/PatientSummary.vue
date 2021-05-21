@@ -88,6 +88,13 @@
       </sui-grid-column>
     </sui-grid-row>
 
+    <sui-grid-row>
+      <span v-if="!isTheModelConfident" class="cohort ci-error">
+        * These values are outside the 95% of the cohort range.
+        Beware the patient model will have lower confidence because of this.
+      </span>
+    </sui-grid-row>
+
     <!-- Cohort Plots -->
     <sui-grid-row id="cohort-row" class="cohort-row">
       <span class="cohort-title">Cohort Distribution (n=3201)</span>
@@ -125,7 +132,8 @@ export default {
       'thisPatientLoading',
       'elnLoading',
       'newLoading',
-      'hasResults'
+      'hasResults',
+      'confidenceIntervals',
     ]),
     filteredPatientMutations() {
       return this.patientMutations
@@ -137,6 +145,11 @@ export default {
       }
       return value
     },
+    isTheModelConfident() {
+      return Object.keys(this.patientData).every((fieldName) => {
+        this.validateCI(fieldName, this.patientData[fieldName])
+      })
+    }
   },
   methods: {
     displayMutationList(mutationTypeList) {
@@ -151,7 +164,23 @@ export default {
         ? fieldDefinitions[fieldName].values[fieldValue]
         : fieldValue
       let units = fieldDefinitions[fieldName].units || ''
-      return `${value} ${units}`
+
+      const isConfident = this.validateCI(fieldName, fieldValue)
+
+      return isConfident
+        ? `${value} ${units}`
+        : `<span class="ci-error">${value} ${units} *</span>`
+    },
+    validateCI(fieldName, fieldValue) {
+      if (fieldName in this.confidenceIntervals) {
+        const [lowCI, highCI] = this.confidenceIntervals[fieldName]
+        if (fieldValue < lowCI) {
+          return false
+        } else if (fieldValue > highCI) {
+          return false
+        }
+      }
+      return true
     }
   }
 }
@@ -177,6 +206,16 @@ export default {
       min-width: 190px;
       margin-right: 8px;
       line-height: 18px;
+    }
+  }
+  .ci-error {
+    color: #ff2525;
+    text-align: center;
+    width: 100%;
+    &.cohort {
+      border-top: 1px solid #edeffa;
+      margin: -1px;
+      padding: 10px;
     }
   }
   h4.summary-subheader, div.summary-content {

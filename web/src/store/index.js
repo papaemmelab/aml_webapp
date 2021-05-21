@@ -26,6 +26,14 @@ export default new Vuex.Store({
     averageLoading: false,
     isSidebarVisible: true,
     predictError: 0,
+    confidenceIntervals: {
+      // Cached
+      age: [21.7467488022, 73],
+      bm_blasts: [12, 98],
+      hb: [5.1499977, 85],
+      plt: [10, 301],
+      wbc: [0.9, 201.5],
+    },
   },
   getters: {
     patientData: (state) => state.patientData,
@@ -48,6 +56,7 @@ export default new Vuex.Store({
       !!Object.keys(state.elnClassification).length ||
       !!Object.keys(state.thisPatient).length,
     predictError: (state) => state.predictError,
+    confidenceIntervals: (state) => state.confidenceIntervals,
   },
   mutations: {
     updatePatientData(state, patientData) {
@@ -85,6 +94,9 @@ export default new Vuex.Store({
     },
     updatePredictError(state, value) {
       state.predictError = value
+    },
+    setConfidenceIntervals(state, value) {
+      state.confidenceIntervals = value
     },
   },
   actions: {},

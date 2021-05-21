@@ -1,8 +1,10 @@
 <template>
   <div id="outcome" class="outcome">
     <div v-if="!predictError">
+
       <!-- Patient Summary -->
-      <div v-if="hasResults">
+      <!-- <div v-if="hasResults"> -->
+      <div>
         <div
           is="sui-header"
           class="summary-header"
@@ -14,7 +16,7 @@
         </div>
       </div>
 
-      <info-home v-else class="main-warning"/>
+      <!-- <info-home v-else class="main-warning"/> -->
 
       <!-- Classification Info Tabs-->
       <sui-tab
