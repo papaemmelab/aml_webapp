@@ -38,6 +38,15 @@ const colorMap = {
   'Death without CR': '#B30000',
 }
 
+const errorMap = {
+  Alive: 'se1',
+  'Alive in CR': 'se2',
+  'Alive in Relapse': 'se3',
+  'Death in CR': 'se4',
+  'Death in Relapse': 'se5',
+  'Death without CR': 'se6',
+}
+
 // set the dimensions and margins of the graph
 const margin = { top: 40, right: 60, bottom: 60, left: 60 }
 const width = 500 - margin.left - margin.right
@@ -416,8 +425,75 @@ export default {
         .text('Probability (in %)')
         .attr('font-family', 'sans-serif')
 
+      // Error Bars
+      const errorTickHeight = 6
+      const errorBars = barsSvg
+        .selectAll('.errors')
+        .data(states)
+        .enter()
+        .append('g')
+        .attr('class', 'errors')
+
+      // main error bar
+      errorBars
+        .append('line')
+        .attr('class', 'error-bar')
+        .attr('y1', (d) => barsY(d))
+        .attr('y2', (d) => barsY(d))
+        .attr('x1', () => barsX(0))
+        .attr('x2', () => barsX(0))
+        .attr('stroke', 'black')
+        .attr('stroke-width', '1px')
+        .attr('fill', 'none')
+
+      // error bar left tick
+      errorBars
+        .append('line')
+        .attr('class', 'error-bar-left')
+        .attr('y1', (d) => barsY(d) - errorTickHeight)
+        .attr('y2', (d) => barsY(d) + errorTickHeight)
+        .attr('x1', () => barsX(0))
+        .attr('x2', () => barsX(0))
+        .attr('stroke', 'black')
+        .attr('stroke-width', '1px')
+        .attr('fill', 'none')
+
+      // error bar right tick
+      errorBars
+        .append('line')
+        .attr('class', 'error-bar-right')
+        .attr('y1', (d) => barsY(d) - errorTickHeight)
+        .attr('y2', (d) => barsY(d) + errorTickHeight)
+        .attr('x1', () => barsX(0))
+        .attr('x2', () => barsX(0))
+        .attr('stroke', 'black')
+        .attr('stroke-width', '1px')
+        .attr('fill', 'none')
+
       // Initialize in 1st timepoint
       this.updateBarPlots(1)
+    },
+
+    /*
+      Crit for 95% Confidence Interval, which corresponds to +/-z for 2.5% and 97.5%.
+
+      qnorm((1 - 0.95) / 2, (lower.tail = FALSE))
+      [1] 1.959964
+    */
+    confidenceInterval(prob, se, bound) {
+      if (!prob) return 0.25 // lines perfectly with Y axis
+
+      const crit = 1.959964
+      const upper = Math.exp(Math.log(prob) + (crit * se) / prob)
+      const lower = Math.exp(Math.log(prob) - (crit * se) / prob)
+
+      console.log(prob, se, bound, upper, lower)
+
+      if (bound === 'upper') {
+        return upper < 100 ? upper : 100
+      } else if (bound === 'lower') {
+        return lower > 0 ? lower : 0
+      }
     },
 
     updateBarPlots(d) {
@@ -457,10 +533,11 @@ export default {
         let timeStates = states.map((state) => ({
           state,
           value: Math.round(stateValues[state] * 100),
+          error: stateValues[errorMap[state]] * 100,
         }))
         if (plot.xlabel == 'CR') {
-          const dummy1 = { state: ' ', value: 0 }
-          const dummy2 = { state: '  ', value: 0 }
+          const dummy1 = { state: ' ', value: 0, error: 0 }
+          const dummy2 = { state: '  ', value: 0, error: 0 }
           timeStates = [
             dummy1,
             timeStates[1],
@@ -492,6 +569,45 @@ export default {
               return `${d.value}%`
             }
           })
+
+        console.log(timeStates)
+
+        // Add Error Bars
+        this.d3
+          .selectAll(`${selector} .errors line.error-bar`)
+          .data(timeStates)
+          .transition()
+          .duration(500)
+          .attr('x1', (d) =>
+            barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
+          )
+          .attr('x2', (d) =>
+            barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
+          )
+
+        this.d3
+          .selectAll(`${selector} .errors line.error-bar-left`)
+          .data(timeStates)
+          .transition()
+          .duration(500)
+          .attr('x1', (d) =>
+            barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
+          )
+          .attr('x2', (d) =>
+            barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
+          )
+
+        this.d3
+          .selectAll(`${selector} .errors line.error-bar-right`)
+          .data(timeStates)
+          .transition()
+          .duration(500)
+          .attr('x1', (d) =>
+            barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
+          )
+          .attr('x2', (d) =>
+            barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
+          )
 
         // Update Bar Title
         const year = Math.round((d + Number.EPSILON) * 10) / 10
