@@ -47,6 +47,15 @@ const errorMap = {
   'Death without CR': 'se6',
 }
 
+const colorErrorMap = {
+  Alive: '#668c4c66',
+  'Alive in CR': '#a0c26e66',
+  'Alive in Relapse': '#dae5af66',
+  'Death in CR': '#FC8D5966',
+  'Death in Relapse': '#E34A3366',
+  'Death without CR': '#B3000066',
+}
+
 // set the dimensions and margins of the graph
 const margin = { top: 40, right: 60, bottom: 60, left: 60 }
 const width = 500 - margin.left - margin.right
@@ -118,6 +127,8 @@ export default {
         .domain([0, 1])
         .range([height, 0])
 
+      this.curvesY = curvesY
+
       curvesSvg
         .append('g')
         .attr('class', 'curves-axis')
@@ -166,7 +177,32 @@ export default {
         .append('path')
         .attr('class', 'area')
         .style('fill', (d) => colorMap[d.key])
+        // .style('fill', (d) => 'transparent') //colorMap[d.key])
         .attr('d', area)
+
+      // Show the errors
+      const errors = this.d3
+        .area()
+        .x((d) => curvesX(d.data.time))
+        .y0(this.updateLowerSedimentErrorCurve)
+        .y1(this.updateUpperSedimentErrorCurve)
+        .curve(this.d3.curveBasis)
+
+      curvesSvg
+        .selectAll('.se-layer')
+        .data(stackedData)
+        .enter()
+        .append('g')
+        .attr('class', 'se-layer')
+        .style('pointer-events', 'none')
+        .append('path')
+        .attr('class', 'se-area')
+        // .style('fill', (d) => '#ffffff99')
+        .style('fill', '#ffffff66')
+        .style('stroke', 'black')
+        .style('stroke-dasharray', 4)
+        .style('stroke-width', '1px')
+        .attr('d', errors)
 
       // Add line between alive and death
       const lifeCurve = this.d3
@@ -221,7 +257,7 @@ export default {
             .selectAll('.layer')
             .transition()
             .duration(500)
-            .attr('opacity', (_, j) => (j != i ? 0.4 : 1))
+            .attr('opacity', (_, j) => (j != i ? 0 : 1))
 
           // Show areas borders
           this.d3
@@ -275,7 +311,24 @@ export default {
         curvesY,
       }
     },
+    updateLowerSedimentErrorCurve(d, i, s) {
+      const prob = (d[1] || 0) * 100
+      const se = d.data[errorMap[s.key]] * 100
+      const lowerBound = this.confidenceInterval(prob, se, 'lower')
 
+      return this.curvesY(lowerBound / 100)
+    },
+    updateUpperSedimentErrorCurve(d, i, s) {
+      const prob = (d[1] || 0) * 100
+      const se = d.data[errorMap[s.key]] * 100
+      const upperBound = this.confidenceInterval(prob, se, 'upper')
+
+      if (s.key === 'Alive in CR' && i % 10 == 0) {
+        console.log(s.key, errorMap[s.key], d.data, se, upperBound)
+      }
+
+      return this.curvesY(upperBound / 100)
+    },
     updateCurvePlots(plots) {
       plots.forEach((plot) => {
         const { data, type, xlabel } = plot
@@ -298,12 +351,28 @@ export default {
           .curve(this.d3.curveBasis)
 
         curvesSvg
-          .selectAll(`${selector} .area`)
+          .selectAll(`${selector} .layer .area`)
           .data(stackedData)
           .transition()
           .duration(500)
           .style('fill', (d) => colorMap[d.key])
           .attr('d', area)
+
+        // Show the errors
+        const errors = this.d3
+          .area()
+          .x((d) => curvesX(d.data.time))
+          .y0(this.updateLowerSedimentErrorCurve)
+          .y1(this.updateUpperSedimentErrorCurve)
+          .curve(this.d3.curveBasis)
+
+        curvesSvg
+          .selectAll(`${selector} .se-layer .se-area`)
+          .data(stackedData)
+          .transition()
+          .duration(500)
+          .style('fill', '#fffff66')
+          .attr('d', errors)
 
         // Add line between alive and death
         const lifeCurve = this.d3
@@ -370,6 +439,7 @@ export default {
         .attr('x', () => barsX(0))
         .attr('width', () => barsWidth - barsX(0))
 
+      const verticalAdjust = 0
       barsSvg
         .selectAll('.bar-labels')
         .data(states)
@@ -377,7 +447,7 @@ export default {
         .append('g')
         .attr('class', 'bar-labels')
         .append('text')
-        .attr('y', (d) => barsY(d))
+        .attr('y', (d) => barsY(d) - verticalAdjust)
         .attr('x', () => barsX(0))
         .attr('text-anchor', 'start')
         .attr('font-size', '15px')
@@ -396,6 +466,7 @@ export default {
       barsSvg
         .append('g')
         .attr('class', 'barYlabel')
+        .style('transform', 'translate(-0.5px, 0px)')
         .call(
           this.d3
             .axisLeft(barsY)
@@ -438,8 +509,8 @@ export default {
       errorBars
         .append('line')
         .attr('class', 'error-bar')
-        .attr('y1', (d) => barsY(d))
-        .attr('y2', (d) => barsY(d))
+        .attr('y1', (d) => barsY(d) + verticalAdjust)
+        .attr('y2', (d) => barsY(d) + verticalAdjust)
         .attr('x1', () => barsX(0))
         .attr('x2', () => barsX(0))
         .attr('stroke', 'black')
@@ -450,8 +521,8 @@ export default {
       errorBars
         .append('line')
         .attr('class', 'error-bar-left')
-        .attr('y1', (d) => barsY(d) - errorTickHeight)
-        .attr('y2', (d) => barsY(d) + errorTickHeight)
+        .attr('y1', (d) => barsY(d) - errorTickHeight + verticalAdjust)
+        .attr('y2', (d) => barsY(d) + errorTickHeight + verticalAdjust)
         .attr('x1', () => barsX(0))
         .attr('x2', () => barsX(0))
         .attr('stroke', 'black')
@@ -462,8 +533,8 @@ export default {
       errorBars
         .append('line')
         .attr('class', 'error-bar-right')
-        .attr('y1', (d) => barsY(d) - errorTickHeight)
-        .attr('y2', (d) => barsY(d) + errorTickHeight)
+        .attr('y1', (d) => barsY(d) - errorTickHeight + verticalAdjust)
+        .attr('y2', (d) => barsY(d) + errorTickHeight + verticalAdjust)
         .attr('x1', () => barsX(0))
         .attr('x2', () => barsX(0))
         .attr('stroke', 'black')
@@ -481,13 +552,11 @@ export default {
       [1] 1.959964
     */
     confidenceInterval(prob, se, bound) {
-      if (!prob) return 0.25 // lines perfectly with Y axis
+      if (!prob) return 0 // lines perfectly with Y axis
 
       const crit = 1.959964
       const upper = Math.exp(Math.log(prob) + (crit * se) / prob)
       const lower = Math.exp(Math.log(prob) - (crit * se) / prob)
-
-      console.log(prob, se, bound, upper, lower)
 
       if (bound === 'upper') {
         return upper < 100 ? upper : 100
@@ -563,14 +632,16 @@ export default {
           .data(timeStates)
           .transition()
           .duration(500)
-          .attr('x', (d) => barsX(d.value / 100) + 10)
+          // .attr('x', (d) => barsX(d.value / 100) + 10)
+          .attr('x', (d) => {
+            const upperSe = this.confidenceInterval(d.value, d.error, 'upper')
+            return barsX(upperSe / 100) + 5
+          })
           .text((d) => {
             if (!(d.state == ' ' || d.state == '  ')) {
               return `${d.value}%`
             }
           })
-
-        console.log(timeStates)
 
         // Add Error Bars
         this.d3
@@ -591,10 +662,10 @@ export default {
           .transition()
           .duration(500)
           .attr('x1', (d) =>
-            barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
+            barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
           )
           .attr('x2', (d) =>
-            barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
+            barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
           )
 
         this.d3
@@ -603,10 +674,10 @@ export default {
           .transition()
           .duration(500)
           .attr('x1', (d) =>
-            barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
+            barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
           )
           .attr('x2', (d) =>
-            barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
+            barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
           )
 
         // Update Bar Title

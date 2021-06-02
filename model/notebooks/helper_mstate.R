@@ -124,7 +124,7 @@ make_labelled_plot <- function(df_steps,
       size = cex
     ) 
     
-  return(p)
+  return(p)cc 
 }
 
 

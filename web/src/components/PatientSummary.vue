@@ -147,7 +147,7 @@ export default {
     },
     isTheModelConfident() {
       return Object.keys(this.patientData).every((fieldName) => {
-        this.validateCI(fieldName, this.patientData[fieldName])
+        return this.validateCI(fieldName, this.patientData[fieldName])
       })
     }
   },

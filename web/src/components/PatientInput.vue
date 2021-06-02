@@ -484,7 +484,8 @@ export default {
         if (formData[field] < lowCI) {
           this.lowConfidence.push(`
             <p>
-              97.5% of the patients of the cohort have a greater <b>${label}</b> value.
+              97.5% of the patients of the cohort have a
+              <span class="underlined">greater</span> <b>${label}</b> value.
             </p>
             <p>
               Patient has <b>${formData[field]} ${units}</b>.
@@ -495,7 +496,8 @@ export default {
         } else if (formData[field] > highCI) {
           this.lowConfidence.push(`
             <p>
-              97.5% of the patients of the cohort have a lower <b>${label}</b> value.
+              97.5% of the patients of the cohort have a
+              <span class="underlined">lower</span> <b>${label}</b> value.
             </p>
             <p>
               Patient has <b>${formData[field]} ${units}</b>.
@@ -759,6 +761,9 @@ export default {
   }
   .warning-modal .ui.standard.modal{
     width: 640px;
+  }
+  .underlined {
+    text-decoration: underline;
   }
 }
 </style>
