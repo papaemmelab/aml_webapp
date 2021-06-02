@@ -35,7 +35,7 @@ const colorMap = {
   'Alive in Relapse': '#dae5af',
   'Death in CR': '#FC8D59',
   'Death in Relapse': '#E34A33',
-  'Death without CR': '#B30000',
+  'Death without CR': '#B30000dd',
 }
 
 const errorMap = {
@@ -249,6 +249,7 @@ export default {
         .style('opacity', '1')
 
       // Area Opacity on hover
+      const opacity = 0
       curvesSvg
         .selectAll('.layer')
         .on('mouseenter', (d, i, dim) => {
@@ -257,7 +258,19 @@ export default {
             .selectAll('.layer')
             .transition()
             .duration(500)
-            .attr('opacity', (_, j) => (j != i ? 0 : 1))
+            .attr('opacity', (_, j) => (j === i ? 1 : opacity))
+
+          curvesSvg
+            .selectAll('.se-layer')
+            .transition()
+            .duration(500)
+            .attr('opacity', (_, j) => (j === i || j === i - 1 ? 1 : opacity))
+
+          curvesSvg
+            .selectAll('.state-plot-label')
+            .transition()
+            .duration(500)
+            .attr('opacity', (_, j) => (j === i ? 1 : opacity))
 
           // Show areas borders
           this.d3
@@ -281,6 +294,18 @@ export default {
           // Show Areas Normal Opacity
           curvesSvg
             .selectAll('.layer')
+            .transition()
+            .duration(500)
+            .attr('opacity', '1')
+
+          curvesSvg
+            .selectAll('.se-layer')
+            .transition()
+            .duration(500)
+            .attr('opacity', '1')
+
+          curvesSvg
+            .selectAll('.state-plot-label')
             .transition()
             .duration(500)
             .attr('opacity', '1')
@@ -315,18 +340,12 @@ export default {
       const prob = (d[1] || 0) * 100
       const se = d.data[errorMap[s.key]] * 100
       const lowerBound = this.confidenceInterval(prob, se, 'lower')
-
       return this.curvesY(lowerBound / 100)
     },
     updateUpperSedimentErrorCurve(d, i, s) {
       const prob = (d[1] || 0) * 100
       const se = d.data[errorMap[s.key]] * 100
       const upperBound = this.confidenceInterval(prob, se, 'upper')
-
-      if (s.key === 'Alive in CR' && i % 10 == 0) {
-        console.log(s.key, errorMap[s.key], d.data, se, upperBound)
-      }
-
       return this.curvesY(upperBound / 100)
     },
     updateCurvePlots(plots) {
