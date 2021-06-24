@@ -1,20 +1,8 @@
 <template>
   <div id="risk-plots" class="transition-plots">
     <div class="buttons">
-      <sui-button-group>
-        <sui-button
-          @click="timeFromDiagnosis = true"
-          :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-          >from Diagnosis</sui-button
-        >
-        <sui-button
-          @click="timeFromDiagnosis = false"
-          :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-          >from CR</sui-button
-        >
-      </sui-button-group>
 
-      <sui-button-group>
+      <sui-button-group class="left">
         <sui-button
           @click="risk = 'favorable'"
           :class="[risk === 'favorable' ? 'active' : 'inactive']"
@@ -31,6 +19,33 @@
           >Adverse</sui-button
         >
       </sui-button-group>
+
+      <sui-button-group class="left">
+        <sui-button
+          @click="timeFromDiagnosis = true"
+          :class="[timeFromDiagnosis ? 'active' : 'inactive']"
+          >from Diagnosis</sui-button
+        >
+        <sui-button
+          @click="timeFromDiagnosis = false"
+          :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
+          >from CR</sui-button
+        >
+      </sui-button-group>
+
+      <sui-button-group class="right">
+        <sui-button
+          @click="showCIErrors = true"
+          :class="[showCIErrors ? 'active' : 'inactive']"
+          >Show 95% CI</sui-button
+        >
+        <sui-button
+          @click="showCIErrors = false"
+          :class="[!showCIErrors ? 'active' : 'inactive']"
+          >Hide</sui-button
+        >
+      </sui-button-group>
+
     </div>
     <br>
     <br>
@@ -73,7 +88,6 @@
         </h2>
         <div id="new-chart" class="center-flex"></div>
       </div>
-
     </div>
   </div>
 </template>

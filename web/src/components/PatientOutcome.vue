@@ -3,7 +3,6 @@
     <div v-if="!predictError">
 
       <!-- Patient Summary -->
-      <!-- <div v-if="hasResults"> -->
       <div>
         <div
           is="sui-header"
@@ -15,8 +14,6 @@
           <patient-summary />
         </div>
       </div>
-
-      <!-- <info-home v-else class="main-warning"/> -->
 
       <!-- Classification Info Tabs-->
       <sui-tab

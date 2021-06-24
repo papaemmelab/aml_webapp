@@ -66,9 +66,33 @@ const barsWidth = width / 2
 const barHeight = 40
 
 export default {
+  data() {
+    return {
+      showCIErrors: true
+    }
+  },
+  watch: {
+    showCIErrors() {
+      this.showOrHideErrors()
+    }
+  },
   methods: {
     mount() {
       this.plots.forEach((plot) => this.createCurvePlot(plot))
+    },
+
+    showOrHideErrors() {
+      this.$d3
+        .selectAll(`.se-layer`)
+        .transition()
+        .duration(300)
+        .attr('opacity', this.showCIErrors ? 1 : 0)
+
+      this.$d3
+        .selectAll(`.sediment-errors`)
+        .transition()
+        .duration(300)
+        .attr('opacity', this.showCIErrors ? 1 : 0)
     },
 
     updatePlots() {
@@ -265,7 +289,7 @@ export default {
             .selectAll('.se-layer')
             .transition()
             .duration(300)
-            .attr('opacity', (_, j) => (j === i ? 1 : opacity))
+            .attr('opacity', (_, j) => (j === i ? (this.showCIErrors ? 1 : 0) : opacity))
 
           curvesSvg
             .selectAll('.se-layer .se-area')
@@ -309,7 +333,7 @@ export default {
             .selectAll('.se-layer')
             .transition()
             .duration(300)
-            .attr('opacity', '1')
+            .attr('opacity', this.showCIErrors ? 1 : 0)
 
           curvesSvg
             .selectAll('.se-layer .se-area')
@@ -349,18 +373,21 @@ export default {
         curvesY,
       }
     },
+
     updateLowerSedimentErrorCurve(d, i, s) {
       const prob = (d[1] || 0) * 100
       const se = d.data[errorMap[s.key]] * 100
       const lowerBound = this.confidenceInterval(prob, se, 'lower')
       return this.curvesY(lowerBound / 100)
     },
+
     updateUpperSedimentErrorCurve(d, i, s) {
       const prob = (d[1] || 0) * 100
       const se = d.data[errorMap[s.key]] * 100
       const upperBound = this.confidenceInterval(prob, se, 'upper')
       return this.curvesY(upperBound / 100)
     },
+
     updateCurvePlots(plots) {
       plots.forEach((plot) => {
         const { data, type, xlabel } = plot
@@ -531,11 +558,11 @@ export default {
       // Error Bars
       const errorTickHeight = 6
       const errorBars = barsSvg
-        .selectAll('.errors')
+        .selectAll('.sediment-errors')
         .data(states)
         .enter()
         .append('g')
-        .attr('class', 'errors')
+        .attr('class', 'sediment-errors')
 
       // main error bar
       errorBars
@@ -677,7 +704,7 @@ export default {
 
         // Add Error Bars
         this.d3
-          .selectAll(`${selector} .errors line.error-bar`)
+          .selectAll(`${selector} .sediment-errors line.error-bar`)
           .data(timeStates)
           .transition()
           .duration(300)
@@ -689,7 +716,7 @@ export default {
           )
 
         this.d3
-          .selectAll(`${selector} .errors line.error-bar-left`)
+          .selectAll(`${selector} .sediment-errors line.error-bar-left`)
           .data(timeStates)
           .transition()
           .duration(300)
@@ -701,7 +728,7 @@ export default {
           )
 
         this.d3
-          .selectAll(`${selector} .errors line.error-bar-right`)
+          .selectAll(`${selector} .sediment-errors line.error-bar-right`)
           .data(timeStates)
           .transition()
           .duration(300)
@@ -722,16 +749,16 @@ export default {
         this.d3
           .select(`${selector} .bar-title text`)
           .html(
-            `At time ${year} year(s). Survival Prob. <tspan class="survival-odds">${survivalProbability}%</tspan>`
+            `At time ${year} year(s). Survival Prob.
+            <tspan class="survival-odds">${survivalProbability}%</tspan>`
           )
           .style('font-size', '18px')
 
         this.d3
           .selectAll('text.x-axis-label')
           .text(
-            `Time from ${
-              plot.xlabel == 'CR' ? 'Complete Remission' : plot.xlabel
-            } (Years)`
+            `Time from ${plot.xlabel == 'CR' ? 'Complete Remission' : plot.xlabel}
+            (Years)`
           )
       })
     },

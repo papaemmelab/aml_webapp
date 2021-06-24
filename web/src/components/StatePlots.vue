@@ -14,16 +14,32 @@
       </h2>
       <div v-show="showPatient">
         <!-- This Patient Graph -->
-        <sui-button-group>
-          <sui-button
-            @click="toggleDiagnosisCR(true)"
-            :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-          >from Diagnosis</sui-button>
-          <sui-button
-            @click="toggleDiagnosisCR(false)"
-            :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-          >from CR</sui-button>
-        </sui-button-group>
+
+        <div class="buttons">
+          <sui-button-group class="right">
+            <sui-button
+              @click="showCIErrors = true"
+              :class="[showCIErrors ? 'active' : 'inactive']"
+              >Show 95% CI</sui-button
+            >
+            <sui-button
+              @click="showCIErrors = false"
+              :class="[!showCIErrors ? 'active' : 'inactive']"
+              >Hide</sui-button
+            >
+          </sui-button-group>
+
+          <sui-button-group class="right">
+            <sui-button
+              @click="toggleDiagnosisCR(true)"
+              :class="[timeFromDiagnosis ? 'active' : 'inactive']"
+            >from Diagnosis</sui-button>
+            <sui-button
+              @click="toggleDiagnosisCR(false)"
+              :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
+            >from CR</sui-button>
+          </sui-button-group>
+        </div>
 
         <h2 class="title">
           A. Patient Model with
@@ -46,16 +62,18 @@
       <div v-show="showAverageCategory">
 
         <!-- Classification Graphs NEW/ELN -->
-        <sui-button-group>
-          <sui-button
-            @click="toggleNewELN(true)"
-            :class="[newProposal ? 'active' : 'inactive']"
-          >Tazi et al</sui-button>
-          <sui-button
-            @click="toggleNewELN(false)"
-            :class="[!newProposal ? 'active' : 'inactive']"
-          >ELN 2017</sui-button>
-        </sui-button-group>
+        <div class="buttons">
+          <sui-button-group class="right">
+            <sui-button
+              @click="toggleNewELN(true)"
+              :class="[newProposal ? 'active' : 'inactive']"
+            >Tazi et al</sui-button>
+            <sui-button
+              @click="toggleNewELN(false)"
+              :class="[!newProposal ? 'active' : 'inactive']"
+            >ELN 2017</sui-button>
+          </sui-button-group>
+        </div>
 
         <h2 class="title">
           B. Average
@@ -285,16 +303,22 @@ export default {
   }
   .ui.buttons {
     border: 1px solid #edeffa;
-    border-radius: 5px;
+    border-radius: 2px;
     background: #f6f9ff;
     box-shadow: 0px 7px 20px rgba(130, 122, 132, 0.05);
     height: 40px;
-    float: right;
+    margin-left: 12px;
     margin-right: 12px;
+    &.left {
+      float: left;
+    }
+    &.right {
+      float: right;
+    }
     .active {
       color: white;
       background: #2e68bd;
-      border-radius: 5px;
+      border-radius: 2px;
       height: 34px;
       margin: 2px;
       box-shadow: 0px 7px 20px rgba(130, 122, 132, 0.05);
@@ -302,6 +326,14 @@ export default {
     .inactive {
       color: #7d859b;
       background: transparent;
+    }
+    .button:first-child {
+      border-radius: 2px;
+      margin: 2px;
+    }
+    .button:last-child {
+      border-radius: 2px;
+      margin: 2px;
     }
   }
   .ui.label.title-label {
