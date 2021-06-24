@@ -197,7 +197,6 @@ export default {
         .style('pointer-events', 'none')
         .append('path')
         .attr('class', 'se-area')
-        // .style('fill', (d) => '#ffffff99')
         .style('fill', '#ffffff66')
         .style('stroke', 'black')
         .style('stroke-dasharray', 4)
@@ -219,6 +218,7 @@ export default {
         .attr('fill', 'none')
         .attr('stroke', 'black')
         .attr('stroke-width', 2.5)
+        .style('pointer-events', 'none')
 
       // Show the labels
       curvesSvg
@@ -228,7 +228,7 @@ export default {
         .append('text')
         .attr('text-anchor', 'end')
         .attr('font-family', 'sans-serif')
-        .attr('y', (d, i) => {
+        .attr('y', (_, i) => {
           const pN = Math.floor(0.98 * stackedData[i].length)
           const lastStateTimePoint = stackedData[i][pN]
           return (
@@ -238,6 +238,7 @@ export default {
         .attr('x', () => curvesWidth - 20)
         .text((d) => d)
         .attr('class', 'state-plot-label')
+        .style('pointer-events', 'none')
 
       // Create the black vertical line to follow mouse
       this.d3
@@ -245,7 +246,7 @@ export default {
         .append('path')
         .attr('class', 'vertical-line')
         .style('stroke', 'black')
-        .style('stroke-width', '1px')
+        .style('stroke-width', '1.2px')
         .style('opacity', '1')
 
       // Area Opacity on hover
@@ -257,19 +258,25 @@ export default {
           curvesSvg
             .selectAll('.layer')
             .transition()
-            .duration(500)
+            .duration(300)
             .attr('opacity', (_, j) => (j === i ? 1 : opacity))
 
           curvesSvg
             .selectAll('.se-layer')
             .transition()
-            .duration(500)
-            .attr('opacity', (_, j) => (j === i || j === i - 1 ? 1 : opacity))
+            .duration(300)
+            .attr('opacity', (_, j) => (j === i ? 1 : opacity))
+
+          curvesSvg
+            .selectAll('.se-layer .se-area')
+            .transition()
+            .duration(300)
+            .style('fill', (d, j) => j === i ? colorMap[d.key] + '99' : '#ffffff66')
 
           curvesSvg
             .selectAll('.state-plot-label')
             .transition()
-            .duration(500)
+            .duration(300)
             .attr('opacity', (_, j) => (j === i ? 1 : opacity))
 
           // Show areas borders
@@ -295,19 +302,25 @@ export default {
           curvesSvg
             .selectAll('.layer')
             .transition()
-            .duration(500)
+            .duration(300)
             .attr('opacity', '1')
 
           curvesSvg
             .selectAll('.se-layer')
             .transition()
-            .duration(500)
+            .duration(300)
             .attr('opacity', '1')
+
+          curvesSvg
+            .selectAll('.se-layer .se-area')
+            .transition()
+            .duration(300)
+            .style('fill', '#ffffff66')
 
           curvesSvg
             .selectAll('.state-plot-label')
             .transition()
-            .duration(500)
+            .duration(300)
             .attr('opacity', '1')
 
           this.d3
@@ -373,7 +386,7 @@ export default {
           .selectAll(`${selector} .layer .area`)
           .data(stackedData)
           .transition()
-          .duration(500)
+          .duration(300)
           .style('fill', (d) => colorMap[d.key])
           .attr('d', area)
 
@@ -389,7 +402,7 @@ export default {
           .selectAll(`${selector} .se-layer .se-area`)
           .data(stackedData)
           .transition()
-          .duration(500)
+          .duration(300)
           .style('fill', '#fffff66')
           .attr('d', errors)
 
@@ -404,7 +417,7 @@ export default {
           .selectAll(`${selector} .line`)
           .data(() => [stackedData[3]])
           .transition()
-          .duration(500)
+          .duration(300)
           .attr('fill', 'none')
           .attr('stroke', 'black')
           .attr('d', lifeCurve)
@@ -414,7 +427,7 @@ export default {
           .selectAll(`${selector} .state-plot-label`)
           .data(() => (xlabel === 'Diagnosis' ? states : updateStates))
           .transition()
-          .duration(500)
+          .duration(300)
           .attr('y', (d, i) => {
             const pN = Math.floor(0.98 * stackedData[i].length)
             const lastStateTimePoint = stackedData[i][pN]
@@ -640,7 +653,7 @@ export default {
           .selectAll(`${selector} .bar rect`)
           .data(timeStates)
           .transition()
-          .duration(500)
+          .duration(300)
           .attr('x', () => 0)
           .attr('y', (d) => barsY(d.state) - barHeight / 2)
           .attr('width', (d) => barsX(d.value / 100))
@@ -650,7 +663,7 @@ export default {
           .selectAll(`${selector} .bar-labels text`)
           .data(timeStates)
           .transition()
-          .duration(500)
+          .duration(300)
           // .attr('x', (d) => barsX(d.value / 100) + 10)
           .attr('x', (d) => {
             const upperSe = this.confidenceInterval(d.value, d.error, 'upper')
@@ -667,7 +680,7 @@ export default {
           .selectAll(`${selector} .errors line.error-bar`)
           .data(timeStates)
           .transition()
-          .duration(500)
+          .duration(300)
           .attr('x1', (d) =>
             barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
           )
@@ -679,7 +692,7 @@ export default {
           .selectAll(`${selector} .errors line.error-bar-left`)
           .data(timeStates)
           .transition()
-          .duration(500)
+          .duration(300)
           .attr('x1', (d) =>
             barsX(this.confidenceInterval(d.value, d.error, 'lower') / 100)
           )
@@ -691,7 +704,7 @@ export default {
           .selectAll(`${selector} .errors line.error-bar-right`)
           .data(timeStates)
           .transition()
-          .duration(500)
+          .duration(300)
           .attr('x1', (d) =>
             barsX(this.confidenceInterval(d.value, d.error, 'upper') / 100)
           )
