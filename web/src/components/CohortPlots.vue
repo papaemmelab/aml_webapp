@@ -267,7 +267,9 @@ export default {
         .attr('x', boxWidth / 2)
         .html(d => {
           const [lowCI, highCI] = confidenceIntervals[d]
-          const units = fieldDefinitions[d].units || ''
+          const units = (fieldDefinitions[d].units || '')
+            .replace('<sup>', '<tspan baseline-shift="super" class="sup">')
+            .replace('</sup>', '</tspan>')
           return `95% CI [${Math.round(lowCI, 1)}, ${Math.round(highCI, 1)}] ${units}`
         })
         .style('fill', textColor)
@@ -332,5 +334,9 @@ export default {
   align-items: center;
   display: flex;
   margin: auto;
+
+  .violin-ci-text .sup {
+    font-size: 7px;
+  }
 }
 </style>
