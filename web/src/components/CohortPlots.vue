@@ -239,7 +239,7 @@ export default {
         .attr('transform', d => `translate(${x(d) - boxWidth / 2}, 0)`)
         // Build the axis with the call function
         .each((d, i, dim) => {
-          this.$d3.select(dim[i]).call(this.$d3.axisLeft().scale(y[d]).ticks(8))
+          this.$d3.select(dim[i]).call(this.$d3.axisLeft().scale(y[d]).ticks(5))
         })
         // Add axis title
         .append('text')
