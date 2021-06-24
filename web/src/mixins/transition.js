@@ -201,7 +201,6 @@ export default {
         .append('path')
         .attr('class', 'area')
         .style('fill', (d) => colorMap[d.key])
-        // .style('fill', (d) => 'transparent') //colorMap[d.key])
         .attr('d', area)
 
       // Show the errors
@@ -271,37 +270,48 @@ export default {
         .attr('class', 'vertical-line')
         .style('stroke', 'black')
         .style('stroke-width', '1.2px')
-        .style('opacity', '1')
+        .style('opacity', 1)
+        .style('pointer-events', 'none')
 
-      // Area Opacity on hover
-      const opacity = 0
+      // Hover Events to Change Opacities
       curvesSvg
         .selectAll('.layer')
-        .on('mouseenter', (d, i, dim) => {
+        .on('mouseenter', (_, i, dim) => {
+          const areaOpacity = this.showCIErrors ? 0 : 0.2
+          const barOpacity = 0.4
+
           // Show Areas Opacity
           curvesSvg
             .selectAll('.layer')
             .transition()
             .duration(300)
-            .attr('opacity', (_, j) => (j === i ? 1 : opacity))
+            .attr('opacity', (_, j) => (j === i ? 1 : areaOpacity))
 
-          curvesSvg
-            .selectAll('.se-layer')
-            .transition()
-            .duration(300)
-            .attr('opacity', (_, j) => (j === i ? (this.showCIErrors ? 1 : 0) : opacity))
+          if (this.showCIErrors) {
+            curvesSvg
+              .selectAll('.se-layer')
+              .transition()
+              .duration(300)
+              .attr('opacity', (_, j) => (j === i ? 1 : areaOpacity))
 
-          curvesSvg
-            .selectAll('.se-layer .se-area')
-            .transition()
-            .duration(300)
-            .style('fill', (d, j) => j === i ? colorMap[d.key] + '99' : '#ffffff66')
+            curvesSvg
+              .selectAll('.se-layer .se-area')
+              .transition()
+              .duration(300)
+              .style('fill', (d, j) => j === i ? colorMap[d.key] + '99' : '#ffffff66')
+
+            this.d3
+              .selectAll(`${selector} .sediment-errors`)
+              .transition()
+              .duration(300)
+              .attr('opacity', (_, j) => (j === i ? 1 : barOpacity))
+          }
 
           curvesSvg
             .selectAll('.state-plot-label')
             .transition()
             .duration(300)
-            .attr('opacity', (_, j) => (j === i ? 1 : opacity))
+            .attr('opacity', (_, j) => (j === i ? 1 : areaOpacity))
 
           // Show areas borders
           this.d3
@@ -310,18 +320,36 @@ export default {
             .attr('stroke', 'black')
             .attr('stroke-width', '1px')
 
+          // Modify bars opacity
+          this.d3
+            .selectAll(`${selector} .bar rect`)
+            .transition()
+            .duration(300)
+            .attr('opacity', (_, j) => (j === i ? 1 : barOpacity))
+
+          this.d3
+            .selectAll(`${selector} .bar-labels`)
+            .transition()
+            .duration(300)
+            .attr('opacity', (_, j) => (j === i ? 1 : barOpacity))
+
+          this.d3
+            .selectAll(`${selector} .bars-svg .tick`)
+            .transition()
+            .duration(300)
+            .attr('opacity', (_, j) => (j === i ? 1 : barOpacity))
+
           // Show vertical lines
           this.d3.selectAll('.vertical-line').style('opacity', '1')
         })
         .on('mousemove', (d, i, dim) => {
           // Show Vertical Line
           const mouseX = this.d3.mouse(dim[i])[0]
-          const offset = 2 // Used so the line doesn't interfere with the layer on hover
           this.d3
             .selectAll('.vertical-line')
-            .attr('d', `M${mouseX + offset},${height} ${mouseX + offset},0`)
+            .attr('d', `M${mouseX},${height} ${mouseX},0`)
         })
-        .on('mouseout', (d, i, dim) => {
+        .on('mouseout', (_, i, dim) => {
           // Show Areas Normal Opacity
           curvesSvg
             .selectAll('.layer')
@@ -329,23 +357,49 @@ export default {
             .duration(300)
             .attr('opacity', '1')
 
-          curvesSvg
-            .selectAll('.se-layer')
-            .transition()
-            .duration(300)
-            .attr('opacity', this.showCIErrors ? 1 : 0)
+          if (this.showCIErrors) {
+            curvesSvg
+              .selectAll('.se-layer')
+              .transition()
+              .duration(300)
+              .attr('opacity', 1)
 
-          curvesSvg
-            .selectAll('.se-layer .se-area')
-            .transition()
-            .duration(300)
-            .style('fill', '#ffffff66')
+            curvesSvg
+              .selectAll('.se-layer .se-area')
+              .transition()
+              .duration(300)
+              .style('fill', '#ffffff66')
+
+            this.d3
+              .selectAll(`${selector} .sediment-errors`)
+              .transition()
+              .duration(300)
+              .attr('opacity', 1)
+          }
 
           curvesSvg
             .selectAll('.state-plot-label')
             .transition()
             .duration(300)
-            .attr('opacity', '1')
+            .attr('opacity', 1)
+
+          this.d3
+            .selectAll(`${selector} .bar rect`)
+            .transition()
+            .duration(300)
+            .attr('opacity', 1)
+
+          this.d3
+            .selectAll(`${selector} .bar-labels`)
+            .transition()
+            .duration(300)
+            .attr('opacity', 1)
+
+          this.d3
+            .selectAll(`${selector} .bars-svg .tick`)
+            .transition()
+            .duration(300)
+            .attr('opacity', 1)
 
           this.d3
             .select(dim[i])
@@ -534,6 +588,7 @@ export default {
         )
         .selectAll('text')
         .style('text-anchor', 'end')
+        .style('font-size', '14px')
 
       // Text label for the x axis
       barsSvg
@@ -626,7 +681,6 @@ export default {
 
     updateBarPlots(d) {
       // bars scales
-      const plot = this.plots
       const barsX = this.d3.scaleLinear().range([0, barsWidth])
       const barsY = this.d3
         .scaleBand()
@@ -638,18 +692,6 @@ export default {
         const states = updatedStatesMap[plot.xlabel]
         const selector = this.selectorsMap[plot.type]
         barsY.domain(states)
-
-        this.d3
-          .selectAll(`${selector} .barYlabel`)
-          .call(
-            this.d3
-              .axisLeft(barsY)
-              .tickSize(0)
-              .tickPadding(5)
-          )
-          .selectAll('text')
-          .style('text-anchor', 'end')
-          .style('font-size', '14px')
 
         // d is a time point; given the time point,
         d = d >= 0 ? d : 0
