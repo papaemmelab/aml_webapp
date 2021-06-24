@@ -223,7 +223,7 @@ export default {
         .style('fill', '#ffffff66')
         .style('stroke', 'black')
         .style('stroke-dasharray', 4)
-        .style('stroke-width', '1px')
+        .style('stroke-width', 1)
         .attr('d', errors)
 
       // Add line between alive and death
@@ -264,14 +264,23 @@ export default {
         .style('pointer-events', 'none')
 
       // Create the black vertical line to follow mouse
-      this.d3
-        .selectAll('.curves-plot')
+      curvesSvg
+        .append('path')
+        .attr('class', 'vertical-hover-line')
+        .style('stroke', 'black')
+        .style('stroke-width', 1)
+        .style('opacity', 1)
+        .style('pointer-events', 'none')
+        .style('stroke-dasharray', '8 4')
+
+      curvesSvg
         .append('path')
         .attr('class', 'vertical-line')
         .style('stroke', 'black')
-        .style('stroke-width', '1.2px')
+        .style('stroke-width', 1)
         .style('opacity', 1)
         .style('pointer-events', 'none')
+        .attr('d', `M${curvesX(1)}, ${height} ${curvesX(1)},0`)
 
       // Hover Events to Change Opacities
       curvesSvg
@@ -318,7 +327,7 @@ export default {
             .select(dim[i])
             .classed('hover', true)
             .attr('stroke', 'black')
-            .attr('stroke-width', '1px')
+            .attr('stroke-width', 1)
 
           // Modify bars opacity
           this.d3
@@ -340,13 +349,13 @@ export default {
             .attr('opacity', (_, j) => (j === i ? 1 : barOpacity))
 
           // Show vertical lines
-          this.d3.selectAll('.vertical-line').style('opacity', '1')
+          this.d3.selectAll(`${selector} .vertical-hover-line`).style('opacity', 1)
         })
-        .on('mousemove', (d, i, dim) => {
+        .on('mousemove', (_, i, dim) => {
           // Show Vertical Line
           const mouseX = this.d3.mouse(dim[i])[0]
           this.d3
-            .selectAll('.vertical-line')
+            .selectAll(`${selector} .vertical-hover-line`)
             .attr('d', `M${mouseX},${height} ${mouseX},0`)
         })
         .on('mouseout', (_, i, dim) => {
@@ -402,6 +411,10 @@ export default {
             .attr('opacity', 1)
 
           this.d3
+            .selectAll(`${selector} .vertical-hover-line`)
+            .style('opacity', 0)
+
+          this.d3
             .select(dim[i])
             .classed('hover', false)
             .attr('stroke-width', '0px')
@@ -410,7 +423,13 @@ export default {
       // Dispatch
       const dispatch = this.d3.dispatch('timechanged')
 
-      curvesSvg.on('click', (d, i, dim) => {
+      curvesSvg.on('click', (_, i, dim) => {
+        // Show Vertical Line
+          const mouseX = this.d3.mouse(dim[i])[0]
+          this.d3
+            .selectAll('.vertical-line')
+            .attr('d', `M${mouseX},${height} ${mouseX},0`)
+
         const mouse = this.d3.mouse(dim[i])
         dispatch.call('timechanged', this, curvesX.invert(mouse[0]))
       })
@@ -628,7 +647,7 @@ export default {
         .attr('x1', () => barsX(0))
         .attr('x2', () => barsX(0))
         .attr('stroke', 'black')
-        .attr('stroke-width', '1px')
+        .attr('stroke-width', 1)
         .attr('fill', 'none')
 
       // error bar left tick
@@ -640,7 +659,7 @@ export default {
         .attr('x1', () => barsX(0))
         .attr('x2', () => barsX(0))
         .attr('stroke', 'black')
-        .attr('stroke-width', '1px')
+        .attr('stroke-width', 1)
         .attr('fill', 'none')
 
       // error bar right tick
@@ -652,7 +671,7 @@ export default {
         .attr('x1', () => barsX(0))
         .attr('x2', () => barsX(0))
         .attr('stroke', 'black')
-        .attr('stroke-width', '1px')
+        .attr('stroke-width', 1)
         .attr('fill', 'none')
 
       // Initialize in 1st timepoint
