@@ -712,6 +712,18 @@ export default {
         const selector = this.selectorsMap[plot.type]
         barsY.domain(states)
 
+        this.d3
+          .selectAll(`${selector} .barYlabel`)
+          .call(
+            this.d3
+              .axisLeft(barsY)
+              .tickSize(0)
+              .tickPadding(5)
+          )
+          .selectAll('text')
+          .style('text-anchor', 'end')
+          .style('font-size', '14px')
+
         // d is a time point; given the time point,
         d = d >= 0 ? d : 0
         let stateValues = plot.data.filter((row) => row.time >= d)[0]
