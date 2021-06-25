@@ -83,7 +83,7 @@
               'ui label title-label',
               newProposal ? newCategory : elnCategory,
             ]"
-          >{{ newProposal ? newCategory : elnCategory }}</span>
+          >{{ newProposal ? newCategory.toUpperCase() : elnCategory.toUpperCase() }}</span>
           Patient in {{ newProposal ? 'Proposal' : 'ELN 2017' }}
           Risk Score
         </h2>

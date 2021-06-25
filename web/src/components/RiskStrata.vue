@@ -53,7 +53,7 @@
     <div class="state-plot-container">
       <h2 v-show="this.averageLoading" class="title">
         Average
-        <span :class="['ui label title-label', risk]">{{ risk }}</span>
+        <span :class="['ui label title-label', risk]">{{ risk.toUpperCase() }}</span>
         Patient in ELN 2017 Risk Score
         <br>
         <img class="loading" src="../assets/loader.gif" />
@@ -63,7 +63,7 @@
       <div v-show="!this.averageLoading">
         <h2 class="title">
           Average
-          <span :class="['ui label title-label', risk]">{{ risk }}</span>
+          <span :class="['ui label title-label', risk]">{{ risk.toUpperCase() }}</span>
           Patient in ELN 2017 Risk Score
         </h2>
         <div id="eln-chart" class="center-flex"></div>
@@ -73,7 +73,7 @@
     <div class="state-plot-container">
       <h2 v-show="this.averageLoading" class="title">
         Average
-        <span :class="['ui label title-label', risk]">{{ risk }}</span>
+        <span :class="['ui label title-label', risk]">{{ risk.toUpperCase() }}</span>
         Patient in Proposal Risk Score
         <br>
         <img class="loading" src="../assets/loader.gif" />
@@ -83,7 +83,7 @@
       <div v-show="!this.averageLoading">
         <h2 class="title">
           Average
-          <span :class="['ui label title-label', risk]">{{ risk }}</span>
+          <span :class="['ui label title-label', risk]">{{ risk.toUpperCase() }}</span>
           Patient in Proposal Risk Score
         </h2>
         <div id="new-chart" class="center-flex"></div>
