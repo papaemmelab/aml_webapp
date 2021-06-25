@@ -25,8 +25,8 @@
           <sui-table-header-cell single-line
             >Component</sui-table-header-cell
           >
-          <sui-table-header-cell>Hazard Ratio (95% CI)</sui-table-header-cell>
-          <sui-table-header-cell>
+          <sui-table-header-cell>Hazard Ratio [95% CI]</sui-table-header-cell>
+          <sui-table-header-cell class="hazard-ratio-header-plot">
             <svg :width="width + 8" height="50" class="plot-cell">
               <line :x1="getPosx(2)" y1="30" :x2="getPosx(2)" y2="50"></line>
               <line :x1="getPosx(1)" y1="30" :x2="getPosx(1)" y2="50" class="bolder"></line>
@@ -57,6 +57,9 @@
             <div v-if="fieldData.hr === 'ref'">
               reference
             </div>
+            <div v-else-if="!fieldData.hr">
+              N/A
+            </div>
             <div v-else>
               {{ fieldData.hr | round(3) }}, [{{ fieldData.lower | round(3)}} - {{ fieldData.upper | round(3)}}]
             </div>
@@ -69,7 +72,7 @@
                 <line :x1="getPosx(0.5)" y1="0" :x2="getPosx(0.5)" y2="30"></line>
                 <line :x1="getPosx(0.2)" y1="0" :x2="getPosx(0.2)" y2="30"></line>
               </g>
-              <g v-if="fieldData.hr === 'ref'">
+              <g v-if="!fieldData.hr || fieldData.hr === 'ref' ">
                 <rect width="8" height="8" :transform="`translate(${getPosx(1) - 4}, 11)`" class="square"></rect>
               </g>
               <g v-else>
@@ -125,14 +128,18 @@ export default {
       return Object.entries(this.forestData[this.transition])
     },
     tableTitle() {
-      const { title, percentage, total } = Object.values(this.stateTransitions)[this.transition - 1]
+      const {
+        title,
+        percentage,
+        total
+      } = Object.values(this.stateTransitions)[this.transition - 1]
       return `${title}&emsp;(n=${total})&emsp;${percentage}`
     },
     min() {
       return Math.min(
         ...this.tableData
           .map(i=> i[1].lower)
-          .filter(i => i !== "ref")
+          .filter(i => i && i !== "ref")
           .map(i => Number(i))
       )
     },
@@ -140,7 +147,7 @@ export default {
       return Math.max(
         ...this.tableData
           .map(i=> i[1].upper)
-          .filter(i => i !== "ref")
+          .filter(i => i && i !== "ref")
           .map(i => Number(i))
       )
     },
@@ -152,6 +159,8 @@ export default {
     parsePValue(pValue) {
       if (pValue === "ref"){
         return 'reference'
+      } else if (!pValue){
+        return 'N/A'
       } else {
         const [value, ...ePower] = pValue.split('e')
         return `${+Number(value).toFixed(3)} ${ePower.length ? 'e' + ePower[0] : ''}`
@@ -160,7 +169,10 @@ export default {
   },
   methods: {
     getPosx(value) {
-      return this.width * (Math.log(value) - Math.log(this.min)) / (Math.log(this.max) - Math.log(this.min)) + this.max
+      return (
+        this.width * (Math.log(value) - Math.log(this.min))
+        / (Math.log(this.max) - Math.log(this.min)) + this.max
+      )
     },
     switchTransition(el) {
       if (el.target.classList.contains("state-1")) {
@@ -198,6 +210,9 @@ export default {
   h4.titles {
     color: #00113d;
     text-align: center;
+  }
+  .ui.table th.hazard-ratio-header-plot {
+    padding: 0em;
   }
   .ui.table.celled.padded td {
     padding: 0em;

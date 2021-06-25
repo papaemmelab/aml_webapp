@@ -3,7 +3,7 @@
     <h6 class="ui header info-header">
       <i class="info icon"></i>
       <div class="content">
-        To use the calculator, use the left sidebar to add the patient's demographic, clinical and molecular Information.
+        To get a <strong>Patient Risk Model</strong> calculated, use the left sidebar to add the patient's demographic, clinical and molecular Information.
         <span class="how-to" @click.stop="$driver.start()">
           Learn here how to use it
         </span>
@@ -27,7 +27,10 @@ export default {
     font-size: 18px;
     font-weight: 300;
     padding: 16px;
-    position: fixed;
+    // position: fixed;
+    strong {
+      font-style: italic;
+    }
     span {
       cursor: pointer;
       font-weight: 700;

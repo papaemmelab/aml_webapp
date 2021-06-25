@@ -48,80 +48,80 @@
         </div>
 
 
-          <div class="field">
-            <label>AML Type:</label>
-            <div class="inline fields">
-              <div class="field">
-                <sui-checkbox
-                  radio
-                  v-model="data.secondary"
-                  label="Primary"
-                  name="secondary"
-                  value="1"
-                />
-              </div>
-              <div class="field">
-                <sui-checkbox
-                  radio
-                  v-model="data.secondary"
-                  label="Secondary"
-                  name="secondary"
-                  value="2"
-                />
-              </div>
-              <div class="field">
-                <sui-checkbox
-                  radio
-                  v-model="data.secondary"
-                  label="Other"
-                  name="secondary"
-                  value="3"
-                />
-              </div>
-              <div class="field">
-                <sui-checkbox
-                  radio
-                  v-model="data.secondary"
-                  label="N/A"
-                  name="secondary"
-                  value="NA"
-                />
-              </div>
+        <div class="field">
+          <label>AML Type:</label>
+          <div class="inline fields">
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="Primary"
+                name="secondary"
+                value="1"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="Secondary"
+                name="secondary"
+                value="2"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="Other"
+                name="secondary"
+                value="3"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.secondary"
+                label="N/A"
+                name="secondary"
+                value="NA"
+              />
             </div>
           </div>
+        </div>
 
-          <div class="field">
-            <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
-            <div class="inline fields">
-              <div class="field">
-                <sui-checkbox
-                  radio
-                  v-model="data.ahd"
-                  label="Yes"
-                  name="ahd"
-                  value="1"
-                />
-              </div>
-              <div class="field">
-                <sui-checkbox
-                  radio
-                  v-model="data.ahd"
-                  label="No"
-                  name="ahd"
-                  value="0"
-                />
-              </div>
-              <div class="field">
-                <sui-checkbox
-                  radio
-                  v-model="data.ahd"
-                  label="Unknown"
-                  name="ahd"
-                  value="NA"
-                />
-              </div>
+        <div class="field">
+          <label>Antecedent of Hematological Disorder: (ex. MDS)</label>
+          <div class="inline fields">
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.ahd"
+                label="Yes"
+                name="ahd"
+                value="1"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.ahd"
+                label="No"
+                name="ahd"
+                value="0"
+              />
+            </div>
+            <div class="field">
+              <sui-checkbox
+                radio
+                v-model="data.ahd"
+                label="Unknown"
+                name="ahd"
+                value="NA"
+              />
             </div>
           </div>
+        </div>
 
         <div id="age-step">
           <sui-form-field :error="'age' in validationErrors">
@@ -304,7 +304,7 @@
           'ui button calculate',
           elnLoading || thisPatientLoading ? 'loading' : '',
         ]"
-          @click="computeOutcome"
+          @click="calculate"
           :disabled="disabled"
         >Calculate Patient Outcome</div>
         <div
@@ -314,6 +314,30 @@
         >Reset</div>
       </div>
     </sui-form>
+
+    <!-- Warning Modal -->
+    <sui-modal class="warning-modal" v-model="openWarningModal">
+      <sui-modal-header>⚠️ Low Confidence Model</sui-modal-header>
+      <sui-modal-content tiny>
+        <p>
+          Some values are outside the 95% confidence interval of the cohort range.
+          This would impact in a lower confidence of the calculated patient risk model.
+          <ul v-for="(value, index) in lowConfidence" :key="index">
+            <li v-html="value"></li>
+          </ul>
+
+        </p>
+      </sui-modal-content>
+      <sui-modal-actions>
+        <sui-button class="button dismiss" @click="dismissWarning">
+          I prefer to not continue
+        </sui-button>
+        <sui-button class="button continue" @click="acceptWarning">
+          I'm aware, I want to Continue
+        </sui-button>
+      </sui-modal-actions>
+    </sui-modal>
+
   </div>
 </template>
 
@@ -335,7 +359,10 @@ export default {
       data: this.getDefaults(),
       validationErrors: {},
       fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
-      selectedMutations: {}
+      selectedMutations: {},
+      userIsOkWithLowConfidence: false,
+      openWarningModal: false,
+      lowConfidence: []
     }
   },
   mounted() {
@@ -343,7 +370,7 @@ export default {
     warmApi()
   },
   computed: {
-    ...mapGetters(['thisPatientLoading', 'elnLoading']),
+    ...mapGetters(['thisPatientLoading', 'elnLoading', 'confidenceIntervals']),
     hasErrors() {
       return !!Object.keys(this.validationErrors).length
     },
@@ -371,8 +398,21 @@ export default {
       this.data = this.getDefaults()
       this.validateFields()
     },
-    computeOutcome() {
+    dismissWarning() {
+      this.openWarningModal = false
+    },
+    acceptWarning() {
+      this.userIsOkWithLowConfidence = true
+      this.openWarningModal = false
+      this.computeOutcome()
+    },
+    calculate() {
       if (!this.disabled) {
+        this.validateCI()
+      }
+    },
+    computeOutcome() {
+      if (!this.lowConfidence.length || this.userIsOkWithLowConfidence) {
         this.$store.commit('setElnLoading', true)
         this.$store.commit('setNewLoading', true)
         this.$store.commit('setThisPatientLoading', true)
@@ -427,10 +467,49 @@ export default {
 
         window.analytics.identify({name: 'anonymous'})
         window.analytics.track('computeOutcome', formData)
+      } else if (this.lowConfidence.length) {
+        this.openWarningModal = true
       }
     },
+    validateCI() {
+      this.lowConfidence = []
+      const formData = Object.fromEntries(
+        Object.entries(this.data).filter(
+          ([, value]) => value && value !== 'NA'
+        )
+      )
+      Object.entries(this.confidenceIntervals).map(([field, [lowCI, highCI]]) => {
+        const units = fieldDefinitions[field].units || ''
+        const label = fieldDefinitions[field].label
+        if (formData[field] < lowCI) {
+          this.lowConfidence.push(`
+            <p>
+              97.5% of the patients of the cohort have a
+              <span class="underlined">greater</span> <b>${label}</b> value.
+            </p>
+            <p>
+              Patient has <b>${formData[field]} ${units}</b>.
+              While 95% of the cohort are between ${Math.round(lowCI, 1)} and
+              ${Math.round(highCI, 1)} ${units}.
+            </p>
+          `)
+        } else if (formData[field] > highCI) {
+          this.lowConfidence.push(`
+            <p>
+              97.5% of the patients of the cohort have a
+              <span class="underlined">lower</span> <b>${label}</b> value.
+            </p>
+            <p>
+              Patient has <b>${formData[field]} ${units}</b>.
+              While 95% of the cohort are between ${Math.round(lowCI, 1)} and
+              ${Math.round(highCI, 1)} ${units}.
+            </p>
+          `)
+        }
+      })
+      this.computeOutcome()
+    },
     queryClassicators(formData) {
-
       elnClassify(formData)
         .then(response =>
           this.$store.commit('updateElnClassification', response)
@@ -631,6 +710,27 @@ export default {
         border: 1px solid #dfe3ee;
       }
     }
+    &.dismiss {
+      background: #ddd;
+      color: #00113d;
+      float: right;
+      width: 200px;
+      &:hover {
+        border: 1px solid #dfe3ee;
+      }
+    }
+    &.continue {
+      background: #f2994a;
+      width: 250px;
+      &:hover {
+        color: white;
+        background: rgba(242, 153, 74, 0.8);
+      }
+      &.disabled {
+        cursor: not-allowed;
+        pointer-events: all !important;
+      }
+    }
   }
   .ui.error.message {
     background-color: #ff252511;
@@ -658,6 +758,12 @@ export default {
   .gene-panel-small-letter {
     font-size: 12px;
     margin-top: 5px;
+  }
+  .warning-modal .ui.standard.modal{
+    width: 640px;
+  }
+  .underlined {
+    text-decoration: underline;
   }
 }
 </style>
