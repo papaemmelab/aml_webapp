@@ -554,7 +554,8 @@ export default {
         .attr('width', barsWidth + 3 * margin.left + margin.right)
         .attr('height', height + margin.top + margin.bottom)
         .append('g')
-        .attr('transform', `translate(${3 * margin.left}, ${margin.top})`)
+        // .attr('transform', `translate(${3 * margin.left}, ${margin.top})`)
+        .attr('transform', `translate(20, 72)`)
 
       barsY.domain(states)
       barsX.domain([0, 100])
@@ -593,12 +594,13 @@ export default {
         .append('text')
         .attr('x', barsWidth / 2)
         .attr('y', -margin.top / 2)
-        .attr('text-anchor', 'middle')
+        .attr('text-anchor', 'start')
+        .style('font-size', '18px')
 
       barsSvg
         .append('g')
         .attr('class', 'barYlabel')
-        .style('transform', 'translate(-0.5px, 0px)')
+        .style('transform', 'translate(-0.5px, 10px)')
         .call(
           this.d3
             .axisLeft(barsY)
@@ -607,7 +609,10 @@ export default {
         )
         .selectAll('text')
         .style('text-anchor', 'end')
-        .style('font-size', '14px')
+        // .style('font-size', '14px')
+        .attr('class', 'barYlabel-text')
+        .style('font-size', '18px')
+        .style('opacity', 0)
 
       // Text label for the x axis
       barsSvg
@@ -765,7 +770,6 @@ export default {
           .data(timeStates)
           .transition()
           .duration(300)
-          // .attr('x', (d) => barsX(d.value / 100) + 10)
           .attr('x', (d) => {
             const upperSe = this.confidenceInterval(d.value, d.error, 'upper')
             return barsX(upperSe / 100) + 5
@@ -824,10 +828,12 @@ export default {
         this.d3
           .select(`${selector} .bar-title text`)
           .html(
-            `At time ${year} year(s). Survival Prob.
-            <tspan class="survival-odds">${survivalProbability}%</tspan>`
+            `<tspan x="0" dy="0em">At time ${year} year(s).</tspan>
+             <tspan x="0" dy="1.2em">
+                Survival Prob.
+                <tspan class="survival-odds">${survivalProbability}%</tspan>
+              </tspan>`
           )
-          .style('font-size', '18px')
 
         this.d3
           .selectAll('text.x-axis-label')
@@ -835,6 +841,13 @@ export default {
             `Time from ${plot.xlabel == 'CR' ? 'Complete Remission' : plot.xlabel}
             (Years)`
           )
+
+        this.d3
+          .select(`${selector} .barYlabel path`)
+          .transition()
+          .duration(300)
+          .attr("d", "M0,320.5H0.5V0.5H0")
+
       })
     },
   },

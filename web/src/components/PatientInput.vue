@@ -359,15 +359,11 @@ export default {
       data: this.getDefaults(),
       validationErrors: {},
       fieldsToValidate: _.pickBy(fieldDefinitions, i => i.validation),
-<<<<<<< HEAD
-      selectedMutations: {},
       userIsOkWithLowConfidence: false,
       openWarningModal: false,
-      lowConfidence: []
-=======
-      // selectedMutations: {}
-      selectedMutations: {"Genetic":["SF3B1","SETBP1"]}
->>>>>>> 81061a8d... 🎨 style changes for paper figures
+      lowConfidence: [],
+      // selectedMutations: {},
+      selectedMutations: {"Genetic":["SF3B1","SETBP1"]},
     }
   },
   mounted() {

@@ -50,8 +50,8 @@ g.curves-axis text {
   display: none;
 }
 path.vertical-line {
-    /* display: none; */
-    stroke-dasharray: 10;
-    stroke-width: 2px !important;
+  /* display: none; */
+  stroke-dasharray: 10;
+  stroke-width: 2px !important;
 }
 </style>
