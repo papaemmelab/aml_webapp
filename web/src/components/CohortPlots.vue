@@ -270,7 +270,7 @@ export default {
           const units = (fieldDefinitions[d].units || '')
             .replace('<sup>', '<tspan baseline-shift="super" class="sup">')
             .replace('</sup>', '</tspan>')
-          return `95% CI [${Math.round(lowCI, 1)}, ${Math.round(highCI, 1)}] ${units}`
+          return `95% [${Math.round(lowCI, 1)}, ${Math.round(highCI, 1)}] ${units}`
         })
         .style('fill', textColor)
         .style('font-size', 10)

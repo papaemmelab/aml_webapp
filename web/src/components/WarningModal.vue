@@ -6,7 +6,7 @@
         <sui-modal-description>
           <sui-header>Default Profile Image</sui-header>
           <p>
-            Some values are outside the 95% confidence interval of the cohort range.
+            Some values are outside the 95% percentile band of the cohort.
             This would impact in a lower confidence of the calculated model.
           </p>
         </sui-modal-description>

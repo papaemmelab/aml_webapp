@@ -90,7 +90,7 @@
 
     <sui-grid-row>
       <span v-if="!isTheModelConfident" class="cohort ci-error">
-        * These values are outside the 95% of the cohort range.
+        * These values are outside the 95% percentile band of the cohort.
         Beware the patient model will have lower confidence because of this.
       </span>
     </sui-grid-row>

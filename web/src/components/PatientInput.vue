@@ -320,7 +320,7 @@
       <sui-modal-header>⚠️ Low Confidence Model</sui-modal-header>
       <sui-modal-content tiny>
         <p>
-          Some values are outside the 95% confidence interval of the cohort range.
+          Some values are outside the 95% percentile band of the cohort range.
           This would impact in a lower confidence of the calculated patient risk model.
           <ul v-for="(value, index) in lowConfidence" :key="index">
             <li v-html="value"></li>
