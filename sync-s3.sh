@@ -2,6 +2,6 @@
 # needs to set up aws credentials first `aws configure`
 
 aws s3 sync \
-  s3/static/event_summary \
-  s3://aml-risk-data/static/event_summary \
+  s3/static \
+  s3://aml-risk-data/static \
   --acl public-read
