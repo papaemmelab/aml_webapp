@@ -1,11 +1,14 @@
 """API Utils."""
-import numpy as np
-import json
-import pandas as pd
-import boto3
-from smart_open import open  # relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
 from os.path import join
+import json
 import os
+
+# Relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
+from smart_open import open  # pylint: disable=W0622
+
+import boto3
+import numpy as np
+import pandas as pd
 
 if os.environ.get("AWS_REGION"):  # if running on AWS Lambda
     AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"]
@@ -233,30 +236,22 @@ MUTATION_LIST = [
 # Rename States for all dataframes
 def rename_states(df):
     """Add proper column names to dataframes."""
-    PSTATE_MAP = {
-        "pstate1": "Alive",
-        "pstate2": "Alive in CR",
-        "pstate3": "Alive in Relapse",
-        "pstate4": "Death in CR",
-        "pstate5": "Death in Relapse",
-        "pstate6": "Death without CR",
-    }
     return json.loads(df.rename(PSTATE_MAP, axis="columns").to_json(orient="records"))
 
 
 def eln_2017_classification(df_merge):
     """
-    Build the ELN 2017 classification of AML for the dataframe given in input.
+    Classify patient based on the ELN 2017 AML classification model.
 
-    The classification is a new column labeled 'eln_2017'
+    Args:
+        df_merge (pandas.DataFrame): dataframe with the following columns:
 
-    It supposes that the following are columns of the input:
-        t_8_21, inv_16, t_16_16, CEBPA_bi, NPM1, FLT3_ITD t_9_11, TP53,
-        t_6_9, MLL, t_9_22, inv_3, t_3_3, minus5, del_5q, minus7, minus17,
-        RUNX1 (or hotspots starting with RUNX1), ASXL1 (ibid), complex
+            t_8_21, inv_16, t_16_16, CEBPA_bi, NPM1, FLT3_ITD t_9_11, TP53,
+            t_6_9, MLL, t_9_22, inv_3, t_3_3, minus5, del_5q, minus7, minus17,
+            RUNX1 (or hotspots starting with RUNX1), ASXL1 (ibid), complex
 
-        :param df_final:
-        :return: pandas.DataFrame, copy of df_final with 'eln_2017' column
+    Return:
+        pandas.DataFrame: input dataframe with additional 'eln_2017' column
     """
     df = df_merge.copy(deep=True)
     df.loc[:, "eln_2017"] = np.nan

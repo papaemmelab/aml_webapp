@@ -24,3 +24,7 @@ jobs:
     - name: Test API
       run: |
         python tests.py
+    - name: Check API python styling
+      run: |
+        pylint api --rcfile=.pylintrc
+        pydocstyle api --config=.pydocstylerc

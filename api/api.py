@@ -1,16 +1,15 @@
-"""Flask Api."""
+"""Flask Api."""  # pylint: disable=C0103
 import json
-import os
 from os.path import join
 
 import flask
 import pandas as pd
 from flask_cors import cross_origin
 from flask_s3 import FlaskS3
-from flask import jsonify, request
+from flask import request
 import sentry_sdk
 from sentry_sdk.integrations.flask import FlaskIntegration
-from smart_open import open
+from smart_open import open  # pylint: disable=W0622
 
 from api.utils import eln_2017_classification, rename_states
 from api.utils import (
@@ -37,7 +36,7 @@ s3.init_app(APP)
 sentry_sdk.init(
     dsn="https://ca3b50ce561647599dfadaefe85a94de@o341782.ingest.sentry.io/5669394",
     integrations=[FlaskIntegration()],
-    traces_sample_rate=1.0
+    traces_sample_rate=1.0,
 )
 
 MOCK_DATA = {
@@ -57,10 +56,11 @@ def run_half_model(data=None):
     Run a quick model in lamdba.
 
     Returns:
-        NEW_classification
-        average_NEW_ptA_diagnosis
-        average_NEW_ptA_CR
-        principle_component
+        dict: dictionary with the following variables:
+            - NEW_classification
+            - average_NEW_ptA_diagnosis
+            - average_NEW_ptA_CR
+            - principle_component
     """
     if MOCK_RESPONSE:
         # Fake Computed Data
@@ -81,30 +81,21 @@ def run_half_model(data=None):
 
     # Average patient
     average_NEW_ptA_diagnosis = pd.read_csv(
-        open(
-            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")
-        ),
-        skiprows=SKIP
+        open(join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_diagnosis.csv")),
+        skiprows=SKIP,
     )
     average_NEW_ptA_CR = pd.read_csv(
-        open(
-            join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")
-        ),
-        skiprows=SKIP
+        open(join(PROPOSAL_CACHE_DIR, f"NEW_{NEW_classification}_CR.csv")),
+        skiprows=SKIP,
     )
 
     # Average patient by principle components
     average_comp_ptA_diagnosis = pd.read_csv(
-        open(
-            join(COMP_CACHE_DIR, f"{principle_component}_diagnosis.csv")
-        ),
-        skiprows=SKIP
+        open(join(COMP_CACHE_DIR, f"{principle_component}_diagnosis.csv")),
+        skiprows=SKIP,
     )
     average_comp_ptA_CR = pd.read_csv(
-        open(
-            join(COMP_CACHE_DIR, f"{principle_component}_CR.csv")
-        ),
-        skiprows=SKIP
+        open(join(COMP_CACHE_DIR, f"{principle_component}_CR.csv")), skiprows=SKIP
     )
 
     average_NEW_ptA_diagnosis = rename_states(average_NEW_ptA_diagnosis)
@@ -127,15 +118,16 @@ def run_full_model(data=None):
     Run the FULL prognosis model in lamdba.
 
     Returns:
-        NEW_classification
-        average_NEW_ptA_diagnosis
-        average_NEW_ptA_CR
-        ptA_diagnosis
-        ptA_CR
-        summary_title
-        betaZ
-        components
-        principle_component
+        dict: dictionary with the following variables:
+        - NEW_classification
+        - average_NEW_ptA_diagnosis
+        - average_NEW_ptA_CR
+        - ptA_diagnosis
+        - ptA_CR
+        - summary_title
+        - betaZ
+        - components
+        - principle_component
     """
     if MOCK_RESPONSE:
         # Fake Computed Data
@@ -226,8 +218,7 @@ def cohort():
     """
     cohort_tsv = join(DATA_DIR, "cohort.tsv")
     cohort_df = pd.read_csv(open(cohort_tsv), sep="\t")
-    cohort = json.loads(cohort_df.to_json(orient="records"))
-    return {"cohort": cohort}
+    return {"cohort": json.loads(cohort_df.to_json(orient="records"))}
 
 
 @APP.route("/api/v1/eln_classification", methods=["POST"])
@@ -248,7 +239,7 @@ def eln_classification():
     ELN_RENAME_MAP = {
         "del_5": ["minus5", "del_5q"],
         "del_17": ["minus17"],
-        "del_7": ["minus7"]
+        "del_7": ["minus7"],
     }
     for mutation, value in input_data.items():
         if mutation in ELN_RENAME_MAP.keys():
@@ -261,16 +252,12 @@ def eln_classification():
 
     # get cached df
     average_ELN_ptA_diagnosis = pd.read_csv(
-        open(
-            join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")
-        ),
-        skiprows=SKIP
+        open(join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_diagnosis.csv")),
+        skiprows=SKIP,
     )
     average_ELN_ptA_CR = pd.read_csv(
-        open(
-            join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")
-        ),
-        skiprows=SKIP
+        open(join(ELN_CACHE_DIR, f"eln_2017_{ELN_classification}_CR.csv")),
+        skiprows=SKIP,
     )
 
     # change column names
@@ -282,6 +269,7 @@ def eln_classification():
         "average_ptA_diagnosis": average_ELN_ptA_diagnosis,
         "average_ptA_CR": average_ELN_ptA_CR,
     }
+
 
 if __name__ == "__main__":
     APP.run()
