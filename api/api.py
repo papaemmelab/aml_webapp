@@ -242,7 +242,7 @@ def eln_classification():
         "del_7": ["minus7"],
     }
     for mutation, value in input_data.items():
-        if mutation in ELN_RENAME_MAP.keys():
+        if mutation in ELN_RENAME_MAP:
             for renamed_mutation in ELN_RENAME_MAP[mutation]:
                 df.loc["patient", renamed_mutation] = value
         else:
