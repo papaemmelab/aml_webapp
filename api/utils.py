@@ -3,18 +3,18 @@ import numpy as np
 import json
 import pandas as pd
 import boto3
-from smart_open import open # relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
+from smart_open import open  # relies on $AWS_ACCESS_KEY_ID and $AWS_SECRET_ACCESS_KEY
 from os.path import join
 import os
 
-if os.environ.get("AWS_REGION"): # if running on AWS Lambda
+if os.environ.get("AWS_REGION"):  # if running on AWS Lambda
     AWS_ACCESS_KEY_ID = os.environ["ACCESS_KEY"]
     AWS_SECRET_ACCESS_KEY = os.environ["SECRET_ACCESS"]
-else: # if running locally
+else:  # if running locally
     AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
     AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
 
-S3_BUCKET = "aml-risk-data" # the s3 bucket where the cached dataframes are stored in
+S3_BUCKET = "aml-risk-data"  # the s3 bucket where the cached dataframes are stored in
 AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
 MODEL_LAMBDA_FUNCTION_NAME = "aml-model-amlmodel-K5MC8O8A7HQH"
 
@@ -32,7 +32,7 @@ PROPOSAL_CACHE_DIR = join(DATA_DIR, "proposal")
 ELN_CACHE_DIR = join(DATA_DIR, "eln")
 COMP_CACHE_DIR = join(DATA_DIR, "comp")
 
-SKIP = pd.read_csv(open(join(DATA_DIR, "skiprows.csv")))['skip'].tolist()
+SKIP = pd.read_csv(open(join(DATA_DIR, "skiprows.csv")))["skip"].tolist()
 
 PSTATE_MAP = {
     "pstate1": "Alive",
@@ -241,7 +241,7 @@ def rename_states(df):
         "pstate5": "Death in Relapse",
         "pstate6": "Death without CR",
     }
-    return json.loads(df.rename(PSTATE_MAP, axis='columns').to_json(orient="records"))
+    return json.loads(df.rename(PSTATE_MAP, axis="columns").to_json(orient="records"))
 
 
 def eln_2017_classification(df_merge):
@@ -258,7 +258,6 @@ def eln_2017_classification(df_merge):
         :param df_final:
         :return: pandas.DataFrame, copy of df_final with 'eln_2017' column
     """
-
     df = df_merge.copy(deep=True)
     df.loc[:, "eln_2017"] = np.nan
     df.loc[(df.eln_2017.isnull()) & (df.inv_16 == 1), "eln_2017"] = "favorable"
@@ -274,14 +273,16 @@ def eln_2017_classification(df_merge):
     df.loc[(df.eln_2017.isnull()) & (df.t_9_22 == 1), "eln_2017"] = "adverse"
     df.loc[(df.eln_2017.isnull()) & (df.inv_3 == 1), "eln_2017"] = "adverse"
     df.loc[
-        (df.eln_2017.isnull()) & ((df.minus5 == 1) | (df.del_5q == 1) | (df.minus7 == 1) | (df.minus17 == 1)), "eln_2017"
+        (df.eln_2017.isnull())
+        & ((df.minus5 == 1) | (df.del_5q == 1) | (df.minus7 == 1) | (df.minus17 == 1)),
+        "eln_2017",
     ] = "adverse"
     df.loc[
         (df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 1), "eln_2017"
     ] = "adverse"  # yanis change for my dataset FLT3_ITD to new ITD
 
     df.loc[(df.eln_2017.isnull()) & (df.t_8_21 == 1), "eln_2017"] = "favorable"
-    # df.loc[(df.eln_2017.isnull()) & (df.inv_16 == 1), 'eln_2017'] = 'favorable'
+
     df.loc[(df.eln_2017.isnull()) & (df.CEBPA_bi == 1), "eln_2017"] = "favorable"
     df.loc[
         (df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 0), "eln_2017"
@@ -306,6 +307,9 @@ def eln_2017_classification(df_merge):
     df.loc[
         (df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 1), "eln_2017"
     ] = "intermediate"
+    df.loc[
+        (df.eln_2017.isnull()) & (df.t_v_11 == 1), "eln_2017"
+    ] = "adverse"  # latest change
     df.loc[df.eln_2017.isnull(), "eln_2017"] = "intermediate"
 
     return df.eln_2017
