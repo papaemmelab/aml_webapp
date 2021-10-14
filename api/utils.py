@@ -273,16 +273,15 @@ def eln_2017_classification(df_merge):
         "eln_2017",
     ] = "adverse"
     df.loc[
-        (df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 1), "eln_2017"
+        (df.eln_2017.isnull()) & (df.NPM1.isnull()) & (df.ITD == 1), "eln_2017"
     ] = "adverse"  # yanis change for my dataset FLT3_ITD to new ITD
 
     df.loc[(df.eln_2017.isnull()) & (df.t_8_21 == 1), "eln_2017"] = "favorable"
 
     df.loc[(df.eln_2017.isnull()) & (df.CEBPA_bi == 1), "eln_2017"] = "favorable"
     df.loc[
-        (df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 0), "eln_2017"
+        (df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD.isnull()), "eln_2017"
     ] = "favorable"  # yanis change for my dataset FLT3_ITD to new ITD
-
     # As we distinguish between hotspot mutations,  several columns may encode
     # for a gene mutation
 
@@ -297,7 +296,7 @@ def eln_2017_classification(df_merge):
         df.loc[(df.eln_2017.isnull()) & (df[col] == 1), "eln_2017"] = "adverse"
 
     df.loc[
-        (df.eln_2017.isnull()) & (df.NPM1 == 0) & (df.ITD == 0), "eln_2017"
+        (df.eln_2017.isnull()) & (df.NPM1.isnull()) & (df.ITD.isnull()), "eln_2017"
     ] = "intermediate"  # yanis change for my dataset FLT3_ITD to new ITD
     df.loc[
         (df.eln_2017.isnull()) & (df.NPM1 == 1) & (df.ITD == 1), "eln_2017"
@@ -306,5 +305,4 @@ def eln_2017_classification(df_merge):
         (df.eln_2017.isnull()) & (df.t_v_11 == 1), "eln_2017"
     ] = "adverse"  # latest change
     df.loc[df.eln_2017.isnull(), "eln_2017"] = "intermediate"
-
     return df.eln_2017
