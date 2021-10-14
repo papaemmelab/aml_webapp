@@ -13,13 +13,8 @@ plugins:
   - serverless-python-requirements
   - serverless-wsgi
   - serverless-finch
-  - serverless-plugin-warmup
 
 custom:
-  warmup:
-    default:
-      enabled: true
-      folderName: '.warmup'
   client:
     bucketName: aml-risk-calculator.com
     distributionFolder: web/dist
@@ -66,7 +61,6 @@ functions:
   app:
     handler: wsgi_handler.handler
     timeout: 20
-    warmup: true
     events:
       - http:
           path: /
