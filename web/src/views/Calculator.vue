@@ -1,6 +1,5 @@
 <template>
   <div class="flex-container">
-
     <div class="flex-item_left">
       <patient-input />
     </div>
@@ -8,24 +7,23 @@
     <div class="flex-item_right">
       <patient-outcome />
     </div>
-
   </div>
 </template>
 
 <script>
-import PatientInput from '@/components/PatientInput'
-import PatientOutcome from '@/components/PatientOutcome'
+import PatientInput from "@/components/PatientInput";
+import PatientOutcome from "@/components/PatientOutcome";
 
 export default {
-  name: 'Calculator',
+  name: "Calculator",
   components: {
     PatientInput,
-    PatientOutcome,
+    PatientOutcome
   },
   mounted() {
-    window.analytics.page('Calculator')
+    window.analytics.page("Calculator");
   }
-}
+};
 </script>
 
 <style lang="scss">
@@ -38,7 +36,7 @@ body {
 $sideBarWidth: 400px;
 $navbarHeight: 80px;
 // $navbarColor: #2e68bd;
-$navbarColor: #05122D;
+$navbarColor: #05122d;
 
 .flex-container {
   display: flex;

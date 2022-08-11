@@ -68,7 +68,7 @@
             </g>
           </svg>
         </h1>
-      <small>Tazi et al. Papaemmanuil Lab</small>
+        <small>Tazi et al. Papaemmanuil Lab</small>
       </router-link>
     </div>
     <!-- <router-link to="/supplementary"
@@ -95,42 +95,44 @@
 </template>
 
 <script>
-import MskLogo from '@/assets/MskLogo'
+import MskLogo from "@/assets/MskLogo";
 export default {
-  name: 'NavBar',
-  components : {
+  name: "NavBar",
+  components: {
     MskLogo
   },
   computed: {
     selectedView() {
-      return this.$route.name
+      return this.$route.name;
     }
   }
-}
+};
 </script>
 
 <style lang="scss">
-  .ui.menu.navbar .item {
-    color: white;
-    padding: 0 40px;
-    font-size: 16px;
-    &.menu-links {
-      margin-left: 425px;
-    }
-    &.active, &:hover, &.active:hover {
-      color: #fff;
-      font-weight: 800;
-      background: #3577d9;
-    }
+.ui.menu.navbar .item {
+  color: white;
+  padding: 0 40px;
+  font-size: 16px;
+  &.menu-links {
+    margin-left: 425px;
   }
-
-  a.home-link, a.home-link:hover {
-    color: white;
+  &.active,
+  &:hover,
+  &.active:hover {
+    color: #fff;
+    font-weight: 800;
+    background: #3577d9;
   }
+}
 
-  .app-logo {
-    height: 32px;
-    margin-top: 5px;
-  }
+a.home-link,
+a.home-link:hover {
+  color: white;
+}
 
+.app-logo {
+  height: 32px;
+  margin-top: 5px;
+}
 </style>

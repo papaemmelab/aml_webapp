@@ -3,20 +3,21 @@
     <h6 class="ui header info-header">
       <i class="info icon"></i>
       <div class="content">
-        To get a <strong>Patient Risk Model</strong> calculated, use the left sidebar to add the patient's demographic, clinical and molecular Information.
+        To get a <strong>Patient Risk Model</strong> calculated, use the left
+        sidebar to add the patient's demographic, clinical and molecular
+        Information.
         <span class="how-to" @click.stop="$driver.start()">
           Learn here how to use it
         </span>
       </div>
-
     </h6>
   </div>
 </template>
 
 <script>
 export default {
-  name: 'InfoHome'
-}
+  name: "InfoHome"
+};
 </script>
 
 <style lang="scss">

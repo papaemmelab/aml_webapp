@@ -14,8 +14,8 @@
 
 <script>
 export default {
-  name: 'InputFooter',
-}
+  name: "InputFooter"
+};
 </script>
 
 <style lang="scss">

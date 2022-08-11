@@ -325,7 +325,6 @@
           <ul v-for="(value, index) in lowConfidence" :key="index">
             <li v-html="value"></li>
           </ul>
-
         </p>
       </sui-modal-content>
       <sui-modal-actions>
@@ -348,7 +347,6 @@ import fieldDefinitions from '@/utils/fields'
 import mutations from '@/utils/mutations'
 import { predict, newClassify, elnClassify, warmApi } from '@/utils/api'
 import { mapGetters } from 'vuex'
-import productTourSteps from '@/utils/tour'
 
 export default {
   name: 'PatientInput',
@@ -366,7 +364,6 @@ export default {
     }
   },
   mounted() {
-    this.$driver.defineSteps(productTourSteps)
     warmApi()
   },
   computed: {

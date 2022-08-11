@@ -1,16 +1,13 @@
 <template>
-  <div
-    ref="statePlots"
-    id="state-plots"
-    class="transition-plots"
-  >
-
+  <div ref="statePlots" id="state-plots" class="transition-plots">
     <div class="state-plot-container">
       <h2 v-show="!showPatient" class="title">
         A. Patient Model with Molecular Classification
         <img class="loading" src="../assets/loader.gif" />
         <img class="placeholder" src="../assets/placeholder.png" />
-        <div class="wait-warning">Hold still! It takes just a couple of seconds...</div>
+        <div class="wait-warning">
+          Hold still! It takes just a couple of seconds...
+        </div>
       </h2>
       <div v-show="showPatient">
         <!-- This Patient Graph -->
@@ -33,11 +30,13 @@
             <sui-button
               @click="toggleDiagnosisCR(true)"
               :class="[timeFromDiagnosis ? 'active' : 'inactive']"
-            >from Diagnosis</sui-button>
+              >from Diagnosis</sui-button
+            >
             <sui-button
               @click="toggleDiagnosisCR(false)"
               :class="[!timeFromDiagnosis ? 'active' : 'inactive']"
-            >from CR</sui-button>
+              >from CR</sui-button
+            >
           </sui-button-group>
         </div>
 
@@ -46,10 +45,7 @@
           <span :class="['ui label title-label']">{{ componentLabel }}</span>
           Molecular Classification
         </h2>
-        <div
-          id="patient-chart"
-          class="center-flex"
-        ></div>
+        <div id="patient-chart" class="center-flex"></div>
       </div>
     </div>
 
@@ -60,37 +56,40 @@
         <img class="placeholder" src="../assets/placeholder.png" />
       </h2>
       <div v-show="showAverageCategory">
-
         <!-- Classification Graphs NEW/ELN -->
         <div class="buttons">
           <sui-button-group class="right">
             <sui-button
               @click="toggleNewELN(true)"
               :class="[newProposal ? 'active' : 'inactive']"
-            >Tazi et al</sui-button>
+              >Tazi et al</sui-button
+            >
             <sui-button
               @click="toggleNewELN(false)"
               :class="[!newProposal ? 'active' : 'inactive']"
-            >ELN 2017</sui-button>
+              >ELN 2017</sui-button
+            >
           </sui-button-group>
         </div>
 
         <h2 class="title">
           B. Average
           <span
-            v-if="(newProposal ? newCategory : elnCategory)"
+            v-if="newProposal ? newCategory : elnCategory"
             :class="[
               'ui label title-label',
-              newProposal ? newCategory : elnCategory,
+              newProposal ? newCategory : elnCategory
             ]"
-          >{{ newProposal ? newCategory.toUpperCase() : elnCategory.toUpperCase() }}</span>
-          Patient in {{ newProposal ? 'Proposal' : 'ELN 2017' }}
+            >{{
+              newProposal
+                ? newCategory.toUpperCase()
+                : elnCategory.toUpperCase()
+            }}</span
+          >
+          Patient in {{ newProposal ? "Proposal" : "ELN 2017" }}
           Risk Score
         </h2>
-        <div
-          id="average-chart"
-          class="center-flex"
-        ></div>
+        <div id="average-chart" class="center-flex"></div>
       </div>
     </div>
 
@@ -104,34 +103,29 @@
         <!-- Main Component Graph -->
         <h2 class="title">
           C. Average Patient in
-          <span
-            v-if="componentLabel"
-            :class="['ui label title-label']">
+          <span v-if="componentLabel" :class="['ui label title-label']">
             {{ componentLabel }}
           </span>
           Molecular Classification
         </h2>
-        <div
-          id="component-chart"
-          class="center-flex"
-        ></div>
+        <div id="component-chart" class="center-flex"></div>
       </div>
     </div>
   </div>
 </template>
 <script>
-import Vue from 'vue'
-import { mapGetters } from 'vuex'
-import transitionMixin from '@/mixins/transition'
+import Vue from "vue";
+import { mapGetters } from "vuex";
+import transitionMixin from "@/mixins/transition";
 
 const selectorsMap = {
-  patient: '#patient-chart',
-  average: '#average-chart',
-  component: '#component-chart',
-}
+  patient: "#patient-chart",
+  average: "#average-chart",
+  component: "#component-chart"
+};
 
 export default {
-  name: 'StatePlots',
+  name: "StatePlots",
   props: {
     data: {
       type: Object,
@@ -142,7 +136,7 @@ export default {
     return {
       d3: this.$d3,
       selectorsMap: selectorsMap,
-      selector: '#state-plots',
+      selector: "#state-plots",
       timeFromDiagnosis: true,
       newProposal: true,
       elements: {
@@ -150,133 +144,136 @@ export default {
         average: {},
         component: {}
       }
-    }
+    };
   },
   mounted() {
-    this.renderPlots()
+    this.renderPlots();
   },
   updated() {
-    Vue.nextTick(() => (this.updatePlots()))
+    Vue.nextTick(() => this.updatePlots());
   },
   computed: {
     ...mapGetters([
-      'thisPatient',
-      'thisPatientLoading',
-      'newLoading',
-      'newClassification',
-      'elnClassification',
-      'newCategory',
-      'elnCategory',
-      'newPrincipleComponent',
-      'predictError',
+      "thisPatient",
+      "thisPatientLoading",
+      "newLoading",
+      "newClassification",
+      "elnClassification",
+      "newCategory",
+      "elnCategory",
+      "newPrincipleComponent",
+      "predictError"
     ]),
     showPatient() {
-      return !this.thisPatientLoading && this.plotPatient && this.plotComponent
+      return !this.thisPatientLoading && this.plotPatient && this.plotComponent;
     },
     showAverageCategory() {
-      return !this.newLoading && this.plotNew && this.plotEln
+      return !this.newLoading && this.plotNew && this.plotEln;
     },
     showAveragePatient() {
-      return !this.newLoading && this.plotComponent
+      return !this.newLoading && this.plotComponent;
     },
     plotPatient() {
-      return Object.keys(this.thisPatient).length
+      return Object.keys(this.thisPatient).length;
     },
     plotNew() {
-      return Object.keys(this.newClassification).length
+      return Object.keys(this.newClassification).length;
     },
     plotEln() {
-      return Object.keys(this.elnClassification).length
+      return Object.keys(this.elnClassification).length;
     },
     plotComponent() {
-      return Object.keys(this.newClassification).length
+      return Object.keys(this.newClassification).length;
     },
     componentLabel() {
-      let value = this.newPrincipleComponent.replace(/_/g, ' ');
-      if (["favorable", "intermediate", "adverse", "no events"].includes(value)) {
-        value = value.toUpperCase()
+      let value = this.newPrincipleComponent.replace(/_/g, " ");
+      if (
+        ["favorable", "intermediate", "adverse", "no events"].includes(value)
+      ) {
+        value = value.toUpperCase();
       }
-      return value
+      return value;
     },
     plots() {
-      return this.avgPlots.concat(this.thisPatientPlots)
+      return this.avgPlots.concat(this.thisPatientPlots);
     },
     avgPlots() {
-      const plots = []
-      const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
+      const plots = [];
+      const xlabel = this.timeFromDiagnosis ? "Diagnosis" : "CR";
 
-      const classifier =
-        this.newProposal
-          ? this.newClassification
-          : this.elnClassification
+      const classifier = this.newProposal
+        ? this.newClassification
+        : this.elnClassification;
 
       const averageData =
-        xlabel === 'Diagnosis'
-          ? classifier['average_ptA_diagnosis']
-          : classifier['average_ptA_CR']
+        xlabel === "Diagnosis"
+          ? classifier["average_ptA_diagnosis"]
+          : classifier["average_ptA_CR"];
 
       // Average plot
       if (averageData) {
         plots.push({
           data: averageData.filter((_, index) => index % 3 == 0),
-          type: 'average',
+          type: "average",
           xlabel
-        })
+        });
       }
 
       // By principle component
       if (this.plotComponent) {
         const componentData =
-          xlabel === 'Diagnosis'
-            ? this.newClassification['average_comp_ptA_diagnosis']
-            : this.newClassification['average_comp_ptA_CR']
+          xlabel === "Diagnosis"
+            ? this.newClassification["average_comp_ptA_diagnosis"]
+            : this.newClassification["average_comp_ptA_CR"];
 
         plots.push({
           data: componentData.filter((_, index) => index % 3 == 0),
-          type: 'component',
+          type: "component",
           xlabel
-        })
+        });
       }
-      return plots
+      return plots;
     },
-    thisPatientPlots(){
-      const plots = []
-      const xlabel = this.timeFromDiagnosis ? 'Diagnosis' : 'CR'
+    thisPatientPlots() {
+      const plots = [];
+      const xlabel = this.timeFromDiagnosis ? "Diagnosis" : "CR";
 
       // This Patient Plot
       if (this.plotPatient) {
         const patientData =
-          xlabel === 'Diagnosis'
-            ? this.thisPatient['ptA_diagnosis']
-            : this.thisPatient['ptA_CR']
+          xlabel === "Diagnosis"
+            ? this.thisPatient["ptA_diagnosis"]
+            : this.thisPatient["ptA_CR"];
 
         plots.push({
           data: patientData.filter((_, index) => index % 3 == 0),
-          type: 'patient',
+          type: "patient",
           xlabel
-        })
+        });
       }
-      return plots
+      return plots;
     },
     componentWidth() {
-      return (this.$refs.statePlots && this.$refs.statePlots.clientWidth) || 800
+      return (
+        (this.$refs.statePlots && this.$refs.statePlots.clientWidth) || 800
+      );
     },
     curvesWidth() {
-      return Math.floor((this.componentWidth * 2) / 3)
+      return Math.floor((this.componentWidth * 2) / 3);
     }
   },
   mixins: [transitionMixin],
   methods: {
     toggleDiagnosisCR(timeFromDiagnosis) {
-      this.timeFromDiagnosis = timeFromDiagnosis
-      this.updateBarPlots(1)
+      this.timeFromDiagnosis = timeFromDiagnosis;
+      this.updateBarPlots(1);
     },
     toggleNewELN(newProposal) {
-      this.newProposal = newProposal
-      this.updateBarPlots(1)
+      this.newProposal = newProposal;
+      this.updateBarPlots(1);
     }
   }
-}
+};
 </script>
 
 <style lang="scss">
