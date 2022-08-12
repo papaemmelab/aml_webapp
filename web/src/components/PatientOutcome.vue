@@ -87,7 +87,12 @@ export default {
     TransitionPlot,
     RiskPlots,
     ForestPlots,
-    InfoHome,
+    InfoHome
+  },
+  data() {
+    return {
+      activeIndex: 2
+    };
   },
   computed: {
     ...mapGetters([
@@ -96,29 +101,11 @@ export default {
       "elnLoading",
       "averageLoading",
       "hasResults",
-      "predictError",
+      "predictError"
     ]),
     loading() {
       return this.elnLoading || this.newLoading || this.thisPatientLoading;
-    },
-  },
-  mounted() {
-    // const tabs = [
-    //   // document.querySelector(".outcome-tabs .menu :nth-child(1)"),
-    //   this.$refs["outcomeTab"].$el.childNodes[0],
-    //   // document.querySelector(".outcome-tabs .menu :nth-child(2)"),
-    //   this.$refs["outcomeTab"].$el,
-    //   // document.querySelector(".outcome-tabs .menu :nth-child(3)"),
-    //   this.$refs["outcomeTab"].$el,
-    //   // document.querySelector(".outcome-tabs .menu :nth-child(4)"),
-    //   this.$refs["outcomeTab"].$el,
-    // ];
-    // console.log(this.$refs["outcome-tabs"].$el.childNodes[0]);
-    const tabs = [...this.$refs["outcome-tabs"].$el.childNodes[0].childNodes];
-    console.log(tabs);
-    const steps = productTourSteps(tabs);
-    console.log(steps);
-    this.$driver.defineSteps(steps);
+    }
   },
   watch: {
     hasResults(value) {
@@ -132,13 +119,16 @@ export default {
           this.activeIndex = 2;
         });
       }
-    },
+    }
   },
-  data() {
-    return {
-      activeIndex: 2,
-    };
-  },
+  mounted() {
+    Vue.nextTick(() => {
+      const tabs = [...document.querySelectorAll(".outcome-tabs a.item")];
+      const steps = productTourSteps(tabs);
+      console.log(steps);
+      this.$driver.defineSteps(steps);
+    })
+  }
 };
 </script>
 

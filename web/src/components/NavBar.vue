@@ -68,28 +68,17 @@
             </g>
           </svg>
         </h1>
-        <small>Tazi et al. Papaemmanuil Lab</small>
       </router-link>
+      <small>
+        <a
+          href="https://doi.org/10.1038/s41467-022-32103-8"
+          target="_blank"
+          class="paper-reference"
+        >
+          Tazi et al., Nature Comm 2022. Papaemmanuil Lab
+        </a>
+      </small>
     </div>
-    <!-- <router-link to="/supplementary"
-      is="sui-menu-item"
-      content="Supplementary Data"
-      class="menu-links white"
-      :active="selectedView === 'supplementary'"
-    />
-    <router-link to="/stratification"
-      is="sui-menu-item"
-      content="Risk Stratification"
-      class="white"
-      :active="selectedView === 'stratification'"
-    />
-    <router-link to="/calculator"
-      is="sui-menu-item"
-      content="Risk Calculator"
-      class="white"
-      :active="selectedView === 'calculator'"
-    /> -->
-
     <msk-logo class="logo" />
   </sui-menu>
 </template>
@@ -129,6 +118,13 @@ export default {
 a.home-link,
 a.home-link:hover {
   color: white;
+}
+
+a.paper-reference,
+a.paper-reference:hover {
+  // color: white;
+  color: inherit;
+  text-decoration: inherit;
 }
 
 .app-logo {

@@ -1,4 +1,4 @@
-const productTourSteps = tabs => [
+const productTourSteps = (tabs) => [
   // {
   //   element: "#welcome-step",
   //   popover: {
@@ -83,59 +83,63 @@ const productTourSteps = tabs => [
   //   },
   // },
   {
-    element: "#classification-component",
+    element: '#classification-component',
     popover: {
       title: `New Proposal Component`,
       description: `
             Molecular Profile that defines the Patient Clasification,
             in this new proposal.
           `,
-      position: "left"
-    }
+      position: 'left',
+    },
   },
   {
-    element: "#cohort-distribution",
+    element: '#cohort-distribution',
     popover: {
       title: `Patient vs Cohort`,
       description: `
         Visualize how the demographic and clinical information of the patient, when
         provided, is located relative to the AML group cohort used in the study.
       `,
-      position: "bottom"
-    }
+      position: 'bottom',
+    },
   },
   {
     element: tabs[0],
     popover: {
       title: `Patient-specific Risk Models`,
       description: `
+        <i>Only active with patient data</i>
+        <br/><br/>
         Graphical representation of end-point specific predictions across
         time are presented in the form of sediment and barplots.
       `,
-      position: "bottom"
-    }
+      position: 'bottom',
+    },
   },
   {
     element: tabs[1],
     popover: {
-      title: `COntributing Factors`,
+      title: `Contributing Factors`,
       description: `
+        <i>Only active with patient data</i>
+        <br/><br/>
         Visualize the patient specific covariates that inform each transition
-        estimate alongside the corresponding coefficients
+        estimate alongside the corresponding coefficients.
       `,
-      position: "bottom"
-    }
+      position: 'bottom',
+    },
   },
   {
     element: tabs[2],
     popover: {
-      title: `Categoric-specific Risk Models`,
+      title: `Predictions per Risk Category`,
       description: `
         Graphical representation of Tazi et al categories predictions across
-        categories and components.
+        categories and components, based on cohort.
       `,
-      position: "bottom"
-    }
+      position: 'bottom',
+    },
   },
   {
     element: tabs[3],
@@ -145,9 +149,9 @@ const productTourSteps = tabs => [
         Visualize each multi-variate hazard ratio of the cohort per
         each state transition.
       `,
-      position: "bottom"
-    }
-  }
-];
+      position: 'bottom',
+    },
+  },
+]
 
-export default productTourSteps;
+export default productTourSteps

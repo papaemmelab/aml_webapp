@@ -1,14 +1,12 @@
 <template>
   <div id="welcome-step" class="form-container">
-    <sui-form >
-
+    <sui-form>
       <div is="sui-header">
         Clinical Information
         <!-- <sui-button basic primary inverted circular size="small" icon="question" /> -->
         <div class="how-to" @click.stop="$driver.start()">
           how to use it <sui-icon size="small" name="help" fitted />
         </div>
-
       </div>
 
       <div class="input-fields">
@@ -46,7 +44,6 @@
             </div>
           </div>
         </div>
-
 
         <div class="field">
           <label>AML Type:</label>
@@ -125,23 +122,21 @@
 
         <div id="age-step">
           <sui-form-field :error="'age' in validationErrors">
-          <label>Age at Diagnosis:</label>
-          <div class="inline fields">
-            <div class="eight wide field">
-              <input
-                type="number"
-                v-model="data.age"
-                name="age"
-                placeholder="Enter Age"
-                @blur="validateFields"
-              />
+            <label>Age at Diagnosis:</label>
+            <div class="inline fields">
+              <div class="eight wide field">
+                <input
+                  type="number"
+                  v-model="data.age"
+                  name="age"
+                  placeholder="Enter Age"
+                  @blur="validateFields"
+                />
+              </div>
+              <div class="eight wide field">
+                <span class="field-units"> <i>years</i> [0-120] </span>
+              </div>
             </div>
-            <div class="eight wide field">
-              <span class="field-units">
-                <i>years</i> [0-120]
-              </span>
-            </div>
-          </div>
           </sui-form-field>
         </div>
 
@@ -201,9 +196,7 @@
               />
             </div>
             <div class="eight wide field">
-              <span class="field-units">
-                <i>%</i> [0-100]
-              </span>
+              <span class="field-units"> <i>%</i> [0-100] </span>
             </div>
           </div>
         </sui-form-field>
@@ -222,9 +215,7 @@
               />
             </div>
             <div class="eight wide field">
-              <span class="field-units">
-                <i>g/dl</i> [2.5-18.0]
-              </span>
+              <span class="field-units"> <i>g/dl</i> [2.5-18.0] </span>
             </div>
           </div>
         </sui-form-field>
@@ -233,7 +224,9 @@
           <label>Performance (ECOG):</label>
           <div class="rowed fields">
             <div
-              v-for="[value, label] in Object.entries(fieldDefinitions['perf_status']['values'])"
+              v-for="[value, label] in Object.entries(
+                fieldDefinitions['perf_status']['values']
+              )"
               :key="value"
               class="field"
             >
@@ -243,10 +236,9 @@
                 name="perf_status"
                 :value="value"
               >
-                <span v-html="label"/>
+                <span v-html="label" />
               </sui-checkbox>
             </div>
-
           </div>
         </div>
 
@@ -269,31 +261,35 @@
               v-model="selectedMutations[mutationType]"
             />
 
-            <div v-if="mutationType == 'Genetic'" class="gene-panel-small-letter">
-              * Limited to a minimum set of 32 genes.
-              (See <router-link to="gene-panel">Gene Panel</router-link>)
+            <div
+              v-if="mutationType == 'Genetic'"
+              class="gene-panel-small-letter"
+            >
+              * Limited to a minimum set of 32 genes. (See
+              <router-link to="gene-panel">Gene Panel</router-link>)
             </div>
 
             <div
               v-if="mutationType == 'CNA' && isComplexWithoutDeletions"
               class="gene-panel-small-letter"
             >
-              *  Complex (3 or more aneuploidies): If no deletion is selected,
+              * Complex (3 or more aneuploidies): If no deletion is selected,
               the model assumes all are additions.
             </div>
           </div>
         </div>
 
-        <sui-message
-          error
-          :visible="hasErrors"
-        >
+        <sui-message error :visible="hasErrors">
           <p
             v-for="({ label, min, max, units }, fieldName) in validationErrors"
             :key="fieldName"
           >
-            <b>Invalid {{ label }}: {{ data[fieldName] }} <span v-html="units" />.</b>
-            Please select a value between {{ min }} and {{ max }} <span v-html="units"/>.
+            <b
+              >Invalid {{ label }}: {{ data[fieldName] }}
+              <span v-html="units" />.</b
+            >
+            Please select a value between {{ min }} and {{ max }}
+            <span v-html="units" />.
           </p>
         </sui-message>
 
@@ -301,17 +297,17 @@
           id="calculate-step"
           is="sui-button"
           :class="[
-          'ui button calculate',
-          elnLoading || thisPatientLoading ? 'loading' : '',
-        ]"
+            'ui button calculate',
+            elnLoading || thisPatientLoading ? 'loading' : ''
+          ]"
           @click="calculate"
           :disabled="disabled"
-        >Calculate Patient Outcome</div>
-        <div
-          is="sui-button"
-          class="ui button reset"
-          @click="resetForm"
-        >Reset</div>
+        >
+          Calculate Patient Outcome
+        </div>
+        <div is="sui-button" class="ui button reset" @click="resetForm">
+          Reset
+        </div>
       </div>
     </sui-form>
 
@@ -319,13 +315,14 @@
     <sui-modal class="warning-modal" v-model="openWarningModal">
       <sui-modal-header>⚠️ Low Confidence Model</sui-modal-header>
       <sui-modal-content tiny>
-        <p>
+        <div>
           Some values are outside the 95% percentile band of the cohort range.
-          This would impact in a lower confidence of the calculated patient risk model.
+          This would impact in a lower confidence of the calculated patient risk
+          model.
           <ul v-for="(value, index) in lowConfidence" :key="index">
             <li v-html="value"></li>
           </ul>
-        </p>
+        </div>
       </sui-modal-content>
       <sui-modal-actions>
         <sui-button class="button dismiss" @click="dismissWarning">
@@ -336,20 +333,19 @@
         </sui-button>
       </sui-modal-actions>
     </sui-modal>
-
   </div>
 </template>
 
 <script>
-import Vue from 'vue'
-import _ from 'lodash'
-import fieldDefinitions from '@/utils/fields'
-import mutations from '@/utils/mutations'
-import { predict, newClassify, elnClassify, warmApi } from '@/utils/api'
-import { mapGetters } from 'vuex'
+import Vue from "vue";
+import _ from "lodash";
+import fieldDefinitions from "@/utils/fields";
+import mutations from "@/utils/mutations";
+import { predict, newClassify, elnClassify, warmApi } from "@/utils/api";
+import { mapGetters } from "vuex";
 
 export default {
-  name: 'PatientInput',
+  name: "PatientInput",
   data() {
     return {
       mutations,
@@ -361,25 +357,25 @@ export default {
       userIsOkWithLowConfidence: false,
       openWarningModal: false,
       lowConfidence: []
-    }
+    };
   },
   mounted() {
-    warmApi()
+    warmApi();
   },
   computed: {
-    ...mapGetters(['thisPatientLoading', 'elnLoading', 'confidenceIntervals']),
+    ...mapGetters(["thisPatientLoading", "elnLoading", "confidenceIntervals"]),
     hasErrors() {
-      return !!Object.keys(this.validationErrors).length
+      return !!Object.keys(this.validationErrors).length;
     },
     disabled() {
-      return this.elnLoading || this.thisPatientLoading || this.hasErrors
+      return this.elnLoading || this.thisPatientLoading || this.hasErrors;
     },
     isComplexWithoutDeletions() {
       return (
-        this.selectedMutations['CNA'] &&
-        this.selectedMutations['CNA'].includes('complex') &&
-        !this.selectedMutations['CNA'].filter(i => i.startsWith('del')).length
-      )
+        this.selectedMutations["CNA"] &&
+        this.selectedMutations["CNA"].includes("complex") &&
+        !this.selectedMutations["CNA"].filter(i => i.startsWith("del")).length
+      );
     }
   },
   methods: {
@@ -389,42 +385,42 @@ export default {
           fieldName,
           prop.default
         ])
-      )
+      );
     },
     resetForm() {
-      this.data = this.getDefaults()
-      this.validateFields()
+      this.data = this.getDefaults();
+      this.validateFields();
     },
     dismissWarning() {
-      this.openWarningModal = false
+      this.openWarningModal = false;
     },
     acceptWarning() {
-      this.userIsOkWithLowConfidence = true
-      this.openWarningModal = false
-      this.computeOutcome()
+      this.userIsOkWithLowConfidence = true;
+      this.openWarningModal = false;
+      this.computeOutcome();
     },
     calculate() {
       if (!this.disabled) {
-        this.validateCI()
+        this.validateCI();
       }
     },
     computeOutcome() {
       if (!this.lowConfidence.length || this.userIsOkWithLowConfidence) {
-        this.$store.commit('setElnLoading', true)
-        this.$store.commit('setNewLoading', true)
-        this.$store.commit('setThisPatientLoading', true)
+        this.$store.commit("setElnLoading", true);
+        this.$store.commit("setNewLoading", true);
+        this.$store.commit("setThisPatientLoading", true);
 
-        document.querySelector('html').scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        })
+        document.querySelector("html").scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
 
         // Clean Empty input fields
         const formData = Object.fromEntries(
           Object.entries(this.data).filter(
-            ([, value]) => value && value !== 'NA'
+            ([, value]) => value && value !== "NA"
           )
-        )
+        );
 
         // Clean Non-Valid Mutations from Selection Dropdown
         Object.entries(this.selectedMutations).forEach(
@@ -436,50 +432,49 @@ export default {
                     .map(i => i.key)
                     .includes(mutation)
                 ) {
-                  formData[mutation] = 1
-                  return true
+                  formData[mutation] = 1;
+                  return true;
                 } else {
-                  return false
+                  return false;
                 }
               }
-            )
+            );
           }
-        )
+        );
 
         // If >=3 CNA, it is a complex karyotype
         if (
-          this.selectedMutations['CNA'] &&
-          this.selectedMutations['CNA'].length >= 3
+          this.selectedMutations["CNA"] &&
+          this.selectedMutations["CNA"].length >= 3
         ) {
-          formData['complex'] = 1
+          formData["complex"] = 1;
         }
 
         // Update objects in store
-        this.$store.commit('updatePatientData', formData)
-        this.$store.commit('updatePatientMutations', this.selectedMutations)
-        this.$store.commit('updatePredictError', false)
+        this.$store.commit("updatePatientData", formData);
+        this.$store.commit("updatePatientMutations", this.selectedMutations);
+        this.$store.commit("updatePredictError", false);
 
         // Create queries
-        this.queryClassicators(formData)
+        this.queryClassicators(formData);
 
-        window.analytics.identify({name: 'anonymous'})
-        window.analytics.track('computeOutcome', formData)
+        window.analytics.identify({ name: "anonymous" });
+        window.analytics.track("computeOutcome", formData);
       } else if (this.lowConfidence.length) {
-        this.openWarningModal = true
+        this.openWarningModal = true;
       }
     },
     validateCI() {
-      this.lowConfidence = []
+      this.lowConfidence = [];
       const formData = Object.fromEntries(
-        Object.entries(this.data).filter(
-          ([, value]) => value && value !== 'NA'
-        )
-      )
-      Object.entries(this.confidenceIntervals).map(([field, [lowCI, highCI]]) => {
-        const units = fieldDefinitions[field].units || ''
-        const label = fieldDefinitions[field].label
-        if (formData[field] < lowCI) {
-          this.lowConfidence.push(`
+        Object.entries(this.data).filter(([, value]) => value && value !== "NA")
+      );
+      Object.entries(this.confidenceIntervals).map(
+        ([field, [lowCI, highCI]]) => {
+          const units = fieldDefinitions[field].units || "";
+          const label = fieldDefinitions[field].label;
+          if (formData[field] < lowCI) {
+            this.lowConfidence.push(`
             <p>
               97.5% of the patients of the cohort have a
               <span class="underlined">greater</span> <b>${label}</b> value.
@@ -489,9 +484,9 @@ export default {
               While 95% of the cohort are between ${Math.round(lowCI, 1)} and
               ${Math.round(highCI, 1)} ${units}.
             </p>
-          `)
-        } else if (formData[field] > highCI) {
-          this.lowConfidence.push(`
+          `);
+          } else if (formData[field] > highCI) {
+            this.lowConfidence.push(`
             <p>
               97.5% of the patients of the cohort have a
               <span class="underlined">lower</span> <b>${label}</b> value.
@@ -501,56 +496,55 @@ export default {
               While 95% of the cohort are between ${Math.round(lowCI, 1)} and
               ${Math.round(highCI, 1)} ${units}.
             </p>
-          `)
+          `);
+          }
         }
-      })
-      this.computeOutcome()
+      );
+      this.computeOutcome();
     },
     queryClassicators(formData) {
       elnClassify(formData)
         .then(response =>
-          this.$store.commit('updateElnClassification', response)
+          this.$store.commit("updateElnClassification", response)
         )
         .catch(() => {
-          this.$store.commit('updateElnClassification', {})
-          this.$store.commit('updatePredictError', true)
+          this.$store.commit("updateElnClassification", {});
+          this.$store.commit("updatePredictError", true);
         })
-        .finally(() => this.$store.commit('setElnLoading', false))
+        .finally(() => this.$store.commit("setElnLoading", false));
 
       newClassify(formData)
         .then(response =>
-          this.$store.commit('updateNewClassification', response)
+          this.$store.commit("updateNewClassification", response)
         )
         .catch(() => {
-          this.$store.commit('updateNewClassification', {})
-          this.$store.commit('updatePredictError', true)
+          this.$store.commit("updateNewClassification", {});
+          this.$store.commit("updatePredictError", true);
         })
-        .finally(() => this.$store.commit('setNewLoading', false))
+        .finally(() => this.$store.commit("setNewLoading", false));
 
       predict(formData)
-        .then(response =>
-          this.$store.commit('updateThisPatient', response)
-        )
+        .then(response => this.$store.commit("updateThisPatient", response))
         .catch(() => {
-          this.$store.commit('updateThisPatient', {})
-          this.$store.commit('updatePredictError', true)
+          this.$store.commit("updateThisPatient", {});
+          this.$store.commit("updatePredictError", true);
         })
-        .finally(() => this.$store.commit('setThisPatientLoading', false))
+        .finally(() => this.$store.commit("setThisPatientLoading", false));
     },
     validateFields() {
-      this.validationErrors = {}
+      this.validationErrors = {};
       Object.entries(this.fieldsToValidate).forEach(
         ([fieldName, fieldValues]) => {
-          const { min, max } = fieldValues
-          const value = Number(this.data[fieldName])
+          const { min, max } = fieldValues;
+          const value = Number(this.data[fieldName]);
           if (value && (value < min || value > max)) {
-            Vue.set(this.validationErrors, fieldName, fieldValues)
+            Vue.set(this.validationErrors, fieldName, fieldValues);
           }
         }
-      )
+      );
     }
   }
-}
+};
 </script>
 
 <style lang="scss">
@@ -564,7 +558,7 @@ export default {
     background: white;
   }
 
-  .how-to  {
+  .how-to {
     color: #00113d75;
     cursor: pointer;
     display: inline;
@@ -619,7 +613,8 @@ export default {
     .inline-fields {
       margin: -0.5rem 0 0.5rem 0;
     }
-    .inline.fields .field, .rowed .field {
+    .inline.fields .field,
+    .rowed .field {
       margin: 14px 0px;
       label {
         color: #5a6071;
@@ -741,8 +736,8 @@ export default {
     font-weight: 400;
   }
   .ui.form .field.error {
-    input[type='number'],
-    input[type='number']:focus {
+    input[type="number"],
+    input[type="number"]:focus {
       color: #ff2525;
       background-color: #ff252511;
       border-color: #ff2525;
@@ -756,7 +751,7 @@ export default {
     font-size: 12px;
     margin-top: 5px;
   }
-  .warning-modal .ui.standard.modal{
+  .warning-modal .ui.standard.modal {
     width: 640px;
   }
   .underlined {

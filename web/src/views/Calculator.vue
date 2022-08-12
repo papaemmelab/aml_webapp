@@ -98,7 +98,7 @@ $navbarColor: #05122d;
       display: flex;
       position: absolute;
       margin: 0px;
-      top: 15px;
+      top: 13px;
       left: 70px;
     }
     svg {
@@ -107,7 +107,7 @@ $navbarColor: #05122d;
     small {
       display: flex;
       position: absolute;
-      top: 47px;
+      top: 50px;
       left: 70px;
     }
     .logo {

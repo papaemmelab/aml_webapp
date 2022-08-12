@@ -3,7 +3,6 @@
     <div class="instruction">
       Select Transition to plot Hazard Ratios (or click number in the graph):
       <div class="ui inline dropdown">
-        <!-- <h4 class="titles">Plot Hazard Ratio Transition: </h4> -->
         <sui-dropdown
           class="event-dropdown"
           fluid
@@ -14,7 +13,7 @@
           v-model="transition"
         />
       </div>
-      <transition-plot />
+      <transition-plot :active="transition" />
     </div>
 
     <h4 class="titles" v-html="tableTitle"></h4>

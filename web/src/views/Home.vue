@@ -2,7 +2,11 @@
   <div class="home">
     <div class="flex-item_right">
       <h3 class="description">
-        This website hosts data of the UK MRC AML genomic study PMIDxxxxxx.
+        This website hosts data of the UK MRC AML genomic study PMID
+        <a href="https://pubmed.ncbi.nlm.nih.gov/35941135" target="_blank">
+          35941135
+        </a>
+        .
       </h3>
 
       <sui-grid :columns="1" divided="vertically">
