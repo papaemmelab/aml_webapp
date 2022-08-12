@@ -9,6 +9,10 @@
     "test:e2e": "vue-cli-service test:e2e",
     "lint": "vue-cli-service lint"
   },
+  "engines": {
+    "node": ">=13.8.0",
+    "npm": ">=6.13.6"
+  },
   "dependencies": {
     "@sentry/tracing": "^5.29.2",
     "@sentry/vue": "^5.29.2",

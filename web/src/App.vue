@@ -10,26 +10,26 @@
 </template>
 
 <script>
-import NavBar from '@/components/NavBar.vue'
-import { fetchAverages } from '@/utils/api'
+import NavBar from "@/components/NavBar.vue";
+import { fetchAverages } from "@/utils/api";
 
 export default {
-  name: 'App',
+  name: "App",
   components: {
-    NavBar,
+    NavBar
   },
   created() {
-    this.queryAverageRiskData()
+    this.queryAverageRiskData();
   },
   methods: {
     queryAverageRiskData() {
-      this.$store.commit('setAverageLoading', true)
+      this.$store.commit("setAverageLoading", true);
       fetchAverages()
-        .then(response => this.$store.commit('updateAverageRisk', response))
-        .finally(() => this.$store.commit('setAverageLoading', false))
+        .then(response => this.$store.commit("updateAverageRisk", response))
+        .finally(() => this.$store.commit("setAverageLoading", false));
     }
   }
-}
+};
 </script>
 
 <style lang="scss">

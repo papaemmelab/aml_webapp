@@ -1,9 +1,9 @@
 <template>
   <div class="back-button">
-    <router-link to="/"><i
-      class="angle left icon"
-      @click="$store.commit('toggleSidebar')"
-    ></i> Back home</router-link>
+    <router-link to="/"
+      ><i class="angle left icon" @click="$store.commit('toggleSidebar')"></i>
+      Back home</router-link
+    >
   </div>
 </template>
 

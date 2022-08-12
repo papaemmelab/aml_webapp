@@ -1,13 +1,9 @@
 <template>
   <div id="outcome" class="outcome">
     <div v-if="!predictError">
-
       <!-- Patient Summary -->
       <div>
-        <div
-          is="sui-header"
-          class="summary-header"
-        >
+        <div is="sui-header" class="summary-header">
           Patient Summary:
         </div>
         <div class="patient-summary">
@@ -18,18 +14,20 @@
       <!-- Classification Info Tabs-->
       <sui-tab
         :menu="{ tabular: false, attached: true }"
+        ref="outcome-tabs"
         class="outcome-tabs"
         :active-index.sync="activeIndex"
       >
         <sui-tab-pane
+          ref="patient-tab"
           title="Patient Risk Assessment"
-          id="patient-risk-tab"
           :disabled="!hasResults"
         >
-          <state-plots v-if="hasResults"/>
+          <state-plots v-if="hasResults" />
         </sui-tab-pane>
 
         <sui-tab-pane
+          ref="factors-tab"
           title="Patient Contributing Factors"
           :loading="thisPatientLoading"
           :disabled="!hasResults"
@@ -39,6 +37,7 @@
         </sui-tab-pane>
 
         <sui-tab-pane
+          ref="cohort-tab"
           title="Cohort Risk Stratification"
           :loading="averageLoading"
         >
@@ -46,16 +45,16 @@
         </sui-tab-pane>
 
         <sui-tab-pane
+          ref="hazard-tab"
           title="Cohort Hazard Ratios"
           class="forest-plots"
         >
           <forest-plots />
         </sui-tab-pane>
-
       </sui-tab>
     </div>
     <div v-else-if="predictError" class="predict-error">
-        <i class="redo icon"></i> An error ocurred. Please, try again
+      <i class="redo icon"></i> An error ocurred. Please, try again
     </div>
 
     <div v-else-if="loading" class="general-loading">
@@ -64,24 +63,23 @@
     </div>
 
     <info-home v-else />
-
   </div>
-
 </template>
 
 <script>
-import Vue from 'vue'
-import PatientSummary from '@/components/PatientSummary'
-import StatePlots from '@/components/StatePlots'
-import BetaZPlots from '@/components/BetaZPlots'
-import TransitionPlot from '@/components/TransitionPlot'
-import RiskPlots from '@/components/RiskStrata'
-import ForestPlots from '@/components/ForestPlots'
-import InfoHome from '@/components/InfoHome'
-import { mapGetters } from 'vuex'
+import Vue from "vue";
+import PatientSummary from "@/components/PatientSummary";
+import StatePlots from "@/components/StatePlots";
+import BetaZPlots from "@/components/BetaZPlots";
+import TransitionPlot from "@/components/TransitionPlot";
+import RiskPlots from "@/components/RiskStrata";
+import ForestPlots from "@/components/ForestPlots";
+import InfoHome from "@/components/InfoHome";
+import { mapGetters } from "vuex";
+import productTourSteps from "@/utils/tour";
 
 export default {
-  name: 'PatientOutcome',
+  name: "PatientOutcome",
   components: {
     StatePlots,
     BetaZPlots,
@@ -89,37 +87,49 @@ export default {
     TransitionPlot,
     RiskPlots,
     ForestPlots,
-    InfoHome,
+    InfoHome
+  },
+  data() {
+    return {
+      activeIndex: 2
+    };
   },
   computed: {
     ...mapGetters([
-      'thisPatientLoading',
-      'newLoading',
-      'elnLoading',
-      'averageLoading',
-      'hasResults',
-      'predictError'
+      "thisPatientLoading",
+      "newLoading",
+      "elnLoading",
+      "averageLoading",
+      "hasResults",
+      "predictError"
     ]),
     loading() {
-      return this.elnLoading || this.newLoading || this.thisPatientLoading
+      return this.elnLoading || this.newLoading || this.thisPatientLoading;
     }
   },
   watch: {
     hasResults(value) {
       // When there're results switch active tab from 'Risk Strata' -> 'Patient Risk'
       if (value) {
-        Vue.nextTick(() => {this.activeIndex = 0})
+        Vue.nextTick(() => {
+          this.activeIndex = 0;
+        });
       } else {
-        Vue.nextTick(() => {this.activeIndex = 2})
+        Vue.nextTick(() => {
+          this.activeIndex = 2;
+        });
       }
     }
   },
-  data() {
-    return {
-      activeIndex: 2
-    }
+  mounted() {
+    Vue.nextTick(() => {
+      const tabs = [...document.querySelectorAll(".outcome-tabs a.item")];
+      const steps = productTourSteps(tabs);
+      console.log(steps);
+      this.$driver.defineSteps(steps);
+    })
   }
-}
+};
 </script>
 
 <style lang="scss">
@@ -186,7 +196,8 @@ export default {
     margin-bottom: 24px;
   }
 
-  .outcome-tabs, .event-tabs {
+  .outcome-tabs,
+  .event-tabs {
     .ui.menu.attached,
     .ui.tab {
       border: 1px solid #edeffa;
