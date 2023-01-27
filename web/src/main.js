@@ -10,8 +10,8 @@ import { round } from "./utils/filters";
 import "semantic-ui-css/semantic.min.css";
 import "driver.js/dist/driver.min.css";
 import config from "@/utils/config";
-import * as Sentry from "@sentry/browser";
-import { Integrations } from "@sentry/tracing";
+import * as Sentry from "@sentry/vue";
+import { BrowserTracing } from "@sentry/tracing";
 
 Vue.config.productionTip = false;
 Vue.use(SuiVue);
@@ -36,7 +36,14 @@ Sentry.init({
   dsn:
     "https://24c967ecf5684fb59b34473c4d254c64@o341782.ingest.sentry.io/5669395",
   autoSessionTracking: true,
-  integrations: [new Integrations.BrowserTracing()],
-
-  tracesSampleRate: 1.0
+  integrations: [
+    new BrowserTracing({
+      routingInstrumentation: Sentry.vueRouterInstrumentation(router),
+      tracePropagationTargets: ["localhost", "aml-risk-model.com", /^\//]
+    }),
+    new Sentry.Replay()
+  ],
+  tracesSampleRate: 1.0,
+  replaysSessionSampleRate: 0.1,
+  replaysOnErrorSampleRate: 1.0
 });

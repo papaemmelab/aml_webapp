@@ -16,7 +16,7 @@ plugins:
 
 custom:
   client:
-    bucketName: aml-risk-calculator.com
+    bucketName: aml-risk-model.com
     distributionFolder: web/dist
     indexDocument: index.html
     errorDocument: index.html
@@ -45,8 +45,8 @@ custom:
 
 provider:
   name: aws
-  runtime: python3.6
-  stage: test
+  runtime: python3.9
+  stage: prod
   region: us-east-1
   timeout: 20
   environment:

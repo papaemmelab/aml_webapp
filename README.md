@@ -17,6 +17,7 @@ pip install -r requirements.txt
 ./run_api                # On port 5000
 
 # Install node deps and start Vue dev server
+nvm use v16.18.0
 yarn --cwd web install
 yarn --cwd web serve     # On port 8080
 ```

@@ -158,7 +158,7 @@ def print_tab(cols, widths=[10, 15, 30, 20]):
 
 
 if __name__ == "__main__":
-    host = "https://api.aml-risk-calculator.com"
+    host = "https://api.aml-risk-model.com"
     api = f"{host}/api/v1"
     endpoints = {
         "quick_predict": "FALSE",
