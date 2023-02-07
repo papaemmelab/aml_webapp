@@ -42,10 +42,11 @@ custom:
       - setuptools
       - six
       - tensorboard
+      - dataclasses
 
 provider:
   name: aws
-  runtime: python3.9
+  runtime: python3.7
   stage: prod
   region: us-east-1
   timeout: 20
@@ -55,7 +56,6 @@ provider:
   # To fix deprecations
   apiGateway:
     shouldStartNameWithService: true
-  lambdaHashingVersion: "20201221"
 
 functions:
   app:

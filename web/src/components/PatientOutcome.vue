@@ -54,7 +54,7 @@
       </sui-tab>
     </div>
     <div v-else-if="predictError" class="predict-error">
-      <i class="redo icon"></i> An error ocurred. Please, try again
+      <i class="redo icon"></i> An error ocurred, please try again. If persists, please <a target="_blank" href="mailto:%22Elli%20Papaemmanuil%22%3Cpapaemme%40mskcc.org%3E?cc=%22Juan%20E.%20Arango-Ossa%22%3Carangooj%40mskcc.org%3E&subject=[Contact] AML Web Support Calculator">contact us.</a>
     </div>
 
     <div v-else-if="loading" class="general-loading">

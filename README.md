@@ -17,7 +17,7 @@ pip install -r requirements.txt
 ./run_api                # On port 5000
 
 # Install node deps and start Vue dev server
-nvm use v16.18.0
+nvm use v13.13.0
 yarn --cwd web install
 yarn --cwd web serve     # On port 8080
 ```
@@ -28,6 +28,7 @@ yarn --cwd web serve     # On port 8080
 
 ```bash
 # Install serveless
+nvm use v16.18.0
 npm i -g serverless
 
 # Install serverless plugins
@@ -55,7 +56,8 @@ export SERVERLESS_ACCESS_KEY=<serverless-secret-key>
 sls deploy
 
 # Deploy Web to S3 bucket
-yarn --cwd web install       # build the js bundle app
+nvm use v13.13.0
+yarn --cwd web build       # build the js bundle app
 sls client deploy
 ```
 
