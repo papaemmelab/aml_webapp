@@ -4,10 +4,9 @@ service: api
 useDotenv: true
 
 package:
-  include:
-    - api/**
-  exclude:
-    - '**'
+  patterns:
+    - '!**'
+    - 'api/**'
 
 plugins:
   - serverless-python-requirements
@@ -28,9 +27,9 @@ custom:
   pythonRequirements:
     zip: true
     slim: true
-    useDownloadCache: true
-    useStaticCache: true
-    dockerizePip: non-linux
+    useDownloadCache: false
+    useStaticCache: false
+    dockerizePip: true
     noDeploy:
       - boto3
       - botocore
