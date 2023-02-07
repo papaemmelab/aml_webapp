@@ -79,6 +79,15 @@
         </a>
       </small>
     </div>
+    <!-- <div class="paper-reference">
+      <a
+        href="mailto:Elli%20Papaemmanuil<papaemme@mskcc.org>?cc=Juanes%20Arango<arangooj@mskcc.org>&subject=[Contact]%20AML%20Clinical%20Support"
+        target="_blank"
+        class="text-md no-underline hover:text-blue-dark ml-2 px-1 cursor-pointer"
+      >
+        Contact
+      </a>
+    </div> -->
     <msk-logo class="logo" />
   </sui-menu>
 </template>

@@ -1,6 +1,6 @@
-const productionApi = "https://api.aml-risk-calculator.com";
+const productionApi = "https://api.aml-risk-model.com";
 const apiHost = productionApi;
-// const apiHost = `http://localhost:${process.env.API_PORT || 5000}`
+// const apiHost = `http://localhost:${process.env.API_PORT || 5000}`;
 const s3Bucket = "aml-risk-data.s3";
 
 const config = {
