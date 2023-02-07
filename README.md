@@ -1,5 +1,7 @@
 [![doi badge][doi_badge]][doi_link]
 
+[![Website Health][health_check_badge]][site_link]
+
 [![Test mutations of API][test_badge]][test_link]
 
 
@@ -113,3 +115,5 @@ https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#logsV2:log-group
 [doi_link]: https://www.nature.com/articles/s41467-022-32103-8
 [test_badge]: https://github.com/papaemmelab/aml_webapp/actions/workflows/testApi.yml/badge.svg
 [test_link]: https://github.com/papaemmelab/aml_webapp/actions/workflows/testApi.yml
+[health_check_badge]: https://cronitor.io/badges/bgNIMT/production/VDaS7kdI9QEBeifkXhYAiLzD4lk.svg
+[site_link]: https://aml-risk-model.com
