@@ -17,7 +17,7 @@ pip install -r requirements.txt
 ./run_api                # On port 5000
 
 # Install node deps and start Vue dev server
-nvm use v14.21.0
+nvm use v14.21
 yarn --cwd web install
 yarn --cwd web serve     # On port 8080
 ```
@@ -28,11 +28,10 @@ yarn --cwd web serve     # On port 8080
 
 ```bash
 # Install serveless
-nvm use v16.18.0
+nvm use v14.21
 npm i -g serverless
 
 # Install serverless plugins
-sls plugin install -n serverless-finch
 sls plugin install -n serverless-wsgi
 sls plugin install -n serverless-python-requirements
 ```
@@ -54,6 +53,7 @@ export SERVERLESS_ACCESS_KEY=<serverless-secret-key>
 * **Python API:** The API is deployed using [serverless](https://www.serverless.com) to AWS lambda and API Gateway.
 
 ```bash
+nvm use v14.21
 sls deploy
 ```
 
