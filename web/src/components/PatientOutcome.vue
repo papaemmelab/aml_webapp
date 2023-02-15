@@ -123,10 +123,9 @@ export default {
   },
   mounted() {
     Vue.nextTick(() => {
-      const tabs = [...document.querySelectorAll(".outcome-tabs a.item")];
-      const steps = productTourSteps(tabs);
-      console.log(steps);
-      this.$driver.defineSteps(steps);
+      const tabs = [...document.querySelectorAll(".outcome-tabs a.item")]
+      const steps = productTourSteps(tabs)
+      this.$driver.defineSteps(steps)
     })
   }
 };

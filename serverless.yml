@@ -2,6 +2,7 @@ org: papaemmelab1
 app: aml-app
 service: api
 useDotenv: true
+configValidationMode: error
 
 package:
   patterns:
@@ -40,13 +41,12 @@ custom:
 provider:
   name: aws
   runtime: python3.7
-  stage: prod
+  stage: production
   region: us-east-1
   timeout: 20
   environment:
     ACCESS_KEY: ${env:AWS_ACCESS_KEY_ID}
     SECRET_ACCESS: ${env:AWS_SECRET_ACCESS_KEY}
-  # To fix deprecations
   apiGateway:
     shouldStartNameWithService: true
 
