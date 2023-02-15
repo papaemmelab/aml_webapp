@@ -43,7 +43,6 @@ export const predict = data => {
 
 export const warmApi = () => {
   const data = { gender: "male", plt: "10", add_5: 1 };
-  console.log("Warm API");
   callApi(`/quick_predict`, "POST", data).then(response => {
     console.log("quick_predict warming successful");
   });

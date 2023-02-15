@@ -4,7 +4,7 @@ from os.path import join
 
 import flask
 import pandas as pd
-from flask_cors import cross_origin
+from flask_cors import CORS
 from flask_s3 import FlaskS3
 from flask import request
 import sentry_sdk
@@ -28,6 +28,7 @@ from api.utils import (
 
 APP = flask.Flask(__name__)
 APP.config["DEBUG"] = True
+CORS(APP)
 
 APP.config["FLASKS3_BUCKET_NAME"] = S3_BUCKET
 s3 = FlaskS3(APP)
@@ -187,7 +188,6 @@ def run_full_model(data=None):
 
 
 @APP.route("/api/v1/predict", methods=["POST"])
-@cross_origin()
 def predict():
     """Run computation on patient data submission."""
     if MOCK_RESPONSE:
@@ -198,7 +198,6 @@ def predict():
 
 
 @APP.route("/api/v1/quick_predict", methods=["POST"])
-@cross_origin()
 def quick_predict():
     """Run quick computation on patient data submission."""
     if MOCK_RESPONSE:
@@ -209,7 +208,6 @@ def quick_predict():
 
 
 @APP.route("/api/v1/cohort", methods=["GET"])
-@cross_origin()
 def cohort():
     """
     Return cohort clinical variables' values.
@@ -222,7 +220,6 @@ def cohort():
 
 
 @APP.route("/api/v1/eln_classification", methods=["POST"])
-@cross_origin()
 def eln_classification():
     """Classificator based on the ELN 2017 script."""
     if MOCK_RESPONSE:

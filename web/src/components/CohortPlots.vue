@@ -15,13 +15,14 @@ const violinColor = "#A0A0A066";
 export default {
   name: "CohortPlots",
   mounted() {
-    fetchCohort().then(({ cohort }) => {
-      this.cohortData = cohort;
-      this.renderCohortPlot();
-    });
+    this.updateCohort()
+  },
+  created() {
+    this.updateCohort()
   },
   watch: {
     patientData() {
+      this.updateCohort();
       this.plotPatientData();
     },
     componentWidth() {
@@ -47,6 +48,14 @@ export default {
     };
   },
   methods: {
+    updateCohort() {
+      if (!this.cohortData) {
+        fetchCohort().then(({ cohort }) => {
+          this.cohortData = cohort;
+          this.renderCohortPlot();
+        });
+      }
+    },
     // 2 functions needed for kernel density estimate
     kernelDensityEstimator(kernel, X) {
       return V => X.map(x => [x, this.$d3.mean(V, v => kernel(x - v))]);
@@ -252,8 +261,6 @@ export default {
         .text(d => this.fieldsToPlot[d].label)
         .style("fill", textColor)
         .style("font-size", 16);
-
-      console.log(dimensions);
 
       // Draw the axis:
       this.svg
