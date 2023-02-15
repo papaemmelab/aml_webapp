@@ -17,9 +17,6 @@ export default {
   mounted() {
     this.updateCohort()
   },
-  created() {
-    this.updateCohort()
-  },
   watch: {
     patientData() {
       this.updateCohort();
