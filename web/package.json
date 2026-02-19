@@ -16,7 +16,7 @@
   "dependencies": {
     "@sentry/tracing": "^7.33.0",
     "@sentry/vue": "^7.28.0",
-    "axios": "^0.19.2",
+    "axios": "^0.30.3",
     "core-js": "^3.6.4",
     "driver.js": "^0.9.8",
     "intro.js": "^2.9.3",
